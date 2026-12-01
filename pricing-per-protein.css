@@ -1,0 +1,165 @@
+/* Preview-only per-protein pricing. Not linked from the live site. */
+
+.pp-draft {
+  margin: 0 0 18px;
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--pm-gold);
+}
+
+.pp-proteins {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.pp-protein {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 1px solid var(--pm-line);
+  background: var(--pm-bg-alt);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pp-protein img {
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+
+.pp-protein-copy {
+  padding: 18px 18px 20px;
+}
+
+.pp-protein h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 2rem;
+  color: var(--pm-head);
+}
+
+.pp-protein-price {
+  margin: 6px 0 0;
+  font-family: var(--serif);
+  font-size: 1.7rem;
+  color: var(--pm-gold);
+}
+
+.pp-protein-price span,
+.pp-quote-price span {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pp-protein.is-selected {
+  border-color: var(--pm-gold);
+  outline: 1px solid var(--pm-gold);
+}
+
+.pp-quote {
+  margin-top: 28px;
+  padding: 28px;
+  border: 1px solid var(--pm-line);
+  background: var(--pm-bg-deep);
+}
+
+.pp-quote-price {
+  margin: 8px 0 0;
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(3rem, 6vw, 4.6rem);
+  line-height: 0.95;
+  color: var(--pm-head);
+}
+
+.pp-pairs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.pp-pairs div {
+  padding: 14px 16px;
+  border: 1px solid var(--pm-line);
+}
+
+.pp-pairs dt {
+  color: var(--pm-soft);
+  font-size: 13px;
+}
+
+.pp-pairs dd {
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  color: var(--pm-head);
+}
+
+.pp-included {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.pp-included article {
+  padding: 22px;
+  border: 1px solid var(--pm-line);
+  background: var(--pm-bg-alt);
+}
+
+.pp-included h3 {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.8rem;
+  color: var(--pm-head);
+}
+
+.pp-plates {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pp-plates figure {
+  background: var(--pm-bg-alt);
+}
+
+.pp-plates img {
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+
+.pp-plates figcaption {
+  padding: 12px 12px 14px;
+  color: var(--pm-soft);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 900px) {
+  .pp-proteins,
+  .pp-pairs,
+  .pp-included,
+  .pp-plates {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .pp-proteins,
+  .pp-pairs,
+  .pp-included,
+  .pp-plates {
+    grid-template-columns: 1fr;
+  }
+}

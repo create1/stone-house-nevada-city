@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Per-Protein Pricing Preview — Stone House Nevada City</title>
+<meta name="description" content="Preview pricing: choose two proteins. Chicken $69, fish $79, steak $89. The guest price is the average. Vegetarian, two sides, and three passed appetizers are included.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/wedding-pricing-page.css">
+<link rel="stylesheet" href="/wedding-pamphlet.css">
+<link rel="stylesheet" href="/pricing-per-protein.css">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+</head>
+<body class="page-inner page-wedding-pamphlet">
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div id="grain"></div>
+<div id="scroll-progress"></div>
+
+<nav id="nav">
+  <a href="/" class="nav-logo" style="text-decoration:none;color:inherit">
+    <img src="/assets/stone-house-logo.png" alt="Stone House" class="nav-logo-img">
+    <span class="nav-wm">STONE HOUSE</span>
+    <div class="nav-div"></div>
+    <span class="nav-est">Est. 1857</span>
+  </a>
+  <div class="nav-links">
+    <a href="/spaces" class="nav-link">Spaces</a>
+    <a href="/events" class="nav-link">Events</a>
+    <a href="/catering" class="nav-link">Catering</a>
+    <a href="/gallery" class="nav-link">Gallery</a>
+    <a href="/pricing-per-protein" class="nav-link is-active" aria-current="page">Pricing</a>
+    <a href="/faq" class="nav-link">FAQ</a>
+    <a href="https://www.stonehouselodge.io/" class="nav-link">Lodge</a>
+    <a href="/contact" class="nav-link">Contact</a>
+  </div>
+  <a href="/inquire" class="nav-cta">Inquire</a>
+  <button class="mob-btn" onclick="toggleMob()" id="mob-btn" aria-label="Menu">
+    <span id="mb1"></span><span id="mb2"></span><span id="mb3"></span>
+  </button>
+</nav>
+<div id="mob-nav">
+  <a href="/spaces" class="mob-link" onclick="toggleMob()">Spaces</a>
+  <a href="/events" class="mob-link" onclick="toggleMob()">Events</a>
+  <a href="/catering" class="mob-link" onclick="toggleMob()">Catering</a>
+  <a href="/gallery" class="mob-link" onclick="toggleMob()">Gallery</a>
+  <a href="/pricing-per-protein" class="mob-link" onclick="toggleMob()">Pricing</a>
+  <a href="/faq" class="mob-link" onclick="toggleMob()">FAQ</a>
+  <a href="https://www.stonehouselodge.io/" class="mob-link" onclick="toggleMob()">Lodge</a>
+  <a href="/contact" class="mob-link" onclick="toggleMob()">Contact</a>
+  <a href="/inquire" class="mob-link" onclick="toggleMob()">Inquire</a>
+</div>
+
+<main class="pm">
+  <header class="pm-hero">
+    <div class="pm-hero-media">
+      <img src="/assets/images/per-protein/steak.jpg" width="1024" height="1536" alt="Sliced steak with crisp potatoes and jus" fetchpriority="high">
+    </div>
+    <div class="pm-hero-inner">
+      <div class="pm-hero-copy">
+        <p class="pp-draft">Preview draft · not on stonehouse.io</p>
+        <h1 class="pm-title">Priced per <em>protein</em></h1>
+        <p class="pm-lede">Choose two. The price per guest is the average. Vegetarian, two sides, and three passed appetizers come with every menu.</p>
+      </div>
+      <div class="pm-glance">
+        <p class="pm-glance-label">Per guest, before tax and service</p>
+        <dl class="pm-glance-rates">
+          <div><dt>Chicken</dt><dd>$69</dd></div>
+          <div><dt>Fish</dt><dd>$79</dd></div>
+          <div><dt>Steak</dt><dd>$89</dd></div>
+        </dl>
+        <p class="pm-fine">Pick two proteins. Guests are charged the average of those two prices.</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="pm-catering" id="proteins" aria-labelledby="proteins-title">
+    <div class="pm-wrap">
+      <h2 class="pm-h2" id="proteins-title">Choose <em>two proteins</em></h2>
+      <p>Select the two entrées for the menu. The guest price updates to their average. A vegetarian entrée is included either way.</p>
+      <div class="pp-proteins" id="protein-choices">
+        <button class="pp-protein is-selected" type="button" data-protein="chicken" data-price="69" aria-pressed="true">
+          <img src="/assets/images/per-protein/chicken.jpg" width="1024" height="1536" alt="Charred chicken with green herbs and scallions">
+          <span class="pp-protein-copy">
+            <h3>Chicken</h3>
+            <p class="pp-protein-price">$69 <span>per guest</span></p>
+          </span>
+        </button>
+        <button class="pp-protein is-selected" type="button" data-protein="fish" data-price="79" aria-pressed="true">
+          <img src="/assets/images/per-protein/fish.jpg" width="1024" height="1536" alt="Seared fish with carrot ribbons and a golden puree">
+          <span class="pp-protein-copy">
+            <h3>Fish</h3>
+            <p class="pp-protein-price">$79 <span>per guest</span></p>
+          </span>
+        </button>
+        <button class="pp-protein" type="button" data-protein="steak" data-price="89" aria-pressed="false">
+          <img src="/assets/images/per-protein/steak.jpg" width="1024" height="1536" alt="Sliced steak with potatoes and a dark jus">
+          <span class="pp-protein-copy">
+            <h3>Steak</h3>
+            <p class="pp-protein-price">$89 <span>per guest</span></p>
+          </span>
+        </button>
+      </div>
+
+      <div class="pp-quote" aria-live="polite">
+        <p class="pm-glance-label" id="quote-label">Chicken and fish</p>
+        <p class="pp-quote-price" id="quote-price">$74 <span>per guest</span></p>
+        <p class="pm-fine">Average of the two proteins. Pricing is before tax and service fee.</p>
+      </div>
+
+      <dl class="pp-pairs">
+        <div><dt>Chicken + fish</dt><dd>$74</dd></div>
+        <div><dt>Chicken + steak</dt><dd>$79</dd></div>
+        <div><dt>Fish + steak</dt><dd>$84</dd></div>
+      </dl>
+
+      <div class="pp-included">
+        <article>
+          <h3>Vegetarian</h3>
+          <p>A vegetarian entrée comes with every package, alongside the two proteins.</p>
+        </article>
+        <article>
+          <h3>Two sides</h3>
+          <p>Two sides are included with every package.</p>
+        </article>
+        <article>
+          <h3>Three passed apps</h3>
+          <p>Three passed appetizers are included with every package.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="pm-catering" id="plates" aria-labelledby="plates-title">
+    <div class="pm-wrap">
+      <h2 class="pm-h2" id="plates-title">From the <em>kitchen</em></h2>
+      <p>Plates from the current menu photography. Vegetarian plates are included with the protein choice above.</p>
+      <div class="pp-plates">
+        <figure>
+          <img src="/assets/images/per-protein/vegan.jpg" width="1024" height="1434" alt="Roasted squash and chickpeas" loading="lazy">
+          <figcaption>Vegetarian</figcaption>
+        </figure>
+        <figure>
+          <img src="/assets/images/per-protein/agnolotti.jpg" width="1024" height="1536" alt="Agnolotti with herbs and pomegranate" loading="lazy">
+          <figcaption>Agnolotti</figcaption>
+        </figure>
+        <figure>
+          <img src="/assets/images/per-protein/gnocchi.jpg" width="1024" height="1536" alt="Gnocchi with mushrooms and sage" loading="lazy">
+          <figcaption>Gnocchi</figcaption>
+        </figure>
+        <figure>
+          <img src="/assets/images/per-protein/beets.jpg" width="1024" height="1536" alt="Beet salad with herbs and citrus" loading="lazy">
+          <figcaption>Beets</figcaption>
+        </figure>
+        <figure>
+          <img src="/assets/images/per-protein/pappardelle.jpg" width="1024" height="1434" alt="Pappardelle in a red sauce" loading="lazy">
+          <figcaption>Pappardelle</figcaption>
+        </figure>
+        <figure>
+          <img src="/assets/images/per-protein/chicken.jpg" width="1024" height="1536" alt="Chicken with herbs and scallions" loading="lazy">
+          <figcaption>Chicken · $69</figcaption>
+        </figure>
+        <figure>
+          <img src="/assets/images/per-protein/fish.jpg" width="1024" height="1536" alt="Seared fish with carrots" loading="lazy">
+          <figcaption>Fish · $79</figcaption>
+        </figure>
+        <figure>
+          <img src="/assets/images/per-protein/steak.jpg" width="1024" height="1536" alt="Sliced steak with potatoes" loading="lazy">
+          <figcaption>Steak · $89</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="footer-quote sh-pattern sh-pattern--dense">
+  <p class="footer-quote-text"><em>107 Sacramento Street</em> &nbsp;·&nbsp; Nevada City, California &nbsp;·&nbsp; <em>Est. 1857</em></p>
+</div>
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand"><img src="/assets/stone-house-logo.png" alt="Stone House" class="footer-logo-img"> STONE HOUSE</div>
+      <p class="footer-desc">Historic event venue in Nevada City, California. Where history meets intention since 1857.</p>
+      <div class="footer-addr">
+        107 Sacramento Street<br>Nevada City, CA 95959<br>
+        <a href="tel:+15302655050">(530) 265-5050</a><br>
+        <a href="mailto:bookings@stonehouse.io">bookings@stonehouse.io</a>
+      </div>
+    </div>
+    <div>
+      <h4 class="footer-col-title">Explore</h4>
+      <div class="footer-links">
+        <a href="/spaces" class="footer-link">Spaces</a>
+        <a href="/events" class="footer-link">Events</a>
+        <a href="/catering" class="footer-link">Catering for Events</a>
+        <a href="/gallery" class="footer-link">Gallery</a>
+        <a href="/pricing" class="footer-link">Pricing</a>
+        <a href="/contact" class="footer-link">Contact</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">&copy; 2026 Stone House Nevada City. All rights reserved.</span>
+    <span class="footer-est">Est. 1857 · Nevada City, California</span>
+  </div>
+</footer>
+<script src="/app.js"></script>
+<script>
+(function () {
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('#protein-choices .pp-protein'));
+  var label = document.getElementById('quote-label');
+  var price = document.getElementById('quote-price');
+  var names = { chicken: 'Chicken', fish: 'Fish', steak: 'Steak' };
+
+  function selected() {
+    return buttons.filter(function (button) { return button.classList.contains('is-selected'); });
+  }
+
+  function render() {
+    var chosen = selected();
+    if (chosen.length !== 2) {
+      label.textContent = 'Choose two proteins';
+      price.innerHTML = '—';
+      return;
+    }
+    var total = chosen.reduce(function (sum, button) { return sum + Number(button.getAttribute('data-price')); }, 0);
+    var average = total / 2;
+    label.textContent = chosen.map(function (button) { return names[button.getAttribute('data-protein')]; }).join(' and ');
+    price.innerHTML = '$' + average + ' <span>per guest</span>';
+  }
+
+  buttons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      var on = button.classList.contains('is-selected');
+      if (on) {
+        if (selected().length === 1) return;
+        button.classList.remove('is-selected');
+        button.setAttribute('aria-pressed', 'false');
+      } else {
+        var chosen = selected();
+        if (chosen.length === 2) {
+          chosen[0].classList.remove('is-selected');
+          chosen[0].setAttribute('aria-pressed', 'false');
+        }
+        button.classList.add('is-selected');
+        button.setAttribute('aria-pressed', 'true');
+      }
+      render();
+    });
+  });
+})();
+</script>
+</body>
+</html>

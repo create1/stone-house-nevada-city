@@ -191,6 +191,16 @@
       "permanent": true
     },
     {
+      "source": "/pricing-per-protein/",
+      "destination": "/pricing-per-protein",
+      "permanent": true
+    },
+    {
+      "source": "/pricing-per-protein.html",
+      "destination": "/pricing-per-protein",
+      "permanent": true
+    },
+    {
       "source": "/wedding-pricing/",
       "destination": "/wedding-pricing",
       "permanent": true
@@ -800,6 +810,10 @@
     {
       "source": "/pricing-pamphlet",
       "destination": "/pricing-pamphlet.html"
+    },
+    {
+      "source": "/pricing-per-protein",
+      "destination": "/pricing-per-protein.html"
     },
     {
       "source": "/wedding-pamphlet",
