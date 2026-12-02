@@ -403,15 +403,39 @@
 }
 
 @media (max-width: 640px) {
-  .pp-proteins,
   .pp-pairs,
-  .pp-included,
+  .pp-included {
+    grid-template-columns: 1fr;
+  }
+
+  .pp-proteins,
   .pp-plates {
     grid-template-columns: 1fr;
+    gap: 28px;
+    width: calc(100% + (2 * var(--pm-gutter)));
+    margin-left: calc(var(--pm-gutter) * -1);
+  }
+
+  .pp-protein,
+  .pp-plates figure {
+    border-left: 0;
+    border-right: 0;
   }
 
   .pp-protein img,
   .pp-plates img {
     aspect-ratio: 1 / 1;
+    width: 100%;
+  }
+
+  .pp-protein-copy,
+  .pp-plates figcaption {
+    padding-left: var(--pm-gutter);
+    padding-right: var(--pm-gutter);
+  }
+
+  #catering .pm-spread-media {
+    height: 100vw;
+    min-height: 0;
   }
 }
