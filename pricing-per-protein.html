@@ -102,7 +102,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div><dt>Fri &amp; Sun</dt><dd>$8,500</dd></div>
           <div><dt>Saturday</dt><dd>$10,000</dd></div>
         </dl>
-        <p class="pm-fine">Pricing is before tax and service fee. A wedding coordinator is required. Full-priced Saturday bookings include one, as a current special.</p>
+        <p class="pm-fine">The penthouse is $1,000 on top of these rental prices. Pricing is before tax and service fee. A wedding coordinator is required. Full-priced Saturday bookings include one, as a current special.</p>
         <p class="pp-example-jump"><a href="#saturday-example">See a Saturday for 100 guests</a></p>
       </div>
       <div class="pm-actions pm-hero-actions">
@@ -134,7 +134,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <ul class="pm-list pm-list--check" id="sound-and-lighting">
         <li>12-hour full building rental</li>
         <li>All 7 spaces</li>
-        <li>Penthouse getting-ready suite, with 2&ndash;3 hours before the event</li>
+        <li>Penthouse, $1,000 on top of the venue rental, with 2&ndash;3 hours to get ready before the event</li>
         <li>On-site venue manager for the event</li>
         <li>Tables and chairs</li>
         <li>Stage and wooden dance floor</li>
@@ -178,7 +178,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
         <div>
           <dt>Suite</dt>
-          <dd>Getting-ready suite, 2&ndash;3 hours before the event</dd>
+          <dd>$1,000 on top of the venue rental. Getting-ready time, 2&ndash;3 hours before the event</dd>
         </div>
       </dl>
       <p class="pp-fit-link"><a href="/spaces">See the spaces</a></p>
@@ -251,16 +251,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
       <div class="pp-example" id="saturday-example" aria-live="polite">
         <p class="pm-glance-label">One Saturday, 100 adult guests</p>
-        <p class="pp-quote-price" id="example-total">$26,471</p>
+        <p class="pp-quote-price" id="example-total">$27,471</p>
         <p class="pm-fine" id="example-caption">Chicken and fish, Premium bar, and a coordinator included with the full Saturday rate.</p>
         <dl class="pp-example-lines" id="example-lines">
           <div><dt>Saturday venue rental</dt><dd>$10,000</dd></div>
+          <div><dt>Penthouse</dt><dd>$1,000</dd></div>
           <div><dt>Catering, 100 adults</dt><dd id="example-food">$7,400</dd></div>
           <div><dt>Premium bar, 100 adults</dt><dd>$5,000</dd></div>
           <div><dt>Service fee, 22% of food and bar</dt><dd id="example-fee">$2,728</dd></div>
           <div><dt>Sales tax, about 8.875%</dt><dd id="example-tax">$1,343</dd></div>
         </dl>
-        <p class="pm-fine">An example, not a quote. The venue rental is not taxed. Tax applies to food, the bar, and the service fee. The fee is not a tip. The bar price is for guests 21 and over. Beer &amp; Wine is $40 and Top Shelf is $60 if you choose a different bar.</p>
+        <p class="pm-fine">An example, not a quote. The venue rental and the penthouse are not taxed. Tax applies to food, the bar, and the service fee. The fee is not a tip. The bar price is for guests 21 and over. Beer &amp; Wine is $40 and Top Shelf is $60 if you choose a different bar.</p>
         <div class="pm-actions">
           <a class="btn-gold" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1hlWtyqdPilSrP1nshTen3vieADnQSbm-V9OMZP4G-wDATPK7rWNJ0uNoRwUocwd8UbsxMeLk4" target="_blank" rel="noopener" data-cta="tour">Book a tour</a>
           <a class="btn-ghost" href="/check-your-date" data-cta="check-date">Check your date</a>
@@ -696,6 +697,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   var names = { chicken: 'Chicken', fish: 'Fish', steak: 'Steak' };
   var guests = 100;
   var venue = 10000;
+  var penthouse = 1000;
   var barPerGuest = 50;
   function money(amount) {
     return '$' + Math.round(amount).toLocaleString('en-US');
@@ -726,7 +728,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     exampleFood.textContent = money(food);
     exampleFee.textContent = money(fee);
     exampleTax.textContent = money(tax);
-    exampleTotal.textContent = money(venue + food + bar + fee + tax);
+    exampleTotal.textContent = money(venue + penthouse + food + bar + fee + tax);
     exampleCaption.textContent = pair + ', Premium bar, and a coordinator included with the full Saturday rate.';
   }
   buttons.forEach(function (button) {
