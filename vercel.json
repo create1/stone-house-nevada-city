@@ -13,6 +13,21 @@
   },
   "redirects": [
     {
+      "source": "/pricing-per-protein",
+      "destination": "/pricing",
+      "permanent": true
+    },
+    {
+      "source": "/pricing-per-protein/",
+      "destination": "/pricing",
+      "permanent": true
+    },
+    {
+      "source": "/pricing-per-protein.html",
+      "destination": "/pricing",
+      "permanent": true
+    },
+    {
       "source": "/calendar",
       "has": [{ "type": "host", "value": "(www\\.)?stonehouse\\.io" }],
       "destination": "/events",
@@ -855,7 +870,7 @@
     },
     {
       "source": "/pricing",
-      "destination": "/pricing.html"
+      "destination": "/pricing-per-protein.html"
     },
     {
       "source": "/events",
