@@ -13,6 +13,21 @@
   },
   "redirects": [
     {
+      "source": "/pricing-per-protein",
+      "destination": "/pricing",
+      "permanent": true
+    },
+    {
+      "source": "/pricing-per-protein/",
+      "destination": "/pricing",
+      "permanent": true
+    },
+    {
+      "source": "/pricing-per-protein.html",
+      "destination": "/pricing",
+      "permanent": true
+    },
+    {
       "source": "/calendar",
       "has": [{ "type": "host", "value": "(www\\.)?stonehouse\\.io" }],
       "destination": "/events",
@@ -188,6 +203,26 @@
     {
       "source": "/book-tour/",
       "destination": "/inquire",
+      "permanent": true
+    },
+    {
+      "source": "/sound-and-lighting/",
+      "destination": "/sound-and-lighting",
+      "permanent": true
+    },
+    {
+      "source": "/sound-and-lighting.html",
+      "destination": "/sound-and-lighting",
+      "permanent": true
+    },
+    {
+      "source": "/pricing-per-protein/",
+      "destination": "/pricing-per-protein",
+      "permanent": true
+    },
+    {
+      "source": "/pricing-per-protein.html",
+      "destination": "/pricing-per-protein",
       "permanent": true
     },
     {
@@ -802,6 +837,14 @@
       "destination": "/pricing-pamphlet.html"
     },
     {
+      "source": "/pricing-per-protein",
+      "destination": "/pricing-per-protein.html"
+    },
+    {
+      "source": "/sound-and-lighting",
+      "destination": "/sound-and-lighting.html"
+    },
+    {
       "source": "/wedding-pamphlet",
       "destination": "/api/wedding-pamphlet"
     },
@@ -827,7 +870,7 @@
     },
     {
       "source": "/pricing",
-      "destination": "/pricing.html"
+      "destination": "/pricing-per-protein.html"
     },
     {
       "source": "/events",
