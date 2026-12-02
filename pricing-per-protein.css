@@ -64,6 +64,60 @@
   background: var(--pm-bg-deep);
 }
 
+.pp-days {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pp-days button {
+  padding: 12px 8px;
+  border: 1px solid var(--pm-line);
+  background: transparent;
+  color: var(--pm-soft);
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.pp-days button span {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--serif);
+  font-size: 1.45rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--pm-gold);
+}
+
+.pp-days button.is-selected {
+  border-color: var(--pm-gold);
+  color: var(--pm-head);
+}
+
+.pp-guests {
+  display: block;
+  margin: 18px 0 22px;
+  color: var(--pm-soft);
+  font-size: 14px;
+}
+
+.pp-guests strong {
+  color: var(--pm-head);
+  font-family: var(--serif);
+  font-size: 1.4rem;
+  font-weight: 400;
+}
+
+.pp-guests input {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  accent-color: var(--pm-gold);
+}
+
 .pp-example-lines {
   margin: 22px 0 0;
 }
