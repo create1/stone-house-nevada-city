@@ -1,5 +1,49 @@
 /* Preview-only per-protein pricing. Not linked from the live site. */
 
+.pp-fit {
+  background: var(--pm-bg-deep);
+  padding: clamp(72px, 12vw, 144px) 0;
+}
+
+.pp-fit .pm-lede {
+  max-width: 38rem;
+}
+
+.pp-caps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 32px 0 0;
+}
+
+.pp-caps div {
+  padding: 20px 18px 22px;
+  border: 1px solid var(--pm-line);
+  background: var(--pm-bg-alt);
+}
+
+.pp-caps dt {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.7rem;
+  color: var(--pm-head);
+}
+
+.pp-caps dd {
+  margin: 8px 0 0;
+  color: var(--pm-soft);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.pp-fit-link {
+  margin: 28px 0 0;
+}
+
+.pp-fit-link a {
+  color: var(--pm-gold);
+}
+
 .pp-draft {
   margin: 0 0 18px;
   font-family: var(--sans);
