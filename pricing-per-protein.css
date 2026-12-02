@@ -29,6 +29,10 @@
   object-fit: cover;
 }
 
+.pp-caps img.pp-cap-portrait {
+  object-position: center 32%;
+}
+
 .pp-caps dt {
   margin: 14px 18px 0;
   font-family: var(--serif);
