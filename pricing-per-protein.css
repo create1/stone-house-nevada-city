@@ -127,6 +127,23 @@
   padding: 18px 18px 20px;
 }
 
+.pp-example-dish {
+  margin: 14px 0 0;
+  color: var(--pm-soft);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.pp-example-dish span {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pm-gold);
+}
+
 .pp-protein .pm-list {
   margin: 14px 0 0;
   padding-left: 1.1em;
