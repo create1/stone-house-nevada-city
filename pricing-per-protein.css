@@ -35,6 +35,78 @@
   padding: 18px 18px 20px;
 }
 
+.pp-protein .pm-list {
+  margin: 14px 0 0;
+  padding-left: 1.1em;
+  color: var(--pm-soft);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.pp-protein .pm-list li + li {
+  margin-top: 4px;
+}
+
+.pp-spirits {
+  margin-top: 36px;
+}
+
+.pp-spirit-table {
+  width: 100%;
+  margin-top: 18px;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.pp-spirit-table th,
+.pp-spirit-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--pm-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.pp-spirit-table thead th {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pm-gold);
+}
+
+.pp-spirit-table thead span {
+  display: block;
+  margin-top: 4px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--pm-head);
+  font-family: var(--serif);
+  font-size: 1.3rem;
+}
+
+.pp-spirit-table tbody th {
+  color: var(--pm-head);
+  font-weight: 500;
+  width: 22%;
+}
+
+.pp-spirit-table td {
+  color: var(--pm-text);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .pp-protein h3 {
   margin: 0;
   font-family: var(--serif);

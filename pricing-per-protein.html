@@ -1,24 +1,47 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5J6XJRS');</script>
+<!-- End Google Tag Manager -->
+
+<!-- Wedding pricing pamphlet, web version. Served only through api/wedding-pamphlet.js
+     (after the pamphlet form, or with the private ?k= link from the agent's email);
+     this folder is deliberately left out of the public build. There is no PDF version:
+     old /api/pamphlet links redirect here so prices only live in this page. -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Per-Protein Pricing Preview — Stone House Nevada City</title>
-<meta name="description" content="Preview pricing: choose two proteins. Chicken $69, fish $79, steak $89. The guest price is the average. Vegetarian, two sides, and three passed appetizers are included.">
+<title>Sales Package Preview — Per Protein | Stone House Nevada City</title>
+<meta name="description" content="Preview of the Stone House sales package with per-protein catering and the liquor brand list. Not published on stonehouse.io.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" type="image/avif" media="(max-width: 899px)" imagesrcset="/assets/images/wedding-pamphlet/hero-couple-brick-stairs-640w.avif 640w, /assets/images/wedding-pamphlet/hero-couple-brick-stairs-960w.avif 960w, /assets/images/wedding-pamphlet/hero-couple-brick-stairs-1280w.avif 1280w, /assets/images/wedding-pamphlet/hero-couple-brick-stairs-1600w.avif 1600w" imagesizes="150vw" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" media="(min-width: 900px)" imagesrcset="/assets/images/wedding-pamphlet/hero-courtyard-ceremony-640w.avif 640w, /assets/images/wedding-pamphlet/hero-courtyard-ceremony-960w.avif 960w, /assets/images/wedding-pamphlet/hero-courtyard-ceremony-1280w.avif 1280w, /assets/images/wedding-pamphlet/hero-courtyard-ceremony-1600w.avif 1600w" imagesizes="100vw" fetchpriority="high">
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/wedding-pricing-page.css">
 <link rel="stylesheet" href="/wedding-pamphlet.css">
 <link rel="stylesheet" href="/pricing-per-protein.css">
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/favicon-32x32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta name="theme-color" content="#9a7d42">
 </head>
-<body class="page-inner page-wedding-pamphlet">
+<body class="page-inner page-wedding-pricing page-wedding-pamphlet">
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5J6XJRS"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
 <div id="cursor"></div>
 <div id="cursor-ring"></div>
 <div id="grain"></div>
 <div id="scroll-progress"></div>
+<button id="btt" title="Back to top"><svg width="18" height="18"><use href="/assets/icons.svg#icon-arrow-up"></use></svg></button>
 
 <nav id="nav">
   <a href="/" class="nav-logo" style="text-decoration:none;color:inherit">
@@ -32,7 +55,7 @@
     <a href="/events" class="nav-link">Events</a>
     <a href="/catering" class="nav-link">Catering</a>
     <a href="/gallery" class="nav-link">Gallery</a>
-    <a href="/pricing-per-protein" class="nav-link is-active" aria-current="page">Pricing</a>
+    <a href="/pricing" class="nav-link is-active" aria-current="page">Pricing</a>
     <a href="/faq" class="nav-link">FAQ</a>
     <a href="https://www.stonehouselodge.io/" class="nav-link">Lodge</a>
     <a href="/contact" class="nav-link">Contact</a>
@@ -47,7 +70,7 @@
   <a href="/events" class="mob-link" onclick="toggleMob()">Events</a>
   <a href="/catering" class="mob-link" onclick="toggleMob()">Catering</a>
   <a href="/gallery" class="mob-link" onclick="toggleMob()">Gallery</a>
-  <a href="/pricing-per-protein" class="mob-link" onclick="toggleMob()">Pricing</a>
+  <a href="/pricing" class="mob-link" onclick="toggleMob()">Pricing</a>
   <a href="/faq" class="mob-link" onclick="toggleMob()">FAQ</a>
   <a href="https://www.stonehouselodge.io/" class="mob-link" onclick="toggleMob()">Lodge</a>
   <a href="/contact" class="mob-link" onclick="toggleMob()">Contact</a>
@@ -57,36 +80,246 @@
 <main class="pm">
   <header class="pm-hero">
     <div class="pm-hero-media">
-      <img src="/assets/images/per-protein/steak.jpg" width="1024" height="1536" alt="Sliced steak with crisp potatoes and jus" fetchpriority="high">
+      <picture>
+        <source media="(max-width: 899px)" type="image/avif" srcset="/assets/images/wedding-pamphlet/hero-couple-brick-stairs-640w.avif 640w, /assets/images/wedding-pamphlet/hero-couple-brick-stairs-960w.avif 960w, /assets/images/wedding-pamphlet/hero-couple-brick-stairs-1280w.avif 1280w, /assets/images/wedding-pamphlet/hero-couple-brick-stairs-1600w.avif 1600w" sizes="150vw" width="1600" height="2400">
+        <source media="(max-width: 899px)" type="image/webp" srcset="/assets/images/wedding-pamphlet/hero-couple-brick-stairs-640w.webp 640w, /assets/images/wedding-pamphlet/hero-couple-brick-stairs-960w.webp 960w, /assets/images/wedding-pamphlet/hero-couple-brick-stairs-1280w.webp 1280w, /assets/images/wedding-pamphlet/hero-couple-brick-stairs-1600w.webp 1600w" sizes="150vw" width="1600" height="2400">
+        <source media="(max-width: 899px)" type="image/jpeg" srcset="/assets/images/wedding-pamphlet/hero-couple-brick-stairs-640w.jpg 640w, /assets/images/wedding-pamphlet/hero-couple-brick-stairs-960w.jpg 960w, /assets/images/wedding-pamphlet/hero-couple-brick-stairs-1280w.jpg 1280w, /assets/images/wedding-pamphlet/hero-couple-brick-stairs-1600w.jpg 1600w" sizes="150vw" width="1600" height="2400">
+        <source type="image/avif" srcset="/assets/images/wedding-pamphlet/hero-courtyard-ceremony-640w.avif 640w, /assets/images/wedding-pamphlet/hero-courtyard-ceremony-960w.avif 960w, /assets/images/wedding-pamphlet/hero-courtyard-ceremony-1280w.avif 1280w, /assets/images/wedding-pamphlet/hero-courtyard-ceremony-1600w.avif 1600w" sizes="100vw">
+        <source type="image/webp" srcset="/assets/images/wedding-pamphlet/hero-courtyard-ceremony-640w.webp 640w, /assets/images/wedding-pamphlet/hero-courtyard-ceremony-960w.webp 960w, /assets/images/wedding-pamphlet/hero-courtyard-ceremony-1280w.webp 1280w, /assets/images/wedding-pamphlet/hero-courtyard-ceremony-1600w.webp 1600w" sizes="100vw">
+        <img src="/assets/images/wedding-pamphlet/hero-courtyard-ceremony-1280w.jpg" srcset="/assets/images/wedding-pamphlet/hero-courtyard-ceremony-640w.jpg 640w, /assets/images/wedding-pamphlet/hero-courtyard-ceremony-960w.jpg 960w, /assets/images/wedding-pamphlet/hero-courtyard-ceremony-1280w.jpg 1280w, /assets/images/wedding-pamphlet/hero-courtyard-ceremony-1600w.jpg 1600w" sizes="100vw" width="1600" height="1067" alt="A bride and groom at a white floral arch during an outdoor ceremony in the ivy-walled Courtyard" fetchpriority="high" decoding="async">
+      </picture>
     </div>
     <div class="pm-hero-inner">
       <div class="pm-hero-copy">
         <p class="pp-draft">Preview draft · not on stonehouse.io</p>
-        <h1 class="pm-title">Priced per <em>protein</em></h1>
-        <p class="pm-lede">Choose two. The price per guest is the average. Vegetarian, two sides, and three passed appetizers come with every menu.</p>
+        <h1 class="pm-title">Wedding Pricing <em>Pamphlet</em></h1>
+        <p class="pm-lede">A historic venue in Nevada City, California. Catering is priced per protein, and the bar lists the bottles we pour.</p>
       </div>
       <div class="pm-glance">
-        <p class="pm-glance-label">Per guest, before tax and service</p>
+        <p class="pm-glance-label">Venue rental &middot; 12-hour full building</p>
         <dl class="pm-glance-rates">
-          <div><dt>Chicken</dt><dd>$69</dd></div>
-          <div><dt>Fish</dt><dd>$79</dd></div>
-          <div><dt>Steak</dt><dd>$89</dd></div>
+          <div><dt>Mon&ndash;Thu</dt><dd>$6,500</dd></div>
+          <div><dt>Fri &amp; Sun</dt><dd>$8,500</dd></div>
+          <div><dt>Saturday</dt><dd>$10,000</dd></div>
         </dl>
-        <p class="pm-fine">Pick two proteins. Guests are charged the average of those two prices.</p>
+        <p class="pm-fine">Pricing is before tax and service fee.</p>
+      </div>
+      <div class="pm-actions pm-hero-actions">
+        <a class="btn-gold" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1hlWtyqdPilSrP1nshTen3vieADnQSbm-V9OMZP4G-wDATPK7rWNJ0uNoRwUocwd8UbsxMeLk4" target="_blank" rel="noopener" data-cta="tour">Book a tour</a>
+        <a class="btn-ghost" href="/check-your-date" data-cta="check-date">Check your date</a>
       </div>
     </div>
   </header>
 
-  <section class="pm-catering" id="proteins" aria-labelledby="proteins-title">
+  <nav class="pm-toc" aria-label="Pamphlet sections">
+    <div class="pm-toc-track">
+      <a href="#venue">The Venue</a>
+      <a href="#spaces">Spaces</a>
+      <a href="#package">Package</a>
+      <a href="#catering">Catering</a>
+      <a href="#bar">Bar</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </nav>
+
+  <section class="pm-spread pm-spread--media-right" id="venue" aria-labelledby="venue-title">
+    <figure class="pm-spread-media">
+      <picture>
+        <source type="image/avif" srcset="/assets/images/wedding-pamphlet/stone-house-exterior-640w.avif 640w, /assets/images/wedding-pamphlet/stone-house-exterior-968w.avif 968w" sizes="(max-width: 999px) 100vw, 50vw">
+        <source type="image/webp" srcset="/assets/images/wedding-pamphlet/stone-house-exterior-640w.webp 640w, /assets/images/wedding-pamphlet/stone-house-exterior-968w.webp 968w" sizes="(max-width: 999px) 100vw, 50vw">
+        <img src="/assets/images/wedding-pamphlet/stone-house-exterior-968w.jpg" srcset="/assets/images/wedding-pamphlet/stone-house-exterior-640w.jpg 640w, /assets/images/wedding-pamphlet/stone-house-exterior-968w.jpg 968w" sizes="(max-width: 999px) 100vw, 50vw" width="968" height="1368" alt="Stone House’s 1857 stone and timber building in Nevada City" loading="lazy" decoding="async">
+      </picture>
+    </figure>
+    <div class="pm-spread-copy">
+      <h2 class="pm-h2" id="venue-title">A Historic <em>California Event Venue</em></h2>
+      <p>Within a beautifully restored 1857 historic building, Stone House blends timeless charm with a modern event venue and elevated hospitality experiences. Our commitment to nourishing the community goes beyond the venue.</p>
+      <p>Our catering is crafted with the highest quality ingredients and always seed oil free. Whether you&rsquo;re here for a wedding, a birthday or any kind of event, Stone House offers a space where history, sustainability, and culinary excellence come together.</p>
+      <div class="pm-actions">
+        <a class="btn-gold" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1hlWtyqdPilSrP1nshTen3vieADnQSbm-V9OMZP4G-wDATPK7rWNJ0uNoRwUocwd8UbsxMeLk4" target="_blank" rel="noopener" data-cta="tour">Schedule a tour today</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="pm-spaces" id="spaces" aria-labelledby="spaces-title">
+    <div class="pm-wrap pm-spaces-head">
+      <h2 class="pm-h2" id="spaces-title">The <em>Spaces</em></h2>
+      <p class="pm-lede">7 spaces.</p>
+    </div>
+    <article class="pm-room" aria-labelledby="room-parlour">
+      <figure class="pm-room-media">
+        <picture>
+          <source type="image/avif" srcset="/assets/images/wedding-pamphlet/room-parlour-640w.avif 640w, /assets/images/wedding-pamphlet/room-parlour-960w.avif 960w, /assets/images/wedding-pamphlet/room-parlour-1280w.avif 1280w, /assets/images/wedding-pamphlet/room-parlour-1600w.avif 1600w" sizes="(max-width: 999px) 188vw, 100vw">
+          <source type="image/webp" srcset="/assets/images/wedding-pamphlet/room-parlour-640w.webp 640w, /assets/images/wedding-pamphlet/room-parlour-960w.webp 960w, /assets/images/wedding-pamphlet/room-parlour-1280w.webp 1280w, /assets/images/wedding-pamphlet/room-parlour-1600w.webp 1600w" sizes="(max-width: 999px) 188vw, 100vw">
+          <img src="/assets/images/wedding-pamphlet/room-parlour-1280w.jpg" srcset="/assets/images/wedding-pamphlet/room-parlour-640w.jpg 640w, /assets/images/wedding-pamphlet/room-parlour-960w.jpg 960w, /assets/images/wedding-pamphlet/room-parlour-1280w.jpg 1280w, /assets/images/wedding-pamphlet/room-parlour-1600w.jpg 1600w" sizes="(max-width: 999px) 188vw, 100vw" width="1600" height="1064" alt="The Parlour’s long bar under pendant lights, with high-top tables" loading="lazy" decoding="async">
+        </picture>
+      </figure>
+      <div class="pm-room-text">
+        <h3 id="room-parlour">Parlour</h3>
+        <p>A mesmerizing bar and exquisite cocktails await you in a casual and riveting space downstairs.</p>
+        <p class="pm-cap">Cocktail service for up to 100 or connect to the Showroom and host up to 200 guests.</p>
+      </div>
+    </article>
+    <article class="pm-room pm-room--right" aria-labelledby="room-lounge">
+      <figure class="pm-room-media">
+        <picture>
+          <source type="image/avif" srcset="/assets/images/wedding-pamphlet/room-lounge-640w.avif 640w, /assets/images/wedding-pamphlet/room-lounge-960w.avif 960w, /assets/images/wedding-pamphlet/room-lounge-1280w.avif 1280w, /assets/images/wedding-pamphlet/room-lounge-1600w.avif 1600w" sizes="(max-width: 999px) 188vw, 100vw">
+          <source type="image/webp" srcset="/assets/images/wedding-pamphlet/room-lounge-640w.webp 640w, /assets/images/wedding-pamphlet/room-lounge-960w.webp 960w, /assets/images/wedding-pamphlet/room-lounge-1280w.webp 1280w, /assets/images/wedding-pamphlet/room-lounge-1600w.webp 1600w" sizes="(max-width: 999px) 188vw, 100vw">
+          <img src="/assets/images/wedding-pamphlet/room-lounge-1280w.jpg" srcset="/assets/images/wedding-pamphlet/room-lounge-640w.jpg 640w, /assets/images/wedding-pamphlet/room-lounge-960w.jpg 960w, /assets/images/wedding-pamphlet/room-lounge-1280w.jpg 1280w, /assets/images/wedding-pamphlet/room-lounge-1600w.jpg 1600w" sizes="(max-width: 999px) 188vw, 100vw" width="1600" height="1067" alt="The Lounge set with long dinner tables under greenery chandeliers" loading="lazy" decoding="async">
+        </picture>
+      </figure>
+      <div class="pm-room-text">
+        <h3 id="room-lounge">The Lounge</h3>
+        <p>Offering the finest craft cocktails, plush leather seating, and gorgeous wood tables. A majestic room that will leave your guests in awe.</p>
+        <p class="pm-cap">Offering table service for up to 50 guests, or combine it with the adjacent Great Hall to accommodate table service for up to 150 people.</p>
+      </div>
+    </article>
+    <article class="pm-room" aria-labelledby="room-great-hall">
+      <figure class="pm-room-media">
+        <picture>
+          <source type="image/avif" srcset="/assets/images/wedding-pamphlet/room-great-hall-640w.avif 640w, /assets/images/wedding-pamphlet/room-great-hall-960w.avif 960w, /assets/images/wedding-pamphlet/room-great-hall-1280w.avif 1280w, /assets/images/wedding-pamphlet/room-great-hall-1600w.avif 1600w" sizes="(max-width: 999px) 188vw, 100vw">
+          <source type="image/webp" srcset="/assets/images/wedding-pamphlet/room-great-hall-640w.webp 640w, /assets/images/wedding-pamphlet/room-great-hall-960w.webp 960w, /assets/images/wedding-pamphlet/room-great-hall-1280w.webp 1280w, /assets/images/wedding-pamphlet/room-great-hall-1600w.webp 1600w" sizes="(max-width: 999px) 188vw, 100vw">
+          <img src="/assets/images/wedding-pamphlet/room-great-hall-1280w.jpg" srcset="/assets/images/wedding-pamphlet/room-great-hall-640w.jpg 640w, /assets/images/wedding-pamphlet/room-great-hall-960w.jpg 960w, /assets/images/wedding-pamphlet/room-great-hall-1280w.jpg 1280w, /assets/images/wedding-pamphlet/room-great-hall-1600w.jpg 1600w" sizes="(max-width: 999px) 188vw, 100vw" width="1600" height="1067" alt="Wedding guests dining at long tables beneath the Great Hall’s timber beams" loading="lazy" decoding="async">
+        </picture>
+      </figure>
+      <div class="pm-room-text">
+        <h3 id="room-great-hall">The Great Hall</h3>
+        <p>Stone walls, timber beams and elegant lighting set the backdrop for your group&rsquo;s formal dining experience.</p>
+        <p class="pm-cap">Seats up to 100 guests at our rustic wooden tables.</p>
+      </div>
+    </article>
+    <article class="pm-room pm-room--right" aria-labelledby="room-courtyard">
+      <figure class="pm-room-media">
+        <picture>
+          <source type="image/avif" srcset="/assets/images/wedding-pamphlet/room-courtyard-640w.avif 640w, /assets/images/wedding-pamphlet/room-courtyard-960w.avif 960w, /assets/images/wedding-pamphlet/room-courtyard-1280w.avif 1280w, /assets/images/wedding-pamphlet/room-courtyard-1600w.avif 1600w" sizes="(max-width: 999px) 188vw, 100vw">
+          <source type="image/webp" srcset="/assets/images/wedding-pamphlet/room-courtyard-640w.webp 640w, /assets/images/wedding-pamphlet/room-courtyard-960w.webp 960w, /assets/images/wedding-pamphlet/room-courtyard-1280w.webp 1280w, /assets/images/wedding-pamphlet/room-courtyard-1600w.webp 1600w" sizes="(max-width: 999px) 188vw, 100vw">
+          <img src="/assets/images/wedding-pamphlet/room-courtyard-1280w.jpg" srcset="/assets/images/wedding-pamphlet/room-courtyard-640w.jpg 640w, /assets/images/wedding-pamphlet/room-courtyard-960w.jpg 960w, /assets/images/wedding-pamphlet/room-courtyard-1280w.jpg 1280w, /assets/images/wedding-pamphlet/room-courtyard-1600w.jpg 1600w" sizes="(max-width: 999px) 188vw, 100vw" width="1600" height="1034" alt="Dinner tables with gold chairs and bright florals in the ivy-walled Courtyard" loading="lazy" decoding="async">
+        </picture>
+      </figure>
+      <div class="pm-room-text">
+        <h3 id="room-courtyard">The Courtyard</h3>
+        <p>Perfect for an outdoor wedding ceremony and al fresco dining. Framed by romantic stone walls, an intimate wine cavern, and a picturesque brick stairway, this space nestled against the backdrop of Nevada City&rsquo;s nature is the ideal setting for a Gold Country event you&rsquo;ll never forget.</p>
+        <p class="pm-cap">Seating up to 150 for a ceremony and 100 for seated dinner service.</p>
+      </div>
+    </article>
+    <article class="pm-room" aria-labelledby="room-cavern">
+      <figure class="pm-room-media">
+        <picture>
+          <source type="image/avif" srcset="/assets/images/wedding-pamphlet/room-cavern-640w.avif 640w, /assets/images/wedding-pamphlet/room-cavern-960w.avif 960w, /assets/images/wedding-pamphlet/room-cavern-1280w.avif 1280w, /assets/images/wedding-pamphlet/room-cavern-1600w.avif 1600w" sizes="(max-width: 999px) 188vw, 100vw">
+          <source type="image/webp" srcset="/assets/images/wedding-pamphlet/room-cavern-640w.webp 640w, /assets/images/wedding-pamphlet/room-cavern-960w.webp 960w, /assets/images/wedding-pamphlet/room-cavern-1280w.webp 1280w, /assets/images/wedding-pamphlet/room-cavern-1600w.webp 1600w" sizes="(max-width: 999px) 188vw, 100vw">
+          <img src="/assets/images/wedding-pamphlet/room-cavern-1280w.jpg" srcset="/assets/images/wedding-pamphlet/room-cavern-640w.jpg 640w, /assets/images/wedding-pamphlet/room-cavern-960w.jpg 960w, /assets/images/wedding-pamphlet/room-cavern-1280w.jpg 1280w, /assets/images/wedding-pamphlet/room-cavern-1600w.jpg 1600w" sizes="(max-width: 999px) 188vw, 100vw" width="1600" height="1066" alt="A candlelit dinner table inside the Cavern’s stone vault" loading="lazy" decoding="async">
+        </picture>
+      </figure>
+      <div class="pm-room-text">
+        <h3 id="room-cavern">The Cavern</h3>
+        <p>Built in the late 1800&rsquo;s as a brewery, you can make it your wedding hideaway, invite your guests in for wine and whiskey tastings, or host a small dinner.</p>
+        <p class="pm-cap">Fits up to 30 guests.</p>
+      </div>
+    </article>
+    <article class="pm-room pm-room--right" aria-labelledby="room-showroom">
+      <figure class="pm-room-media">
+        <picture>
+          <source type="image/avif" srcset="/assets/images/wedding-pamphlet/room-showroom-640w.avif 640w, /assets/images/wedding-pamphlet/room-showroom-960w.avif 960w, /assets/images/wedding-pamphlet/room-showroom-1280w.avif 1280w, /assets/images/wedding-pamphlet/room-showroom-1600w.avif 1600w" sizes="(max-width: 999px) 188vw, 100vw">
+          <source type="image/webp" srcset="/assets/images/wedding-pamphlet/room-showroom-640w.webp 640w, /assets/images/wedding-pamphlet/room-showroom-960w.webp 960w, /assets/images/wedding-pamphlet/room-showroom-1280w.webp 1280w, /assets/images/wedding-pamphlet/room-showroom-1600w.webp 1600w" sizes="(max-width: 999px) 188vw, 100vw">
+          <img src="/assets/images/wedding-pamphlet/room-showroom-1280w.jpg" srcset="/assets/images/wedding-pamphlet/room-showroom-640w.jpg 640w, /assets/images/wedding-pamphlet/room-showroom-960w.jpg 960w, /assets/images/wedding-pamphlet/room-showroom-1280w.jpg 1280w, /assets/images/wedding-pamphlet/room-showroom-1600w.jpg 1600w" sizes="(max-width: 999px) 188vw, 100vw" width="1600" height="1066" alt="Wedding guests cheering on the Showroom dance floor" loading="lazy" decoding="async">
+        </picture>
+      </figure>
+      <div class="pm-room-text">
+        <h3 id="room-showroom">The Showroom</h3>
+        <p>Featuring a state-of-the-art sound and lighting system and wooden dance floor, there is no better place in the Sierra Foothills to dance the night away.</p>
+        <p class="pm-cap">Invite up to 300 guests for cocktails and dancing. Or we&rsquo;ll set up a dinner for 50 stage-side.</p>
+      </div>
+    </article>
+    <article class="pm-room" aria-labelledby="room-suite">
+      <figure class="pm-room-media">
+        <picture>
+          <source type="image/avif" srcset="/assets/images/wedding-pamphlet/room-suite-640w.avif 640w, /assets/images/wedding-pamphlet/room-suite-960w.avif 960w, /assets/images/wedding-pamphlet/room-suite-1280w.avif 1280w, /assets/images/wedding-pamphlet/room-suite-1600w.avif 1600w" sizes="(max-width: 999px) 188vw, 100vw">
+          <source type="image/webp" srcset="/assets/images/wedding-pamphlet/room-suite-640w.webp 640w, /assets/images/wedding-pamphlet/room-suite-960w.webp 960w, /assets/images/wedding-pamphlet/room-suite-1280w.webp 1280w, /assets/images/wedding-pamphlet/room-suite-1600w.webp 1600w" sizes="(max-width: 999px) 188vw, 100vw">
+          <img src="/assets/images/wedding-pamphlet/room-suite-1280w.jpg" srcset="/assets/images/wedding-pamphlet/room-suite-640w.jpg 640w, /assets/images/wedding-pamphlet/room-suite-960w.jpg 960w, /assets/images/wedding-pamphlet/room-suite-1280w.jpg 1280w, /assets/images/wedding-pamphlet/room-suite-1600w.jpg 1600w" sizes="(max-width: 999px) 188vw, 100vw" width="1600" height="1066" alt="The penthouse suite’s sunlit living area beside a stone wall" loading="lazy" decoding="async">
+        </picture>
+      </figure>
+      <div class="pm-room-text">
+        <h3 id="room-suite">The Suite</h3>
+        <p>Our 3 bedroom penthouse suite is a perfect place to accommodate your daytime relaxation and overnight stay. Equipped with a steam shower, copper tub and kitchen for your every need.</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="pm-spread" id="package" aria-labelledby="package-title">
+    <figure class="pm-spread-media">
+      <picture>
+        <source type="image/avif" srcset="/assets/images/wedding-pamphlet/package-courtyard-bride-640w.avif 640w, /assets/images/wedding-pamphlet/package-courtyard-bride-960w.avif 960w, /assets/images/wedding-pamphlet/package-courtyard-bride-1280w.avif 1280w, /assets/images/wedding-pamphlet/package-courtyard-bride-1600w.avif 1600w" sizes="(max-width: 999px) 100vw, 50vw">
+        <source type="image/webp" srcset="/assets/images/wedding-pamphlet/package-courtyard-bride-640w.webp 640w, /assets/images/wedding-pamphlet/package-courtyard-bride-960w.webp 960w, /assets/images/wedding-pamphlet/package-courtyard-bride-1280w.webp 1280w, /assets/images/wedding-pamphlet/package-courtyard-bride-1600w.webp 1600w" sizes="(max-width: 999px) 100vw, 50vw">
+        <img src="/assets/images/wedding-pamphlet/package-courtyard-bride-1280w.jpg" srcset="/assets/images/wedding-pamphlet/package-courtyard-bride-640w.jpg 640w, /assets/images/wedding-pamphlet/package-courtyard-bride-960w.jpg 960w, /assets/images/wedding-pamphlet/package-courtyard-bride-1280w.jpg 1280w, /assets/images/wedding-pamphlet/package-courtyard-bride-1600w.jpg 1600w" sizes="(max-width: 999px) 100vw, 50vw" width="1600" height="2124" alt="Bride beside a flower-topped dinner table under shade sails in the Courtyard" loading="lazy" decoding="async">
+      </picture>
+    </figure>
+    <div class="pm-spread-copy">
+      <h2 class="pm-h2" id="package-title">All Inclusive <em>Package</em></h2>
+      <h3 class="pm-h3">What&rsquo;s included</h3>
+      <ul class="pm-list pm-list--check">
+        <li>12-Hour Full Building Rental</li>
+        <li>Full Venue Access for 12 Hours
+          <ul>
+            <li>7 Spaces</li>
+            <li>Penthouse Getting Ready Suite</li>
+            <li>2&ndash;3 Hours of Pre-Event Getting Ready Time</li>
+          </ul>
+        </li>
+        <li>Tables and Chairs</li>
+        <li>Screen and Microphone</li>
+        <li>Meyer Mina line array sound system</li>
+        <li>Stage and dance floor</li>
+        <li>Grand MA lighting system</li>
+      </ul>
+      <div class="pm-price-card">
+        <h3 class="pm-price-title">Pricing</h3>
+        <p class="pm-price-label">Venue rental</p>
+        <dl class="pm-rates">
+          <div><dt>Monday&ndash;Thursday</dt><dd>$6,500</dd></div>
+          <div><dt>Friday &amp; Sunday</dt><dd>$8,500</dd></div>
+          <div><dt>Saturday</dt><dd>$10,000</dd></div>
+        </dl>
+        <dl class="pm-rates pm-rates--addon">
+          <div><dt>Overnight Bridal Suite</dt><dd>$1,000</dd></div>
+        </dl>
+        <p class="pm-fine">Pricing is before tax and service fee.</p>
+        <div class="pm-actions">
+          <a class="btn-gold" href="/check-your-date" data-cta="check-date">Check your date</a>
+          <a class="btn-ghost" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1hlWtyqdPilSrP1nshTen3vieADnQSbm-V9OMZP4G-wDATPK7rWNJ0uNoRwUocwd8UbsxMeLk4" target="_blank" rel="noopener" data-cta="tour">Book a tour</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pm-catering" id="catering" aria-labelledby="catering-title">
+    <div class="pm-chapter">
+      <div class="pm-chapter-media">
+        <picture>
+          <source type="image/avif" srcset="/assets/images/wedding-pamphlet/catering-courtyard-table-640w.avif 640w, /assets/images/wedding-pamphlet/catering-courtyard-table-960w.avif 960w, /assets/images/wedding-pamphlet/catering-courtyard-table-1280w.avif 1280w, /assets/images/wedding-pamphlet/catering-courtyard-table-1600w.avif 1600w" sizes="(max-width: 999px) 210vw, 100vw">
+          <source type="image/webp" srcset="/assets/images/wedding-pamphlet/catering-courtyard-table-640w.webp 640w, /assets/images/wedding-pamphlet/catering-courtyard-table-960w.webp 960w, /assets/images/wedding-pamphlet/catering-courtyard-table-1280w.webp 1280w, /assets/images/wedding-pamphlet/catering-courtyard-table-1600w.webp 1600w" sizes="(max-width: 999px) 210vw, 100vw">
+          <img src="/assets/images/wedding-pamphlet/catering-courtyard-table-1280w.jpg" srcset="/assets/images/wedding-pamphlet/catering-courtyard-table-640w.jpg 640w, /assets/images/wedding-pamphlet/catering-courtyard-table-960w.jpg 960w, /assets/images/wedding-pamphlet/catering-courtyard-table-1280w.jpg 1280w, /assets/images/wedding-pamphlet/catering-courtyard-table-1600w.jpg 1600w" sizes="(max-width: 999px) 210vw, 100vw" width="1600" height="1034" alt="Place settings with pink glassware and bright florals on a Courtyard dinner table" loading="lazy" decoding="async">
+        </picture>
+      </div>
+      <div class="pm-chapter-text">
+        <h2 class="pm-h2" id="catering-title">Catering, priced <em>per protein</em></h2>
+        <p>Choose two proteins. Every guest is charged the average of those two prices. A vegetarian entrée, two sides, and three passed appetizers come with every menu.</p>
+      </div>
+    </div>
     <div class="pm-wrap">
-      <h2 class="pm-h2" id="proteins-title">Choose <em>two proteins</em></h2>
-      <p>Select the two entrées for the menu. The guest price updates to their average. A vegetarian entrée is included either way.</p>
       <div class="pp-proteins" id="protein-choices">
         <button class="pp-protein is-selected" type="button" data-protein="chicken" data-price="69" aria-pressed="true">
           <img src="/assets/images/per-protein/chicken.jpg" width="1024" height="1536" alt="Charred chicken with green herbs and scallions">
           <span class="pp-protein-copy">
             <h3>Chicken</h3>
             <p class="pp-protein-price">$69 <span>per guest</span></p>
+            <ul class="pm-list">
+              <li>Lemon Chicken Piccata</li>
+              <li>Herb Roasted Chicken</li>
+              <li>Champagne Chicken</li>
+              <li>Riesling Chicken</li>
+              <li>Chicken Madeira</li>
+              <li>Stuffed Chicken Cordon Bleu</li>
+            </ul>
           </span>
         </button>
         <button class="pp-protein is-selected" type="button" data-protein="fish" data-price="79" aria-pressed="true">
@@ -94,6 +327,11 @@
           <span class="pp-protein-copy">
             <h3>Fish</h3>
             <p class="pp-protein-price">$79 <span>per guest</span></p>
+            <ul class="pm-list">
+              <li>Herb Crusted Tilapia</li>
+              <li>Mahi Mahi with a Rum Mango-Pineapple Salsa</li>
+              <li>Sea Bass with Lemon Chive Beurre Blanc</li>
+            </ul>
           </span>
         </button>
         <button class="pp-protein" type="button" data-protein="steak" data-price="89" aria-pressed="false">
@@ -101,83 +339,352 @@
           <span class="pp-protein-copy">
             <h3>Steak</h3>
             <p class="pp-protein-price">$89 <span>per guest</span></p>
+            <ul class="pm-list">
+              <li>Braised Beef Short Rib</li>
+              <li>Brown Ale Steak Medallions</li>
+              <li>Whiskey Steak with Fried Onions</li>
+              <li>Tri Tip with Zinfandel Sauce</li>
+              <li>New York Steak, roasted or carved</li>
+              <li>Prime Rib, roasted or carved</li>
+            </ul>
           </span>
         </button>
       </div>
-
       <div class="pp-quote" aria-live="polite">
         <p class="pm-glance-label" id="quote-label">Chicken and fish</p>
         <p class="pp-quote-price" id="quote-price">$74 <span>per guest</span></p>
-        <p class="pm-fine">Average of the two proteins. Pricing is before tax and service fee.</p>
+        <p class="pm-fine">Average of the two proteins you choose. Pricing is before tax and service fee.</p>
       </div>
-
       <dl class="pp-pairs">
         <div><dt>Chicken + fish</dt><dd>$74</dd></div>
         <div><dt>Chicken + steak</dt><dd>$79</dd></div>
         <div><dt>Fish + steak</dt><dd>$84</dd></div>
       </dl>
-
-      <div class="pp-included">
-        <article>
-          <h3>Vegetarian</h3>
-          <p>A vegetarian entrée comes with every package, alongside the two proteins.</p>
-        </article>
-        <article>
-          <h3>Two sides</h3>
-          <p>Two sides are included with every package.</p>
-        </article>
-        <article>
-          <h3>Three passed apps</h3>
-          <p>Three passed appetizers are included with every package.</p>
-        </article>
+    </div>
+    <div class="pm-spread pm-spread--media-right pm-spread--sub">
+      <figure class="pm-spread-media">
+        <picture>
+          <source type="image/avif" srcset="/assets/images/wedding-pamphlet/catering-steak-640w.avif 640w, /assets/images/wedding-pamphlet/catering-steak-960w.avif 960w, /assets/images/wedding-pamphlet/catering-steak-1280w.avif 1280w, /assets/images/wedding-pamphlet/catering-steak-1600w.avif 1600w" sizes="(max-width: 999px) 100vw, 50vw">
+          <source type="image/webp" srcset="/assets/images/wedding-pamphlet/catering-steak-640w.webp 640w, /assets/images/wedding-pamphlet/catering-steak-960w.webp 960w, /assets/images/wedding-pamphlet/catering-steak-1280w.webp 1280w, /assets/images/wedding-pamphlet/catering-steak-1600w.webp 1600w" sizes="(max-width: 999px) 100vw, 50vw">
+          <img src="/assets/images/wedding-pamphlet/catering-steak-1280w.jpg" srcset="/assets/images/wedding-pamphlet/catering-steak-640w.jpg 640w, /assets/images/wedding-pamphlet/catering-steak-960w.jpg 960w, /assets/images/wedding-pamphlet/catering-steak-1280w.jpg 1280w, /assets/images/wedding-pamphlet/catering-steak-1600w.jpg 1600w" sizes="(max-width: 999px) 100vw, 50vw" width="1600" height="2400" alt="Sauce poured over sliced steak with roasted potatoes" loading="lazy" decoding="async">
+        </picture>
+      </figure>
+      <div class="pm-spread-copy">
+        <h3 class="pm-h3">Included in every catering package</h3>
+        <ul class="pm-list pm-list--check pm-cols">
+          <li>Food &amp; Beverage</li>
+          <li>China, Stemware &amp; Silverware</li>
+          <li>Three passed appetizers</li>
+          <li>Salad</li>
+          <li>Two proteins, priced at their average</li>
+          <li>Vegetarian entrée, included with every menu</li>
+          <li>Two sides</li>
+          <li>Beverage Station
+            <ul>
+              <li>Coffee</li>
+              <li>Hot Tea</li>
+              <li>Iced Tea</li>
+              <li>Lemonade</li>
+            </ul>
+          </li>
+        </ul>
+        <p class="pm-note">Select one salad and one entrée from each of the two proteins. The vegetarian entrée is included. Two sides are included.</p>
+        <div class="pp-plates">
+          <figure>
+            <img src="/assets/images/per-protein/vegan.jpg" width="1024" height="1434" alt="Roasted squash and chickpeas" loading="lazy">
+            <figcaption>Vegetarian</figcaption>
+          </figure>
+          <figure>
+            <img src="/assets/images/per-protein/agnolotti.jpg" width="1024" height="1536" alt="Agnolotti with herbs and pomegranate" loading="lazy">
+            <figcaption>Agnolotti</figcaption>
+          </figure>
+          <figure>
+            <img src="/assets/images/per-protein/gnocchi.jpg" width="1024" height="1536" alt="Gnocchi with mushrooms and sage" loading="lazy">
+            <figcaption>Gnocchi</figcaption>
+          </figure>
+          <figure>
+            <img src="/assets/images/per-protein/beets.jpg" width="1024" height="1536" alt="Beet salad with herbs and citrus" loading="lazy">
+            <figcaption>Beets</figcaption>
+          </figure>
+        </div>
+        <h3 class="pm-h3 pm-h3--gap">Passed appetizers</h3>
+        <h4>Choose three</h4>
+        <ul class="pm-list pm-cols">
+          <li>Caprese Kabob</li>
+          <li>Chicken Satay</li>
+          <li>Stuffed Mushrooms</li>
+          <li>Spanakopita</li>
+          <li>Seasonal Crostini</li>
+          <li>Bruschetta</li>
+          <li>BBQ or Swedish Meatballs</li>
+          <li>Vegetable Spring Rolls</li>
+          <li>Potstickers</li>
+          <li>Potato Cr&ecirc;pe</li>
+          <li>Cheese Quesadilla</li>
+          <li>Ahi Tuna on Wonton Crisp</li>
+          <li>Garden Vegetable Crudit&eacute;</li>
+          <li>Mango Fruit Salsa</li>
+          <li>Domestic Cheeses, Crackers &amp; Fruit Display</li>
+        </ul>
+        <h4>Also available</h4>
+        <ul class="pm-list pm-cols">
+          <li>Coconut Shrimp</li>
+          <li>Poached Prawns with Cocktail Sauce</li>
+          <li>Artisan Cheese Display</li>
+          <li>Cured Meats &amp; Antipasto</li>
+          <li>Salmon</li>
+        </ul>
+        <p class="pm-fine pm-fine--section">Pricing is before tax and service fee.</p>
       </div>
     </div>
   </section>
 
-  <section class="pm-catering" id="plates" aria-labelledby="plates-title">
-    <div class="pm-wrap">
-      <h2 class="pm-h2" id="plates-title">From the <em>kitchen</em></h2>
-      <p>Plates from the current menu photography. Vegetarian plates are included with the protein choice above.</p>
-      <div class="pp-plates">
-        <figure>
-          <img src="/assets/images/per-protein/vegan.jpg" width="1024" height="1434" alt="Roasted squash and chickpeas" loading="lazy">
-          <figcaption>Vegetarian</figcaption>
-        </figure>
-        <figure>
-          <img src="/assets/images/per-protein/agnolotti.jpg" width="1024" height="1536" alt="Agnolotti with herbs and pomegranate" loading="lazy">
-          <figcaption>Agnolotti</figcaption>
-        </figure>
-        <figure>
-          <img src="/assets/images/per-protein/gnocchi.jpg" width="1024" height="1536" alt="Gnocchi with mushrooms and sage" loading="lazy">
-          <figcaption>Gnocchi</figcaption>
-        </figure>
-        <figure>
-          <img src="/assets/images/per-protein/beets.jpg" width="1024" height="1536" alt="Beet salad with herbs and citrus" loading="lazy">
-          <figcaption>Beets</figcaption>
-        </figure>
-        <figure>
-          <img src="/assets/images/per-protein/pappardelle.jpg" width="1024" height="1434" alt="Pappardelle in a red sauce" loading="lazy">
-          <figcaption>Pappardelle</figcaption>
-        </figure>
-        <figure>
-          <img src="/assets/images/per-protein/chicken.jpg" width="1024" height="1536" alt="Chicken with herbs and scallions" loading="lazy">
-          <figcaption>Chicken · $69</figcaption>
-        </figure>
-        <figure>
-          <img src="/assets/images/per-protein/fish.jpg" width="1024" height="1536" alt="Seared fish with carrots" loading="lazy">
-          <figcaption>Fish · $79</figcaption>
-        </figure>
-        <figure>
-          <img src="/assets/images/per-protein/steak.jpg" width="1024" height="1536" alt="Sliced steak with potatoes" loading="lazy">
-          <figcaption>Steak · $89</figcaption>
-        </figure>
+  <section class="pm-bar" id="bar" aria-labelledby="bar-title">
+    <div class="pm-chapter">
+      <div class="pm-chapter-media">
+        <picture>
+          <source type="image/avif" srcset="/assets/images/wedding-pamphlet/bar-orange-cocktail-640w.avif 640w, /assets/images/wedding-pamphlet/bar-orange-cocktail-960w.avif 960w, /assets/images/wedding-pamphlet/bar-orange-cocktail-1280w.avif 1280w, /assets/images/wedding-pamphlet/bar-orange-cocktail-1600w.avif 1600w" sizes="(max-width: 999px) 210vw, 100vw">
+          <source type="image/webp" srcset="/assets/images/wedding-pamphlet/bar-orange-cocktail-640w.webp 640w, /assets/images/wedding-pamphlet/bar-orange-cocktail-960w.webp 960w, /assets/images/wedding-pamphlet/bar-orange-cocktail-1280w.webp 1280w, /assets/images/wedding-pamphlet/bar-orange-cocktail-1600w.webp 1600w" sizes="(max-width: 999px) 210vw, 100vw">
+          <img src="/assets/images/wedding-pamphlet/bar-orange-cocktail-1280w.jpg" srcset="/assets/images/wedding-pamphlet/bar-orange-cocktail-640w.jpg 640w, /assets/images/wedding-pamphlet/bar-orange-cocktail-960w.jpg 960w, /assets/images/wedding-pamphlet/bar-orange-cocktail-1280w.jpg 1280w, /assets/images/wedding-pamphlet/bar-orange-cocktail-1600w.jpg 1600w" sizes="(max-width: 999px) 210vw, 100vw" width="1600" height="1067" alt="An orange cocktail with a sugared rim beside a vase of dried pampas on the bar" loading="lazy" decoding="async">
+        </picture>
       </div>
+      <div class="pm-chapter-text">
+        <h2 class="pm-h2" id="bar-title">Beverage <em>Packages</em></h2>
+        <p>Four hours of open bar, or three hours of reserve wine service.</p>
+      </div>
+    </div>
+    <div class="pm-wrap">
+      <div class="pm-tiers">
+        <article class="pm-tier">
+          <h3>Beer &amp; Wine</h3>
+          <p class="pm-tier-price">$40 <span>per guest</span></p>
+          <p>Four hours of open bar featuring a curated selection of domestic and imported beers and house wines. Includes soft drinks, sparkling water, juices, and other non-alcoholic beverages.</p>
+        </article>
+        <article class="pm-tier">
+          <h3>Premium Bar</h3>
+          <p class="pm-tier-price">$50 <span>per guest</span></p>
+          <p>Four hours of open bar with premium-label spirits, craft beers, and curated wines. Includes soft drinks, sparkling water, juices, and other non-alcoholic beverages.</p>
+        </article>
+        <article class="pm-tier">
+          <h3>Top Shelf</h3>
+          <p class="pm-tier-price">$60 <span>per guest</span></p>
+          <p>Four hours of open bar with top-shelf spirits, craft beers, and fine wines. Includes two custom premium cocktails designed in collaboration with our bar team, plus soft drinks, sparkling water, juices, and other non-alcoholic beverages.</p>
+        </article>
+      </div>
+      <div class="pm-extra">
+        <h3 class="pm-h3">Additional Bar Hours</h3>
+        <dl class="pm-extra-rates">
+          <div><dt>Beer &amp; Wine</dt><dd>$8 per guest / hour</dd></div>
+          <div><dt>Premium Bar</dt><dd>$10 per guest / hour</dd></div>
+          <div><dt>Top Shelf</dt><dd>$12 per guest / hour</dd></div>
+        </dl>
+        <p class="pm-fine">Pricing is before tax and service fee. Beer &amp; Wine pours no spirits.</p>
+      </div>
+      <div class="pp-spirits">
+        <h3 class="pm-h3">The spirits we pour</h3>
+        <p>Premium Bar and Top Shelf each pour one bottle in every category. Labels may change with availability, and we always pour an equal or better bottle.</p>
+        <table class="pp-spirit-table">
+          <caption class="visually-hidden">Spirits poured with the Premium Bar and Top Shelf packages</caption>
+          <thead>
+            <tr>
+              <th scope="col"><span class="visually-hidden">Spirit</span></th>
+              <th scope="col">Premium Bar <span>$50</span></th>
+              <th scope="col">Top Shelf <span>$60</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Vodka</th><td>Tito’s</td><td>Ketel One</td></tr>
+            <tr><th scope="row">Gin</th><td>Tanqueray</td><td>Hendrick’s · St. George Terroir</td></tr>
+            <tr><th scope="row">Tequila</th><td>Espolòn Blanco</td><td>Don Julio Blanco</td></tr>
+            <tr><th scope="row">Mezcal</th><td>Del Maguey Vida</td><td>Del Maguey Chichicapa</td></tr>
+            <tr><th scope="row">Bourbon</th><td>Buffalo Trace</td><td>Woodford Reserve</td></tr>
+            <tr><th scope="row">Rye</th><td>Rittenhouse</td><td>Michter’s Rye</td></tr>
+            <tr><th scope="row">Scotch</th><td>Monkey Shoulder</td><td>The Glenlivet 12</td></tr>
+            <tr><th scope="row">Irish whiskey</th><td>Jameson</td><td>Redbreast 12</td></tr>
+            <tr><th scope="row">Rum</th><td>Planteray 3 Stars</td><td>Diplomático Reserva Exclusiva</td></tr>
+            <tr><th scope="row">Cognac</th><td>—</td><td>Rémy Martin VSOP</td></tr>
+          </tbody>
+        </table>
+        <p class="pm-fine">Premium and Top Shelf classics: Margarita, Paloma, Old Fashioned, Gin &amp; Tonic, Moscow Mule. Top Shelf also pours a Negroni, Manhattan, and Mezcal Margarita, plus two custom cocktails.</p>
+      </div>
+    </div>
+    <div class="pm-triptych">
+      <figure>
+        <picture>
+          <source type="image/avif" srcset="/assets/images/wedding-pamphlet/bar-pour-640w.avif 640w, /assets/images/wedding-pamphlet/bar-pour-960w.avif 960w, /assets/images/wedding-pamphlet/bar-pour-1280w.avif 1280w" sizes="34vw">
+          <source type="image/webp" srcset="/assets/images/wedding-pamphlet/bar-pour-640w.webp 640w, /assets/images/wedding-pamphlet/bar-pour-960w.webp 960w, /assets/images/wedding-pamphlet/bar-pour-1280w.webp 1280w" sizes="34vw">
+          <img src="/assets/images/wedding-pamphlet/bar-pour-1280w.jpg" srcset="/assets/images/wedding-pamphlet/bar-pour-640w.jpg 640w, /assets/images/wedding-pamphlet/bar-pour-960w.jpg 960w, /assets/images/wedding-pamphlet/bar-pour-1280w.jpg 1280w" sizes="34vw" width="1280" height="853" alt="A bartender pouring a pink cocktail" loading="lazy" decoding="async">
+        </picture>
+      </figure>
+      <figure>
+        <picture>
+          <source type="image/avif" srcset="/assets/images/wedding-pamphlet/bar-flight-640w.avif 640w, /assets/images/wedding-pamphlet/bar-flight-960w.avif 960w, /assets/images/wedding-pamphlet/bar-flight-1280w.avif 1280w" sizes="34vw">
+          <source type="image/webp" srcset="/assets/images/wedding-pamphlet/bar-flight-640w.webp 640w, /assets/images/wedding-pamphlet/bar-flight-960w.webp 960w, /assets/images/wedding-pamphlet/bar-flight-1280w.webp 1280w" sizes="34vw">
+          <img src="/assets/images/wedding-pamphlet/bar-flight-1280w.jpg" srcset="/assets/images/wedding-pamphlet/bar-flight-640w.jpg 640w, /assets/images/wedding-pamphlet/bar-flight-960w.jpg 960w, /assets/images/wedding-pamphlet/bar-flight-1280w.jpg 1280w" sizes="34vw" width="1280" height="853" alt="A flight of colorful cocktails on a wooden bar" loading="lazy" decoding="async">
+        </picture>
+      </figure>
+      <figure>
+        <picture>
+          <source type="image/avif" srcset="/assets/images/wedding-pamphlet/bar-garnish-640w.avif 640w, /assets/images/wedding-pamphlet/bar-garnish-960w.avif 960w, /assets/images/wedding-pamphlet/bar-garnish-1280w.avif 1280w" sizes="34vw">
+          <source type="image/webp" srcset="/assets/images/wedding-pamphlet/bar-garnish-640w.webp 640w, /assets/images/wedding-pamphlet/bar-garnish-960w.webp 960w, /assets/images/wedding-pamphlet/bar-garnish-1280w.webp 1280w" sizes="34vw">
+          <img src="/assets/images/wedding-pamphlet/bar-garnish-1280w.jpg" srcset="/assets/images/wedding-pamphlet/bar-garnish-640w.jpg 640w, /assets/images/wedding-pamphlet/bar-garnish-960w.jpg 960w, /assets/images/wedding-pamphlet/bar-garnish-1280w.jpg 1280w" sizes="34vw" width="1280" height="853" alt="A bartender garnishing a red cocktail with basil" loading="lazy" decoding="async">
+        </picture>
+      </figure>
+    </div>
+    <div class="pm-spread pm-spread--sub pm-wine" id="wine">
+      <figure class="pm-spread-media">
+        <picture>
+          <source type="image/avif" srcset="/assets/images/wedding-pamphlet/wine-dinner-glasses-640w.avif 640w, /assets/images/wedding-pamphlet/wine-dinner-glasses-960w.avif 960w, /assets/images/wedding-pamphlet/wine-dinner-glasses-1280w.avif 1280w, /assets/images/wedding-pamphlet/wine-dinner-glasses-1600w.avif 1600w" sizes="(max-width: 999px) 100vw, 50vw">
+          <source type="image/webp" srcset="/assets/images/wedding-pamphlet/wine-dinner-glasses-640w.webp 640w, /assets/images/wedding-pamphlet/wine-dinner-glasses-960w.webp 960w, /assets/images/wedding-pamphlet/wine-dinner-glasses-1280w.webp 1280w, /assets/images/wedding-pamphlet/wine-dinner-glasses-1600w.webp 1600w" sizes="(max-width: 999px) 100vw, 50vw">
+          <img src="/assets/images/wedding-pamphlet/wine-dinner-glasses-1280w.jpg" srcset="/assets/images/wedding-pamphlet/wine-dinner-glasses-640w.jpg 640w, /assets/images/wedding-pamphlet/wine-dinner-glasses-960w.jpg 960w, /assets/images/wedding-pamphlet/wine-dinner-glasses-1280w.jpg 1280w, /assets/images/wedding-pamphlet/wine-dinner-glasses-1600w.jpg 1600w" sizes="(max-width: 999px) 100vw, 50vw" width="1600" height="2400" alt="Glasses of white and red wine held over plates of ribbon pasta at a dinner table" loading="lazy" decoding="async">
+        </picture>
+      </figure>
+      <div class="pm-spread-copy">
+        <h3 class="pm-wine-title">The Reserve Wine Package</h3>
+        <p class="pm-tier-price">$40 <span>per guest</span></p>
+        <p class="pm-lede">Three hours of hosted wine service.</p>
+        <h4>Sparkling</h4>
+        <dl class="pm-wines">
+          <div>
+            <dt>Fidora Prosecco</dt>
+            <dd class="pm-wine-meta">Spumante Brut &middot; Italy</dd>
+            <dd>Crisp, lively and dry. Made for the welcome pour.</dd>
+          </div>
+        </dl>
+        <div class="pm-wine-cols">
+          <div>
+            <h4>White</h4>
+            <dl class="pm-wines">
+              <div>
+                <dt>Nals Margreid &lsquo;Stein&rsquo;</dt>
+                <dd class="pm-wine-meta">Sauvignon Blanc &middot; Alto Adige, Italy</dd>
+                <dd>Bright and mineral, with fresh citrus.</dd>
+              </div>
+              <div>
+                <dt>Left Coast</dt>
+                <dd class="pm-wine-meta">Chardonnay &middot; Willamette Valley, Oregon</dd>
+                <dd>Round and elegant, with a clean finish.</dd>
+              </div>
+            </dl>
+          </div>
+          <div>
+            <h4>Red</h4>
+            <dl class="pm-wines">
+              <div>
+                <dt>Folktale</dt>
+                <dd class="pm-wine-meta">Pinot Noir &middot; Santa Lucia Highlands, CA</dd>
+                <dd>Silky and red-fruited. Easy with any menu.</dd>
+              </div>
+              <div>
+                <dt>Eco Terreno</dt>
+                <dd class="pm-wine-meta">Cabernet Sauvignon &middot; Alexander Valley, CA</dd>
+                <dd>Full and structured, with dark fruit.</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+        <div class="pm-wine-terms">
+          <h4>Enhancements</h4>
+          <dl class="pm-extra-rates">
+            <div><dt>Tableside sparkling toast</dt><dd>$6 per guest</dd></div>
+            <div><dt>Additional hour of service</dt><dd>$10 per guest</dd></div>
+          </dl>
+          <h4>The details</h4>
+          <p>Priced per guest age 21 and over, on the final count confirmed 15 days before your event. Bartender, service fee and sales tax are additional. Wine is poured by our certified team.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pm-faq-sec" id="faq" aria-labelledby="faq-title">
+    <div class="pm-chapter pm-chapter--band">
+      <div class="pm-chapter-media">
+        <picture>
+          <source type="image/avif" srcset="/assets/images/wedding-pamphlet/faq-string-light-ceremony-640w.avif 640w, /assets/images/wedding-pamphlet/faq-string-light-ceremony-960w.avif 960w, /assets/images/wedding-pamphlet/faq-string-light-ceremony-1280w.avif 1280w, /assets/images/wedding-pamphlet/faq-string-light-ceremony-1600w.avif 1600w" sizes="(max-width: 999px) 210vw, 100vw">
+          <source type="image/webp" srcset="/assets/images/wedding-pamphlet/faq-string-light-ceremony-640w.webp 640w, /assets/images/wedding-pamphlet/faq-string-light-ceremony-960w.webp 960w, /assets/images/wedding-pamphlet/faq-string-light-ceremony-1280w.webp 1280w, /assets/images/wedding-pamphlet/faq-string-light-ceremony-1600w.webp 1600w" sizes="(max-width: 999px) 210vw, 100vw">
+          <img src="/assets/images/wedding-pamphlet/faq-string-light-ceremony-1280w.jpg" srcset="/assets/images/wedding-pamphlet/faq-string-light-ceremony-640w.jpg 640w, /assets/images/wedding-pamphlet/faq-string-light-ceremony-960w.jpg 960w, /assets/images/wedding-pamphlet/faq-string-light-ceremony-1280w.jpg 1280w, /assets/images/wedding-pamphlet/faq-string-light-ceremony-1600w.jpg 1600w" sizes="(max-width: 999px) 210vw, 100vw" width="1600" height="1033" alt="Rows of gold chairs facing a curtain of string lights set for an evening ceremony" loading="lazy" decoding="async">
+        </picture>
+      </div>
+      <div class="pm-chapter-text">
+        <h2 class="pm-h2" id="faq-title">Frequently Asked <em>Questions</em></h2>
+      </div>
+    </div>
+    <div class="pm-wrap">
+      <dl class="pm-faq">
+        <div>
+          <dt>What is required to secure your date?</dt>
+          <dd>We require a 50% deposit in order to secure your date.</dd>
+        </div>
+        <div>
+          <dt>If it&rsquo;s an outdoor ceremony, what&rsquo;s the plan B if it rains?</dt>
+          <dd>If it rains, we will move the ceremony to the showroom as the backup indoor location.</dd>
+        </div>
+        <div>
+          <dt>Are you pet-friendly?</dt>
+          <dd>Yes, we are pet-friendly.</dd>
+        </div>
+        <div>
+          <dt>How close are you to hotels and local entertainment?</dt>
+          <dd>We are one block from The National Exchange Hotel.</dd>
+        </div>
+        <div>
+          <dt>What is the timing of a typical wedding day?</dt>
+          <dd>A typical wedding day runs from 11:00 AM to 11:00 PM.</dd>
+        </div>
+        <div>
+          <dt>Do I need to hire a wedding planner?</dt>
+          <dd>Yes, a wedding planner is required.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="pm-spread pm-contact" id="contact" aria-labelledby="contact-title">
+    <figure class="pm-spread-media">
+      <picture>
+        <source type="image/avif" srcset="/assets/images/wedding-pamphlet/contact-couple-kiss-640w.avif 640w, /assets/images/wedding-pamphlet/contact-couple-kiss-960w.avif 960w, /assets/images/wedding-pamphlet/contact-couple-kiss-1280w.avif 1280w, /assets/images/wedding-pamphlet/contact-couple-kiss-1600w.avif 1600w" sizes="(max-width: 999px) 100vw, 50vw">
+        <source type="image/webp" srcset="/assets/images/wedding-pamphlet/contact-couple-kiss-640w.webp 640w, /assets/images/wedding-pamphlet/contact-couple-kiss-960w.webp 960w, /assets/images/wedding-pamphlet/contact-couple-kiss-1280w.webp 1280w, /assets/images/wedding-pamphlet/contact-couple-kiss-1600w.webp 1600w" sizes="(max-width: 999px) 100vw, 50vw">
+        <img src="/assets/images/wedding-pamphlet/contact-couple-kiss-1280w.jpg" srcset="/assets/images/wedding-pamphlet/contact-couple-kiss-640w.jpg 640w, /assets/images/wedding-pamphlet/contact-couple-kiss-960w.jpg 960w, /assets/images/wedding-pamphlet/contact-couple-kiss-1280w.jpg 1280w, /assets/images/wedding-pamphlet/contact-couple-kiss-1600w.jpg 1600w" sizes="(max-width: 999px) 100vw, 50vw" width="1600" height="2400" alt="A couple kissing on the Courtyard’s brick stairway" loading="lazy" decoding="async">
+      </picture>
+    </figure>
+    <div class="pm-spread-copy">
+      <h2 class="pm-h2" id="contact-title">Contact <em>Us</em></h2>
+      <p class="pm-lede">A historic venue in Nevada City, California.</p>
+      <div class="pm-actions">
+        <a class="btn-gold" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1hlWtyqdPilSrP1nshTen3vieADnQSbm-V9OMZP4G-wDATPK7rWNJ0uNoRwUocwd8UbsxMeLk4" target="_blank" rel="noopener" data-cta="tour">Book a tour</a>
+        <a class="btn-ghost" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1K2koMgdAlGvNUPMGVEuxD6PS-a9wBPd7lmfz5pkyDuP-VUDh-hlI39Y0gHko0G_-HgJO0udsL" target="_blank" rel="noopener" data-cta="call">Book a call</a>
+        <a class="btn-ghost" href="/check-your-date" data-cta="check-date">Check your date</a>
+      </div>
+      <ul class="pm-contact-list">
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
+          <a href="tel:+15302655050">(530) 265-5050</a>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m3.5 6 8.5 7 8.5-7"/></g></svg>
+          <a href="mailto:bookings@stonehouse.io">bookings@stonehouse.io</a>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/></g><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor"/></svg>
+          <a href="https://www.instagram.com/stonehousenevadacity/" target="_blank" rel="noopener">@stonehousenevadacity</a>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.87.25-1.46 1.5-1.46h1.6V4.46a21 21 0 0 0-2.3-.16c-2.3 0-3.8 1.4-3.8 3.96v2.24H8v3h2.5V21z"/></svg>
+          <a href="https://www.facebook.com/stonehousenevadacity/" target="_blank" rel="noopener">Stone House on Facebook</a>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5a7 7 0 0 0-7 7c0 5.1 7 12 7 12s7-6.9 7-12a7 7 0 0 0-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z"/></svg>
+          <span>107 Sacramento Street, Nevada City, CA 95959</span>
+        </li>
+      </ul>
     </div>
   </section>
 </main>
 
+<a id="float-cta" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1hlWtyqdPilSrP1nshTen3vieADnQSbm-V9OMZP4G-wDATPK7rWNJ0uNoRwUocwd8UbsxMeLk4" target="_blank" rel="noopener" data-cta="tour-float">Book a tour</a>
+
 <div class="footer-quote sh-pattern sh-pattern--dense">
-  <p class="footer-quote-text"><em>107 Sacramento Street</em> &nbsp;·&nbsp; Nevada City, California &nbsp;·&nbsp; <em>Est. 1857</em></p>
+  <p class="footer-quote-text"><em>107 Sacramento Street</em> &nbsp;&middot;&nbsp; Nevada City, California &nbsp;&middot;&nbsp; <em>Est. 1857</em></p>
 </div>
 <footer>
   <div class="footer-grid">
@@ -198,15 +705,36 @@
         <a href="/catering" class="footer-link">Catering for Events</a>
         <a href="/gallery" class="footer-link">Gallery</a>
         <a href="/pricing" class="footer-link">Pricing</a>
+        <a href="/library" class="footer-link">Library</a>
+        <a href="/faq" class="footer-link">FAQ</a>
         <a href="/contact" class="footer-link">Contact</a>
+      </div>
+    </div>
+    <div>
+      <h4 class="footer-col-title">Plan</h4>
+      <div class="footer-links">
+        <a href="/inquire" class="footer-link">Inquire</a>
+        <a href="/wedding-pricing" class="footer-link">Wedding Pricing Pamphlet</a>
+        <a href="/private-events" class="footer-link">Private Events Pricing Pamphlet</a>
+        <a href="/menus" class="footer-link">Menus</a>
+        <a href="/vendors" class="footer-link">Vendors</a>
+      </div>
+    </div>
+    <div>
+      <h4 class="footer-col-title">Connect</h4>
+      <div class="footer-links">
+        <a href="https://www.instagram.com/stonehousenevadacity/" class="footer-link" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.facebook.com/stonehousenevadacity/" class="footer-link" target="_blank" rel="noopener">Facebook</a>
       </div>
     </div>
   </div>
   <div class="footer-bottom">
     <span class="footer-copy">&copy; 2026 Stone House Nevada City. All rights reserved.</span>
-    <span class="footer-est">Est. 1857 · Nevada City, California</span>
+    <span class="footer-est">Est. 1857 &middot; Nevada City, California</span>
   </div>
 </footer>
+
+<script src="/wedding-pamphlet.js"></script>
 <script src="/app.js"></script>
 <script>
 (function () {
@@ -214,24 +742,20 @@
   var label = document.getElementById('quote-label');
   var price = document.getElementById('quote-price');
   var names = { chicken: 'Chicken', fish: 'Fish', steak: 'Steak' };
-
   function selected() {
     return buttons.filter(function (button) { return button.classList.contains('is-selected'); });
   }
-
   function render() {
     var chosen = selected();
     if (chosen.length !== 2) {
       label.textContent = 'Choose two proteins';
-      price.innerHTML = '—';
+      price.textContent = '—';
       return;
     }
     var total = chosen.reduce(function (sum, button) { return sum + Number(button.getAttribute('data-price')); }, 0);
-    var average = total / 2;
     label.textContent = chosen.map(function (button) { return names[button.getAttribute('data-protein')]; }).join(' and ');
-    price.innerHTML = '$' + average + ' <span>per guest</span>';
+    price.innerHTML = '$' + (total / 2) + ' <span>per guest</span>';
   }
-
   buttons.forEach(function (button) {
     button.addEventListener('click', function () {
       var on = button.classList.contains('is-selected');
