@@ -148,10 +148,17 @@
 
 body.page-wedding-pamphlet #float-cta,
 body.page-wedding-pamphlet.pm-float-on #float-cta,
-body.page-wedding-pamphlet #float-cta:hover {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
+body.page-wedding-pamphlet #float-cta:hover,
+body.page-wedding-pamphlet #float-cta:focus {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  transition: none !important;
+  bottom: max(20px, env(safe-area-inset-bottom, 0px)) !important;
+}
+
+body.page-wedding-pamphlet .pm-hero-inner {
+  padding-bottom: calc(clamp(28px, 6vh, 64px) + 76px);
 }
 
 .pp-draft {
