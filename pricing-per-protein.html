@@ -25,7 +25,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/wedding-pricing-page.css">
 <link rel="stylesheet" href="/wedding-pamphlet.css">
-<link rel="stylesheet" href="/pricing-per-protein.css?v=3">
+<link rel="stylesheet" href="/pricing-per-protein.css?v=4">
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32x32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -622,6 +622,22 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </main>
 
 <a id="float-cta" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1K2koMgdAlGvNUPMGVEuxD6PS-a9wBPd7lmfz5pkyDuP-VUDh-hlI39Y0gHko0G_-HgJO0udsL" target="_blank" rel="noopener" data-cta="call-float">Book a call</a>
+<script>
+(function () {
+  var btn = document.getElementById('float-cta');
+  if (!btn) return;
+  document.documentElement.appendChild(btn);
+  var vv = window.visualViewport;
+  if (!vv) return;
+  function pin() {
+    var gap = Math.max(0, window.innerHeight - vv.offsetTop - vv.height);
+    btn.style.bottom = 'max(' + (20 + gap) + 'px, env(safe-area-inset-bottom, 0px))';
+  }
+  pin();
+  vv.addEventListener('resize', pin);
+  vv.addEventListener('scroll', pin);
+})();
+</script>
 
 <div class="footer-quote sh-pattern sh-pattern--dense">
   <p class="footer-quote-text"><em>107 Sacramento Street</em> &nbsp;&middot;&nbsp; Nevada City, California &nbsp;&middot;&nbsp; <em>Est. 1857</em></p>

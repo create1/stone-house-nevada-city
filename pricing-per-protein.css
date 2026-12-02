@@ -146,15 +146,32 @@
   margin-top: 22px;
 }
 
+/* Body overflow-x:hidden turns the page into its own scroller on phones,
+   so a fixed button rides up with the content. Clip sideways overflow on
+   the viewport instead, and keep Book a call on the screen. */
+html:has(body.page-wedding-pamphlet) {
+  overflow-x: clip;
+}
+
+body.page-wedding-pamphlet {
+  overflow: visible;
+}
+
 body.page-wedding-pamphlet #float-cta,
 body.page-wedding-pamphlet.pm-float-on #float-cta,
 body.page-wedding-pamphlet #float-cta:hover,
 body.page-wedding-pamphlet #float-cta:focus {
+  position: fixed !important;
+  top: auto !important;
+  left: auto !important;
+  right: max(16px, env(safe-area-inset-right, 0px)) !important;
+  bottom: max(20px, env(safe-area-inset-bottom, 0px)) !important;
+  margin: 0 !important;
+  z-index: 200 !important;
   opacity: 1 !important;
   visibility: visible !important;
   transform: none !important;
   transition: none !important;
-  bottom: max(20px, env(safe-area-inset-bottom, 0px)) !important;
 }
 
 body.page-wedding-pamphlet .pm-hero-inner {
