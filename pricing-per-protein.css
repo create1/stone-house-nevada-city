@@ -146,6 +146,14 @@
   margin-top: 22px;
 }
 
+body.page-wedding-pamphlet #float-cta,
+body.page-wedding-pamphlet.pm-float-on #float-cta,
+body.page-wedding-pamphlet #float-cta:hover {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
 .pp-draft {
   margin: 0 0 18px;
   font-family: var(--sans);
