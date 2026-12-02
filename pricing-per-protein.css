@@ -379,8 +379,18 @@
 .pp-plates figcaption {
   padding: 12px 12px 14px;
   color: var(--pm-soft);
-  font-size: 13px;
-  letter-spacing: 0.04em;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.pp-plates figcaption span {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pm-gold);
 }
 
 @media (max-width: 900px) {
@@ -398,5 +408,10 @@
   .pp-included,
   .pp-plates {
     grid-template-columns: 1fr;
+  }
+
+  .pp-protein img,
+  .pp-plates img {
+    aspect-ratio: 1 / 1;
   }
 }
