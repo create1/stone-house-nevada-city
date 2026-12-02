@@ -40,8 +40,48 @@
   margin: 28px 0 0;
 }
 
-.pp-fit-link a {
+.pp-fit-link a,
+.pp-example-jump a {
   color: var(--pm-gold);
+}
+
+.pp-example-jump {
+  margin: 14px 0 0;
+}
+
+.pp-example {
+  margin-top: 22px;
+  padding: 28px;
+  border: 1px solid var(--pm-gold);
+  background: var(--pm-bg-deep);
+}
+
+.pp-example-lines {
+  margin: 22px 0 0;
+}
+
+.pp-example-lines div {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 12px 0;
+  border-top: 1px solid var(--pm-line);
+}
+
+.pp-example-lines dt {
+  color: var(--pm-soft);
+}
+
+.pp-example-lines dd {
+  margin: 0;
+  flex-shrink: 0;
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  color: var(--pm-head);
+}
+
+.pp-example .pm-actions {
+  margin-top: 22px;
 }
 
 .pp-draft {

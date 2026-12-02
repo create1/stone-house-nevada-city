@@ -103,6 +103,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div><dt>Saturday</dt><dd>$10,000</dd></div>
         </dl>
         <p class="pm-fine">Pricing is before tax and service fee. A wedding coordinator is required. Full-priced Saturday bookings include one, as a current special.</p>
+        <p class="pp-example-jump"><a href="#saturday-example">See a Saturday for 100 guests</a></p>
       </div>
       <div class="pm-actions pm-hero-actions">
         <a class="btn-gold" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1hlWtyqdPilSrP1nshTen3vieADnQSbm-V9OMZP4G-wDATPK7rWNJ0uNoRwUocwd8UbsxMeLk4" target="_blank" rel="noopener" data-cta="tour">Book a tour</a>
@@ -247,6 +248,23 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <p class="pm-glance-label" id="quote-label">Chicken and fish</p>
         <p class="pp-quote-price" id="quote-price">$74 <span>per guest</span></p>
         <p class="pm-fine">Average of the two proteins you choose. Pricing is before tax and service fee.</p>
+      </div>
+      <div class="pp-example" id="saturday-example" aria-live="polite">
+        <p class="pm-glance-label">One Saturday, 100 adult guests</p>
+        <p class="pp-quote-price" id="example-total">$26,876</p>
+        <p class="pm-fine" id="example-caption">Chicken and fish, Premium bar, and a coordinator included with the full Saturday rate.</p>
+        <dl class="pp-example-lines" id="example-lines">
+          <div><dt>Saturday venue rental</dt><dd>$10,000</dd></div>
+          <div><dt>Catering, 100 adults</dt><dd id="example-food">$7,400</dd></div>
+          <div><dt>Premium bar, 100 adults</dt><dd>$5,000</dd></div>
+          <div><dt>Service fee, 25% of food and bar</dt><dd id="example-fee">$3,100</dd></div>
+          <div><dt>Sales tax, about 8.875%</dt><dd id="example-tax">$1,376</dd></div>
+        </dl>
+        <p class="pm-fine">An example, not a quote. The venue rental is not taxed. Tax applies to food, the bar, and the service fee. The fee is not a tip. The bar price is for guests 21 and over. Beer &amp; Wine is $40 and Top Shelf is $60 if you choose a different bar.</p>
+        <div class="pm-actions">
+          <a class="btn-gold" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1hlWtyqdPilSrP1nshTen3vieADnQSbm-V9OMZP4G-wDATPK7rWNJ0uNoRwUocwd8UbsxMeLk4" target="_blank" rel="noopener" data-cta="tour">Book a tour</a>
+          <a class="btn-ghost" href="/check-your-date" data-cta="check-date">Check your date</a>
+        </div>
       </div>
       <dl class="pp-pairs">
         <div><dt>Chicken + fish</dt><dd>$74</dd></div>
@@ -670,7 +688,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   var buttons = Array.prototype.slice.call(document.querySelectorAll('#protein-choices .pp-protein'));
   var label = document.getElementById('quote-label');
   var price = document.getElementById('quote-price');
+  var exampleTotal = document.getElementById('example-total');
+  var exampleCaption = document.getElementById('example-caption');
+  var exampleFood = document.getElementById('example-food');
+  var exampleFee = document.getElementById('example-fee');
+  var exampleTax = document.getElementById('example-tax');
   var names = { chicken: 'Chicken', fish: 'Fish', steak: 'Steak' };
+  var guests = 100;
+  var venue = 10000;
+  var barPerGuest = 50;
+  function money(amount) {
+    return '$' + Math.round(amount).toLocaleString('en-US');
+  }
   function selected() {
     return buttons.filter(function (button) { return button.classList.contains('is-selected'); });
   }
@@ -679,11 +708,26 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     if (chosen.length !== 2) {
       label.textContent = 'Choose two proteins';
       price.textContent = '—';
+      exampleTotal.textContent = '—';
+      exampleCaption.textContent = 'Choose two proteins to see a Saturday.';
+      exampleFood.textContent = '—';
+      exampleFee.textContent = '—';
+      exampleTax.textContent = '—';
       return;
     }
-    var total = chosen.reduce(function (sum, button) { return sum + Number(button.getAttribute('data-price')); }, 0);
-    label.textContent = chosen.map(function (button) { return names[button.getAttribute('data-protein')]; }).join(' and ');
-    price.innerHTML = '$' + (total / 2) + ' <span>per guest</span>';
+    var perGuest = chosen.reduce(function (sum, button) { return sum + Number(button.getAttribute('data-price')); }, 0) / 2;
+    var pair = chosen.map(function (button) { return names[button.getAttribute('data-protein')]; }).join(' and ');
+    var food = perGuest * guests;
+    var bar = barPerGuest * guests;
+    var fee = (food + bar) * 0.25;
+    var tax = (food + bar + fee) * 0.08875;
+    label.textContent = pair;
+    price.innerHTML = '$' + perGuest + ' <span>per guest</span>';
+    exampleFood.textContent = money(food);
+    exampleFee.textContent = money(fee);
+    exampleTax.textContent = money(tax);
+    exampleTotal.textContent = money(venue + food + bar + fee + tax);
+    exampleCaption.textContent = pair + ', Premium bar, and a coordinator included with the full Saturday rate.';
   }
   buttons.forEach(function (button) {
     button.addEventListener('click', function () {
@@ -704,6 +748,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       render();
     });
   });
+  render();
 })();
 </script>
 </body>
