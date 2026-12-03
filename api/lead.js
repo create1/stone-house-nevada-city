@@ -338,7 +338,7 @@ export default async function handler(req, res) {
     if (downloadUrl) {
       res.setHeader(
         "Set-Cookie",
-        "sh_pamphlet_wedding=1; Path=/; Max-Age=86400; SameSite=Lax"
+        "sh_pamphlet_wedding=1; Path=/; Max-Age=31536000; SameSite=Lax"
       );
     }
     return res.status(200).json({ ok: true, results, ...(downloadUrl ? { downloadUrl } : {}) });

@@ -8,7 +8,7 @@
       "includeFiles": "assets/wedding-pricing-pamphlet.pdf"
     },
     "api/wedding-pamphlet.js": {
-      "includeFiles": "gated/wedding-pamphlet.html"
+      "includeFiles": "pricing-per-protein.html"
     }
   },
   "redirects": [
@@ -870,7 +870,7 @@
     },
     {
       "source": "/pricing",
-      "destination": "/pricing-per-protein.html"
+      "destination": "/api/wedding-pamphlet"
     },
     {
       "source": "/events",

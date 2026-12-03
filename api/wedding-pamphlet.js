@@ -2,10 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 
 // Unlocked by the cookie lead-forms.js sets after the wedding pamphlet form, or by the
-// private ?k= link from the agent's email. A year covers a typical planning timeline.
+// private ?k= link a staff member emails. The key is traded for a cookie and removed
+// from the address, so a link copied from the bar does not open the page for someone else.
+// A year covers a typical planning timeline on the browser that opened the email.
 const COOKIE = "sh_pamphlet_wedding";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
-const PAGE = path.join("gated", "wedding-pamphlet.html");
+const PAGE = path.join("pricing-per-protein.html");
+const CLEAN_PATH = "/pricing";
 
 function hasUnlockCookie(req) {
   const raw = req.headers.cookie || "";
@@ -30,9 +33,9 @@ function pamphletUrlWithoutKey(req) {
     const url = new URL(req.url, "https://www.stonehouse.io");
     url.searchParams.delete("k");
     const query = url.searchParams.toString();
-    return query ? `/wedding-pamphlet?${query}` : "/wedding-pamphlet";
+    return query ? `${CLEAN_PATH}?${query}` : CLEAN_PATH;
   } catch {
-    return "/wedding-pamphlet";
+    return CLEAN_PATH;
   }
 }
 
