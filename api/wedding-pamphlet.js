@@ -2,9 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   clientAccessToken,
-  readCookie,
   staffAccessToken,
-  verifyAccess,
   verifyLink,
 } from "./pricing-pass.js";
 
@@ -14,11 +12,6 @@ const VIEW_COOKIE = "sh_pamphlet_wedding";
 const ACCESS_COOKIE = "sh_pricing_access";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 const PAGE = path.join("pricing-per-protein.html");
-
-function hasUnlockCookie(req) {
-  const raw = req.headers.cookie || "";
-  return new RegExp(`(?:^|;\\s*)${VIEW_COOKIE}=1(?:;|$)`).test(raw);
-}
 
 function pageUrl(req) {
   try {
@@ -54,7 +47,7 @@ function unlock(res, req, accessToken) {
   if (accessToken) cookies.push(cookie(ACCESS_COOKIE, accessToken, req, true));
   res.statusCode = 302;
   res.setHeader("Set-Cookie", cookies);
-  res.setHeader("Location", "/pricing-share");
+  res.setHeader("Location", "/pricing");
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Robots-Tag", "noindex, nofollow");
   return res.end();
@@ -88,15 +81,7 @@ export default function handler(req, res) {
   if (pass?.f === 1) return unlock(res, req, clientAccessToken(pass.n, pass.exp));
   if (pass?.f === 0) return unlock(res, req, null);
 
-  const access = verifyAccess(readCookie(req, ACCESS_COOKIE));
-  if (!hasUnlockCookie(req) && !access) {
-    res.statusCode = 302;
-    res.setHeader("Location", "/pricing-pamphlet");
-    res.setHeader("Cache-Control", "no-store");
-    return res.end();
-  }
-
-  return sendPage(req, res);
+  return sendPage(req, res, { setViewCookie: true });
 }
 
 export function sendPage(req, res, options = {}) {
