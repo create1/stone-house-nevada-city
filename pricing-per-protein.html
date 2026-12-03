@@ -96,6 +96,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="pm-hero-copy">
         <h1 class="pm-title">Wedding Pricing <em>Pamphlet</em></h1>
         <p class="pm-lede">A historic venue in Nevada City, California. Catering is priced per protein, and the bar lists the bottles we pour.</p>
+        <div class="pm-actions">
+          <a class="btn-gold" id="copy-pricing-link" href="https://www.stonehouse.io/pricing-share">Copy link</a>
+        </div>
       </div>
       <div class="pm-glance">
         <p class="pm-glance-label">Venue rental &middot; 12-hour full building</p>
@@ -795,6 +798,23 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   slider.addEventListener('input', render);
   applyGuestMinimum();
   render();
+})();
+</script>
+<script>
+(function () {
+  var link = document.getElementById('copy-pricing-link');
+  if (!link) return;
+  link.addEventListener('click', function (event) {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+    event.preventDefault();
+    var label = link.textContent;
+    navigator.clipboard.writeText(link.href).then(function () {
+      link.textContent = 'Copied';
+      setTimeout(function () { link.textContent = label; }, 1600);
+    }).catch(function () {
+      window.location.href = link.href;
+    });
+  });
 })();
 </script>
 </body>

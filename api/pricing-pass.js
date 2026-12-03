@@ -37,17 +37,6 @@ function read(token, kind) {
   }
 }
 
-export function newForwardLink(origin) {
-  const exp = Date.now() + YEAR_MS;
-  const token = sign({
-    kind: "link",
-    n: crypto.randomBytes(16).toString("base64url"),
-    f: 0,
-    exp,
-  });
-  return token ? `${origin}/pricing?p=${encodeURIComponent(token)}` : null;
-}
-
 export function newClientLink(origin) {
   const exp = Date.now() + YEAR_MS;
   const token = sign({
@@ -56,12 +45,6 @@ export function newClientLink(origin) {
     f: 1,
     exp,
   });
-  return token ? `${origin}/pricing?p=${encodeURIComponent(token)}` : null;
-}
-
-export function childLink(origin, grant, exp) {
-  if (!grant || typeof exp !== "number") return null;
-  const token = sign({ kind: "link", n: grant, f: 0, exp });
   return token ? `${origin}/pricing?p=${encodeURIComponent(token)}` : null;
 }
 
@@ -111,42 +94,3 @@ export function readCookie(req, name) {
   return "";
 }
 
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, (ch) => (
-    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]
-  ));
-}
-
-export function shareBar(origin) {
-  const page = `${origin}/pricing-share`;
-  const forward = newForwardLink(origin);
-  const style = `
-    .pricing-pass{position:fixed;top:var(--nav-h,72px);left:0;right:0;z-index:150;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 18px;background:#1c1914;color:#f4efe6;font-family:Jost,sans-serif;font-size:14px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.18)}
-    .pricing-pass .pricing-pass-row{display:flex;flex:1 1 280px;gap:8px;min-width:0;align-items:center}
-    .pricing-pass span{white-space:nowrap}
-    .pricing-pass input{flex:1;min-width:0;border:1px solid rgba(244,239,230,.35);background:#2a261f;color:#f4efe6;border-radius:4px;padding:8px 10px;font:inherit}
-    .pricing-pass button{border:0;background:#9a7d42;color:#fff;border-radius:4px;padding:8px 14px;font:inherit;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
-  `;
-  const forwardRow = forward
-    ? `<div class="pricing-pass-row"><span>One other person</span><input readonly value="${escapeHtml(forward)}" aria-label="Address for one other person"><button type="button">Copy</button></div>`
-    : "";
-  return `<aside class="pricing-pass" role="note"><style>${style}</style><div class="pricing-pass-row"><span>Send this address</span><input readonly value="${escapeHtml(page)}" aria-label="Address to send"><button type="button">Copy</button></div>${forwardRow}<script>(function(){document.querySelectorAll(".pricing-pass button").forEach(function(button){button.addEventListener("click",function(){var input=button.parentNode.querySelector("input");input.focus();input.select();navigator.clipboard.writeText(input.value).then(function(){button.textContent="Copied";}).catch(function(){button.textContent="Copy";});});});})();</script></aside>`;
-}
-
-export function passBar(access, origin) {
-  if (!access) return "";
-  const style = `
-    .pricing-pass{position:fixed;top:var(--nav-h,72px);left:0;right:0;z-index:150;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 18px;background:#1c1914;color:#f4efe6;font-family:Jost,sans-serif;font-size:14px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.18)}
-    .pricing-pass p{margin:0;max-width:46rem}
-    .pricing-pass form,.pricing-pass .pricing-pass-row{display:flex;flex:1 1 260px;gap:8px;min-width:0}
-    .pricing-pass input{flex:1;min-width:0;border:1px solid rgba(244,239,230,.35);background:#2a261f;color:#f4efe6;border-radius:4px;padding:8px 10px;font:inherit}
-    .pricing-pass button{border:0;background:#9a7d42;color:#fff;border-radius:4px;padding:8px 14px;font:inherit;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
-  `;
-  if (access.role === "staff") {
-    return `<aside class="pricing-pass" role="note"><style>${style}</style><p>Copy a link for the person you are emailing. They can send the page to one other person.</p><div class="pricing-pass-row"><input id="pricing-pass-url" readonly placeholder="Your link will appear here" aria-label="Pricing link to email"><button type="button" id="pricing-pass-copy">Copy link</button></div><script>(function(){var input=document.getElementById("pricing-pass-url");var button=document.getElementById("pricing-pass-copy");button.addEventListener("click",function(){button.disabled=true;fetch("/api/pricing-forward",{method:"POST",credentials:"same-origin"}).then(function(res){return res.json();}).then(function(data){if(!data.url)throw new Error("no link");input.value=data.url;input.focus();input.select();return navigator.clipboard.writeText(data.url);}).then(function(){button.textContent="Copied";}).catch(function(){button.textContent="Copy the link";if(input.value){input.focus();input.select();}}).finally(function(){button.disabled=false;});});})();</script></aside>`;
-  }
-  const url = childLink(origin, access.n, access.exp);
-  if (!url) return "";
-  const safe = escapeHtml(url);
-  return `<aside class="pricing-pass" role="note"><style>${style}</style><p>Send this link to one other person. It opens the page for them and does not include a link they can pass on.</p><div class="pricing-pass-row"><input id="pricing-pass-url" readonly value="${safe}" aria-label="Link for one other person"><button type="button" id="pricing-pass-copy">Copy link</button></div><script>(function(){var input=document.getElementById("pricing-pass-url");document.getElementById("pricing-pass-copy").addEventListener("click",function(){input.focus();input.select();var button=this;navigator.clipboard.writeText(input.value).then(function(){button.textContent="Copied";}).catch(function(){button.textContent="Copy the link";});});})();</script></aside>`;
-}
