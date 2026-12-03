@@ -7,18 +7,19 @@ export default function handler(req, res) {
     return res.end("Method Not Allowed");
   }
 
-  let key = null;
+  let location = "/pricing";
   try {
-    key = new URL(req.url, "https://www.stonehouse.io").searchParams.get("k");
+    const url = new URL(req.url, "https://www.stonehouse.io");
+    const pass = url.searchParams.get("p");
+    const key = url.searchParams.get("k");
+    if (pass) location = `/pricing?p=${encodeURIComponent(pass)}`;
+    else if (key) location = `/pricing?k=${encodeURIComponent(key)}`;
   } catch {
     /* redirect without a key */
   }
 
   res.statusCode = 302;
-  res.setHeader(
-    "Location",
-    key ? `/wedding-pamphlet?k=${encodeURIComponent(key)}` : "/wedding-pamphlet"
-  );
+  res.setHeader("Location", location);
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Robots-Tag", "noindex, nofollow");
   return res.end();

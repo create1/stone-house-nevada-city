@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { Client } from "@notionhq/client";
 import { Resend } from "resend";
+import { newClientLink } from "./pricing-pass.js";
 
 const notion = new Client({ auth: process.env.NOTION_API_KEY });
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -70,9 +71,7 @@ function getPamphletDownloadUrl(source) {
   if (/holiday|corporate|private events/i.test(source)) {
     return "https://services.msgsndr.com/urls/l/NltM0ui95a";
   }
-  const base = "https://www.stonehouse.io/api/pamphlet";
-  const key = process.env.PAMPHLET_DOWNLOAD_KEY;
-  return key ? `${base}?k=${encodeURIComponent(key)}` : base;
+  return newClientLink("https://www.stonehouse.io") || "https://www.stonehouse.io/pricing";
 }
 
 // --- Rate limiting (in-memory, per serverless instance) ---
