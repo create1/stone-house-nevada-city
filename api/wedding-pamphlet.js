@@ -2,9 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   clientAccessToken,
-  passBar,
   readCookie,
-  requestOrigin,
   staffAccessToken,
   verifyAccess,
   verifyLink,
@@ -18,7 +16,6 @@ const VIEW_COOKIE = "sh_pamphlet_wedding";
 const ACCESS_COOKIE = "sh_pricing_access";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 const PAGE = path.join("pricing-per-protein.html");
-const CLEAN_PATH = "/pricing";
 
 function hasUnlockCookie(req) {
   const raw = req.headers.cookie || "";
@@ -48,18 +45,6 @@ function linkPass(req) {
   return verifyLink(url.searchParams.get("p") || "");
 }
 
-function cleanUrl(req) {
-  try {
-    const url = new URL(req.url, "https://www.stonehouse.io");
-    url.searchParams.delete("k");
-    url.searchParams.delete("p");
-    const query = url.searchParams.toString();
-    return query ? `${CLEAN_PATH}?${query}` : CLEAN_PATH;
-  } catch {
-    return CLEAN_PATH;
-  }
-}
-
 function cookie(name, value, req, httpOnly) {
   const secure = (req.headers["x-forwarded-proto"] || "https") === "https" ? "; Secure" : "";
   const locked = httpOnly ? "; HttpOnly" : "";
@@ -71,7 +56,7 @@ function unlock(res, req, accessToken) {
   if (accessToken) cookies.push(cookie(ACCESS_COOKIE, accessToken, req, true));
   res.statusCode = 302;
   res.setHeader("Set-Cookie", cookies);
-  res.setHeader("Location", cleanUrl(req));
+  res.setHeader("Location", "/pricing-share");
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Robots-Tag", "noindex, nofollow");
   return res.end();
@@ -113,7 +98,7 @@ export default function handler(req, res) {
     return res.end();
   }
 
-  return sendPage(req, res, { bar: passBar(access, requestOrigin(req)) });
+  return sendPage(req, res);
 }
 
 export function sendPage(req, res, options = {}) {
