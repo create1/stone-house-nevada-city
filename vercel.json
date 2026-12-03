@@ -9,6 +9,9 @@
     },
     "api/wedding-pamphlet.js": {
       "includeFiles": "pricing-per-protein.html"
+    },
+    "api/pricing-share.js": {
+      "includeFiles": "pricing-per-protein.html"
     }
   },
   "redirects": [
@@ -871,6 +874,10 @@
     {
       "source": "/pricing",
       "destination": "/api/wedding-pamphlet"
+    },
+    {
+      "source": "/pricing-share",
+      "destination": "/api/pricing-share"
     },
     {
       "source": "/events",

@@ -113,6 +113,10 @@ export default function handler(req, res) {
     return res.end();
   }
 
+  return sendPage(req, res, { bar: passBar(access, requestOrigin(req)) });
+}
+
+export function sendPage(req, res, options = {}) {
   const filePath = findPage();
   if (!filePath) {
     res.statusCode = 404;
@@ -121,14 +125,14 @@ export default function handler(req, res) {
   }
 
   let html = fs.readFileSync(filePath, "utf8");
-  const bar = passBar(access, requestOrigin(req));
-  if (bar) html = html.replace(/<body([^>]*)>/i, `<body$1>\n${bar}`);
+  if (options.bar) html = html.replace(/<body([^>]*)>/i, `<body$1>\n${options.bar}`);
 
   res.statusCode = 200;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "private, no-store");
   res.setHeader("Vary", "Cookie");
   res.setHeader("X-Robots-Tag", "noindex, nofollow");
+  if (options.setViewCookie) res.setHeader("Set-Cookie", cookie(VIEW_COOKIE, "1", req, false));
   if (req.method === "HEAD") return res.end();
   return res.end(html);
 }

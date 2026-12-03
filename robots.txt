@@ -4,6 +4,7 @@ Allow: /
 # Internal / utility — not for search
 Disallow: /studio/
 Disallow: /api/
+Disallow: /pricing-share
 Disallow: /paypal-checkout
 Disallow: /checkout
 Disallow: /order-confirmation
