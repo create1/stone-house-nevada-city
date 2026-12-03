@@ -1,37 +1,58 @@
 import fs from "node:fs";
 import path from "node:path";
+import {
+  clientAccessToken,
+  passBar,
+  readCookie,
+  requestOrigin,
+  staffAccessToken,
+  verifyAccess,
+  verifyLink,
+} from "./pricing-pass.js";
 
-// Unlocked by the cookie lead-forms.js sets after the wedding pamphlet form, or by the
-// private ?k= link a staff member emails. The key is traded for a cookie and removed
-// from the address, so a link copied from the bar does not open the page for someone else.
-// A year covers a typical planning timeline on the browser that opened the email.
-const COOKIE = "sh_pamphlet_wedding";
+// Opened by the wedding form cookie, by the private staff ?k= link, or by a signed ?p= link.
+// A staff link can create email links. An emailed link can be sent to one other person.
+// That second link opens the page and does not include another link to pass on.
+// The key and the pass are removed from the address so a copied bar does not travel.
+const VIEW_COOKIE = "sh_pamphlet_wedding";
+const ACCESS_COOKIE = "sh_pricing_access";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 const PAGE = path.join("pricing-per-protein.html");
 const CLEAN_PATH = "/pricing";
 
 function hasUnlockCookie(req) {
   const raw = req.headers.cookie || "";
-  return new RegExp(`(?:^|;\\s*)${COOKIE}=1(?:;|$)`).test(raw);
+  return new RegExp(`(?:^|;\\s*)${VIEW_COOKIE}=1(?:;|$)`).test(raw);
 }
 
-function matchingKey(req) {
-  const envKey = process.env.PAMPHLET_DOWNLOAD_KEY;
-  if (!envKey) return null;
+function pageUrl(req) {
   try {
     const host = req.headers.host || "www.stonehouse.io";
     const proto = req.headers["x-forwarded-proto"] || "https";
-    const url = new URL(req.url, `${proto}://${host}`);
-    return url.searchParams.get("k") === envKey ? envKey : null;
+    return new URL(req.url, `${proto}://${host}`);
   } catch {
     return null;
   }
 }
 
-function pamphletUrlWithoutKey(req) {
+function matchingKey(req) {
+  const envKey = process.env.PAMPHLET_DOWNLOAD_KEY;
+  if (!envKey) return false;
+  const url = pageUrl(req);
+  return !!url && url.searchParams.get("k") === envKey;
+}
+
+function linkPass(req) {
+  const url = pageUrl(req);
+  if (!url) return null;
+  return verifyLink(url.searchParams.get("p") || "");
+}
+
+function cleanUrl(req) {
   try {
     const url = new URL(req.url, "https://www.stonehouse.io");
     url.searchParams.delete("k");
+    url.searchParams.delete("p");
     const query = url.searchParams.toString();
     return query ? `${CLEAN_PATH}?${query}` : CLEAN_PATH;
   } catch {
@@ -39,14 +60,31 @@ function pamphletUrlWithoutKey(req) {
   }
 }
 
+function cookie(name, value, req, httpOnly) {
+  const secure = (req.headers["x-forwarded-proto"] || "https") === "https" ? "; Secure" : "";
+  const locked = httpOnly ? "; HttpOnly" : "";
+  return `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${COOKIE_MAX_AGE}; SameSite=Lax${locked}${secure}`;
+}
+
+function unlock(res, req, accessToken) {
+  const cookies = [cookie(VIEW_COOKIE, "1", req, false)];
+  if (accessToken) cookies.push(cookie(ACCESS_COOKIE, accessToken, req, true));
+  res.statusCode = 302;
+  res.setHeader("Set-Cookie", cookies);
+  res.setHeader("Location", cleanUrl(req));
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Robots-Tag", "noindex, nofollow");
+  return res.end();
+}
+
 function findPage() {
   const candidates = [
     path.join(process.cwd(), PAGE),
     path.join(process.cwd(), "..", PAGE),
   ];
-  for (const p of candidates) {
+  for (const candidate of candidates) {
     try {
-      if (fs.existsSync(p)) return p;
+      if (fs.existsSync(candidate)) return candidate;
     } catch {
       /* continue */
     }
@@ -61,22 +99,14 @@ export default function handler(req, res) {
     return res.end("Method Not Allowed");
   }
 
-  // Trade the key for the cookie and reload without it, so the key never sits in the
-  // address bar, in links copied from it, or in page URLs sent to analytics and ad pixels.
-  if (matchingKey(req)) {
-    const secure = (req.headers["x-forwarded-proto"] || "https") === "https" ? "; Secure" : "";
-    res.statusCode = 302;
-    res.setHeader(
-      "Set-Cookie",
-      `${COOKIE}=1; Path=/; Max-Age=${COOKIE_MAX_AGE}; SameSite=Lax${secure}`
-    );
-    res.setHeader("Location", pamphletUrlWithoutKey(req));
-    res.setHeader("Cache-Control", "no-store");
-    res.setHeader("X-Robots-Tag", "noindex, nofollow");
-    return res.end();
-  }
+  if (matchingKey(req)) return unlock(res, req, staffAccessToken());
 
-  if (!hasUnlockCookie(req)) {
+  const pass = linkPass(req);
+  if (pass?.f === 1) return unlock(res, req, clientAccessToken(pass.n, pass.exp));
+  if (pass?.f === 0) return unlock(res, req, null);
+
+  const access = verifyAccess(readCookie(req, ACCESS_COOKIE));
+  if (!hasUnlockCookie(req) && !access) {
     res.statusCode = 302;
     res.setHeader("Location", "/pricing-pamphlet");
     res.setHeader("Cache-Control", "no-store");
@@ -90,10 +120,14 @@ export default function handler(req, res) {
     return res.end("Pamphlet not found");
   }
 
-  const html = fs.readFileSync(filePath, "utf8");
+  let html = fs.readFileSync(filePath, "utf8");
+  const bar = passBar(access, requestOrigin(req));
+  if (bar) html = html.replace(/<body([^>]*)>/i, `<body$1>\n${bar}`);
+
   res.statusCode = 200;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "private, no-store");
+  res.setHeader("Vary", "Cookie");
   res.setHeader("X-Robots-Tag", "noindex, nofollow");
   if (req.method === "HEAD") return res.end();
   return res.end(html);
