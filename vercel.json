@@ -209,13 +209,18 @@
       "permanent": true
     },
     {
+      "source": "/sound-and-lighting",
+      "destination": "/pricing-share",
+      "permanent": true
+    },
+    {
       "source": "/sound-and-lighting/",
-      "destination": "/sound-and-lighting",
+      "destination": "/pricing-share",
       "permanent": true
     },
     {
       "source": "/sound-and-lighting.html",
-      "destination": "/sound-and-lighting",
+      "destination": "/pricing-share",
       "permanent": true
     },
     {
@@ -842,10 +847,6 @@
     {
       "source": "/pricing-per-protein",
       "destination": "/pricing-per-protein.html"
-    },
-    {
-      "source": "/sound-and-lighting",
-      "destination": "/sound-and-lighting.html"
     },
     {
       "source": "/wedding-pamphlet",
