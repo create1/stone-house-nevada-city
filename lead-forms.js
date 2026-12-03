@@ -15,7 +15,7 @@
   var CALL_URL = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ1K2koMgdAlGvNUPMGVEuxD6PS-a9wBPd7lmfz5pkyDuP-VUDh-hlI39Y0gHko0G_-HgJO0udsL';
   // The web pamphlet (api/wedding-pamphlet.js) only opens once this cookie is set; it must
   // match COOKIE_MAX_AGE there.
-  var PAMPHLET_URL = '/wedding-pamphlet';
+  var PAMPHLET_URL = '/pricing';
   var PAMPHLET_COOKIE = 'sh_pamphlet_wedding';
   var PAMPHLET_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
