@@ -8,10 +8,8 @@ import {
   verifyLink,
 } from "./pricing-pass.js";
 
+// The only wedding pricing pamphlet. Old pamphlet addresses land on /pricing-share.
 // Opened by the wedding form cookie, by the private staff ?k= link, or by a signed ?p= link.
-// A staff link can create email links. An emailed link can be sent to one other person.
-// That second link opens the page and does not include another link to pass on.
-// The key and the pass are removed from the address so a copied bar does not travel.
 const VIEW_COOKIE = "sh_pamphlet_wedding";
 const ACCESS_COOKIE = "sh_pricing_access";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
