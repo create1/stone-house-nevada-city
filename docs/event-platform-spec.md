@@ -60,14 +60,54 @@ The checked-in code so far is the rule layer those screens will use:
 - `platform/structured-data.mjs`
 - `platform/schema.sql`
 
-Postgres is the system of record. `DATABASE_URL` goes in Vercel, not in git. Until that database is connected, local staff entry is saved on this computer only.
+## Staff sign-in
 
-Preview the branch without touching the live site:
+Staff reach the planning screens at `/admin`. Each person has their own account, a password, and a 6-digit authenticator code (the second step the spec requires).
+
+| Screen | URL |
+| --- | --- |
+| Sign in | `/admin/login` then `/admin/mfa` |
+| First-time owner setup (once) | `/admin/setup` |
+| Event dashboard | `/admin` |
+| Event editor | `/admin/events` |
+
+How it works:
+
+- Passwords are hashed with scrypt. Sessions are signed, HttpOnly cookies limited to `/admin`, 12 hours from last activity and 7 days at most.
+- Five wrong passwords or codes pause the account for 15 minutes. A code can be used only once.
+- Every form post must come from the same site. Staff pages are never cached or indexed.
+- Roles come from `platform/permissions.mjs`. Finance and door staff can sign in but cannot plan events. Only the owner can raise an approved ad budget.
+- Publishing, unpublishing, price changes, budget changes, sign-ins, and lockouts are written to the audit log.
+
+Environment variables (real values go in Vercel, never in git):
+
+| Name | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Postgres connection string. The app creates its own tables on first use. |
+| `AUTH_SECRET` | 32+ random characters. Signs sessions and encrypts authenticator secrets. |
+| `SETUP_TOKEN` | 24+ random characters. Lets you create the first owner once. Remove it afterwards. |
+
+Without `DATABASE_URL`, a hosted site refuses to sign anyone in instead of losing data. Locally, `npm run dev:platform` keeps accounts and events in `platform/data/` (ignored by git) and reads `.env.local`.
+
+Adding people and recovering access (until Settings has a screen for it):
+
+```bash
+STAFF_PASSWORD='a long passphrase' npm run staff -- add jane@example.com "Jane Doe" event_manager
+npm run staff -- list
+npm run staff -- reset-mfa jane@example.com     # lost phone; they enroll again at next sign-in
+npm run staff -- disable jane@example.com
+```
+
+## Storage right now
+
+Postgres is the system of record. Events are stored as one document per event in `event_docs` for Phase 1, next to `staff_users` and `audit_log`. Phase 2 moves events into the full tables in `platform/schema.sql` when ticket inventory needs them.
+
+Preview locally without touching the live site:
 
 ```bash
 npm run dev:platform
 ```
 
-Open `http://127.0.0.1:8787/admin/events`. Drafts stay off `http://127.0.0.1:8787/calendar`. The hosted admin stays closed until staff login exists.
+Open `http://127.0.0.1:8787/admin`. Drafts stay off `http://127.0.0.1:8787/calendar`. On `stonehouse.io`, `/admin` redirects to `/events` until the branch is merged and that gate is removed.
 
-Staff login with individual accounts and multi-factor authentication is the next setup step. The WhatsApp business number can wait until ticketing works.
+The WhatsApp business number can wait until ticketing works.

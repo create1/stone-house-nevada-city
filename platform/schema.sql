@@ -1,6 +1,12 @@
 -- Event platform system of record.
 -- Apply this to a new Postgres database. Do not point it at the live marketing site.
 -- Money columns are integer cents. Ticket prices are fee-inclusive.
+--
+-- The running app creates three tables for itself on first use (platform/db.mjs):
+-- staff_users (this file's version plus password and authenticator columns), audit_log,
+-- and an interim event_docs table that holds one JSON document per event. Do not run this
+-- whole file on a database the app has already used; move events into the tables below
+-- when ticketing needs them.
 
 create extension if not exists pgcrypto;
 

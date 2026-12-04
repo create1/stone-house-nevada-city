@@ -25,7 +25,13 @@
       "permanent": false
     },
     {
-      "source": "/admin/events",
+      "source": "/admin",
+      "has": [{ "type": "host", "value": "(www\\.)?stonehouse\\.io" }],
+      "destination": "/events",
+      "permanent": false
+    },
+    {
+      "source": "/admin/(.*)",
       "has": [{ "type": "host", "value": "(www\\.)?stonehouse\\.io" }],
       "destination": "/events",
       "permanent": false
@@ -749,8 +755,12 @@
       "destination": "/api/calendar"
     },
     {
-      "source": "/admin/events",
-      "destination": "/api/admin-events"
+      "source": "/admin",
+      "destination": "/api/admin"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/api/admin?path=:path*"
     },
     {
       "source": "/wedding-venue-cost-nevada-city",

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { handleAdmin, handleCalendar, isLocalHost } from "../platform/http.mjs";
+import { handleAdminRequest, handleCalendar } from "../platform/http.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const port = Number(process.env.PORT || 8787);
@@ -87,14 +87,15 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    if (pathname === "/admin/events") {
+    if (pathname === "/admin" || pathname.startsWith("/admin/")) {
       const body = req.method === "POST" ? await readBody(req) : "";
-      send(res, await handleAdmin({
+      send(res, await handleAdminRequest({
         method: req.method,
         host,
+        path: pathname.slice("/admin".length),
+        query: Object.fromEntries(url.searchParams),
         body,
-        queryId: url.searchParams.get("id") || "",
-        local: isLocalHost(host),
+        headers: req.headers,
       }));
       return;
     }
@@ -114,5 +115,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(port, "127.0.0.1", () => {
-  console.log(`Event platform preview at http://127.0.0.1:${port}/admin/events`);
+  console.log(`Event platform preview at http://127.0.0.1:${port}/admin`);
 });

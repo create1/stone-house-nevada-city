@@ -12,7 +12,8 @@
     "migrate:photos": "node scripts/migrate-photos.mjs",
     "lint:hrefs": "node scripts/lint-hrefs.mjs",
     "test": "node --test platform/*.test.mjs",
-    "dev:platform": "node scripts/platform-server.mjs",
+    "dev:platform": "node --env-file-if-exists=.env.local scripts/platform-server.mjs",
+    "staff": "node --env-file-if-exists=.env.local scripts/staff.mjs",
     "seo:round3": "node scripts/seo-round3.mjs"
   },
   "devDependencies": {
@@ -20,6 +21,8 @@
   },
   "dependencies": {
     "@notionhq/client": "^5.20.0",
+    "postgres": "^4.2.0",
+    "qrcode": "^1.5.4",
     "resend": "^6.12.2"
   }
 }

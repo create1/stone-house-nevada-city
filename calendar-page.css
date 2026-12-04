@@ -21,7 +21,7 @@ img { max-width: 100%; }
 .cal-skip {
   position: absolute;
   left: 12px;
-  top: -40px;
+  top: -80px;
   background: var(--gold);
   color: var(--c);
   padding: 8px 12px;

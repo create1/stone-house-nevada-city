@@ -45,6 +45,18 @@ export function isoToZonedInput(iso, timeZone) {
   return `${shown.year}-${month}-${day}T${hour}:${minute}`;
 }
 
+export function formatShort(iso, timeZone) {
+  if (!iso) return "";
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(iso));
+}
+
 export function formatWhen(iso, timeZone) {
   if (!iso) return "";
   return new Intl.DateTimeFormat("en-US", {

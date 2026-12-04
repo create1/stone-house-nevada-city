@@ -38,7 +38,6 @@ ${jsonLd}
   <nav class="cal-nav-links" aria-label="Event pages">
     <a href="/calendar">Calendar</a>
     <a href="/events">Private events</a>
-    <a href="/admin/events">Staff</a>
   </nav>
 </header>
 <main id="content">${main}</main>
@@ -172,120 +171,6 @@ export function renderCheckout({ host, event }) {
       <p><a href="/calendar/${escapeHtml(event.slug)}">Back to the event</a></p>
     </section>`,
   });
-}
-
-export function renderAdmin({ host, events, values, errors = [], notice = "" }) {
-  const errorList = errors.length
-    ? `<div class="cal-errors" role="alert"><p>Fix these before the page can go forward.</p><ul>${errors
-        .map((error) => `<li>${escapeHtml(error.message)}</li>`)
-        .join("")}</ul></div>`
-    : "";
-  const saved = events
-    .map((event) => {
-      const label = event.status === "published" ? "Public" : "Draft";
-      return `<li><a href="/admin/events?id=${escapeHtml(event.id)}">${escapeHtml(event.title)}</a> <span>${label}</span></li>`;
-    })
-    .join("");
-  const tickets = (values.tickets || []).map((ticket, index) => ticketFields(ticket, index)).join("");
-
-  return layout({
-    title: "Event admin — Stone House",
-    description: "Staff event entry. Not for the public.",
-    canonical: "https://www.stonehouse.io/admin/events",
-    robots: robotsFor(host, { admin: true }),
-    main: `<section class="cal-wrap cal-admin">
-      <p class="cal-kicker">Staff</p>
-      <h1>${values.id ? "Edit event" : "New music event"}</h1>
-      <p class="cal-lede">This screen is on the event-platform branch. It does not change the live site until the branch is merged.</p>
-      ${notice ? `<p class="cal-banner">${escapeHtml(notice)}</p>` : ""}
-      ${errorList}
-      <h2>Saved events</h2>
-      <ul class="cal-saved">${saved || "<li>No events yet.</li>"}</ul>
-      <form method="post" action="/admin/events">
-        <input type="hidden" name="id" value="${escapeHtml(values.id)}">
-        <input type="hidden" name="slug" value="${escapeHtml(values.slug)}">
-        <label>Event name <input name="title" required value="${escapeHtml(values.title)}"></label>
-        <label>Start <input type="datetime-local" name="startsAt" value="${escapeHtml(values.startsAt)}"></label>
-        <label>End <input type="datetime-local" name="endsAt" value="${escapeHtml(values.endsAt)}"></label>
-        <label>Doors <input type="datetime-local" name="doorsAt" value="${escapeHtml(values.doorsAt)}"></label>
-        <label>Public description <textarea name="description" rows="4">${escapeHtml(values.description)}</textarea></label>
-        <label>Performers or hosts <input name="performers" value="${escapeHtml(values.performers)}"></label>
-        <label>Age rule
-          <select name="ageRule">
-            ${["All ages", "18+", "21+"].map((rule) => `<option${rule === values.ageRule ? " selected" : ""}>${escapeHtml(rule)}</option>`).join("")}
-          </select>
-        </label>
-        <label>Accessibility <textarea name="accessibilityNotes" rows="2">${escapeHtml(values.accessibilityNotes)}</textarea></label>
-        <label>Parking <textarea name="parkingNotes" rows="2">${escapeHtml(values.parkingNotes)}</textarea></label>
-        <label>Refund policy <textarea name="refundPolicy" rows="4">${escapeHtml(values.refundPolicy)}</textarea></label>
-        <label>Primary audience <input name="primaryAudience" value="${escapeHtml(values.primaryAudience)}"></label>
-        <label>Marketing goal <input name="marketingGoal" value="${escapeHtml(values.marketingGoal)}"></label>
-        <label>Approved ad budget in dollars <input name="adSpendBudget" inputmode="decimal" value="${escapeHtml(values.adSpendBudget)}"></label>
-        <label>Ad end <input type="datetime-local" name="adEndsAt" value="${escapeHtml(values.adEndsAt)}"></label>
-        <label>Hero image URL <input name="heroImageUrl" value="${escapeHtml(values.heroImageUrl)}" placeholder="https:// or /assets/..."></label>
-        <label class="cal-check"><input type="checkbox" name="rightsConfirmed" value="yes"${values.rightsConfirmed ? " checked" : ""}> Photo rights are confirmed</label>
-        <label>Event owner <input name="ownerName" value="${escapeHtml(values.ownerName)}"></label>
-        <h2>Tickets</h2>
-        <p class="cal-note">Enter one price. It already includes Stone House fees. If food and beverage is included, the two amounts must add up to that price.</p>
-        <div id="tickets">${tickets}</div>
-        <p><button type="button" id="add-ticket">Add ticket type</button></p>
-        <div class="cal-actions">
-          <button type="submit" name="intent" value="draft">Save draft</button>
-          <button type="submit" name="intent" value="publish">Publish page</button>
-        </div>
-      </form>
-    </section>
-    <template id="ticket-template">${ticketFields(blankTicketValues(), 0)}</template>
-    <script>
-      document.getElementById("add-ticket").addEventListener("click", () => {
-        const template = document.getElementById("ticket-template");
-        document.getElementById("tickets").appendChild(template.content.cloneNode(true));
-      });
-    </script>`,
-  });
-}
-
-function blankTicketValues() {
-  return {
-    name: "",
-    price: "",
-    includesFoodAndBeverage: "no",
-    includedItems: "",
-    admission: "",
-    foodAndBeverage: "",
-    includesAlcohol: "no",
-    capacity: "",
-    saleStartsAt: "",
-    saleEndsAt: "",
-  };
-}
-
-function ticketFields(ticket, index) {
-  const food = ticket.includesFoodAndBeverage === "yes";
-  const alcohol = ticket.includesAlcohol === "yes";
-  return `<fieldset class="cal-ticket">
-    <legend>Ticket ${index + 1}</legend>
-    <label>Name <input name="ticketName" value="${escapeHtml(ticket.name)}"></label>
-    <label>Fee-inclusive price <input name="ticketPrice" inputmode="decimal" value="${escapeHtml(ticket.price)}" placeholder="35.00"></label>
-    <label>Includes food and beverage
-      <select name="ticketFood">
-        <option value="no"${food ? "" : " selected"}>No</option>
-        <option value="yes"${food ? " selected" : ""}>Yes</option>
-      </select>
-    </label>
-    <label>What is included <input name="ticketIncluded" value="${escapeHtml(ticket.includedItems)}"></label>
-    <label>Admission amount <input name="ticketAdmission" inputmode="decimal" value="${escapeHtml(ticket.admission)}"></label>
-    <label>Food and beverage amount <input name="ticketFoodAmount" inputmode="decimal" value="${escapeHtml(ticket.foodAndBeverage)}"></label>
-    <label>Includes alcohol
-      <select name="ticketAlcohol">
-        <option value="no"${alcohol ? "" : " selected"}>No</option>
-        <option value="yes"${alcohol ? " selected" : ""}>Yes</option>
-      </select>
-    </label>
-    <label>Capacity <input name="ticketCapacity" inputmode="numeric" value="${escapeHtml(ticket.capacity)}"></label>
-    <label>Sale start <input type="datetime-local" name="ticketSaleStart" value="${escapeHtml(ticket.saleStartsAt)}"></label>
-    <label>Sale end <input type="datetime-local" name="ticketSaleEnd" value="${escapeHtml(ticket.saleEndsAt)}"></label>
-  </fieldset>`;
 }
 
 function lowestPrice(event) {
