@@ -7,13 +7,13 @@ export default function handler(req, res) {
     return res.end("Method Not Allowed");
   }
 
-  let location = "/pricing";
+  let location = "/wedding-pamphlet";
   try {
     const url = new URL(req.url, "https://www.stonehouse.io");
     const pass = url.searchParams.get("p");
     const key = url.searchParams.get("k");
-    if (pass) location = `/pricing?p=${encodeURIComponent(pass)}`;
-    else if (key) location = `/pricing?k=${encodeURIComponent(key)}`;
+    if (pass) location = `/wedding-pamphlet?p=${encodeURIComponent(pass)}`;
+    else if (key) location = `/wedding-pamphlet?k=${encodeURIComponent(key)}`;
   } catch {
     /* redirect without a key */
   }

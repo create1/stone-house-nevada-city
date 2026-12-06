@@ -874,7 +874,7 @@
     },
     {
       "source": "/pricing",
-      "destination": "/api/wedding-pamphlet"
+      "destination": "/pricing.html"
     },
     {
       "source": "/pricing-share",

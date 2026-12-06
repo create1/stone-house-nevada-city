@@ -45,7 +45,7 @@ export function newClientLink(origin) {
     f: 1,
     exp,
   });
-  return token ? `${origin}/pricing?p=${encodeURIComponent(token)}` : null;
+  return token ? `${origin}/wedding-pamphlet?p=${encodeURIComponent(token)}` : null;
 }
 
 export function verifyLink(token) {

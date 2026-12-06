@@ -3,6 +3,7 @@ import path from "node:path";
 import { Client } from "@notionhq/client";
 import { Resend } from "resend";
 import { newClientLink } from "./pricing-pass.js";
+import { accessActionsHtml } from "./booking-links.js";
 
 const notion = new Client({ auth: process.env.NOTION_API_KEY });
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -67,11 +68,12 @@ function setCors(req, res) {
 
 /** Pamphlet PDF URL only after a successful lead POST (not in static HTML). */
 function getPamphletDownloadUrl(source) {
-  if (!/pricing pamphlet/i.test(source || "")) return null;
-  if (/holiday|corporate|private events/i.test(source)) {
+  const text = source || "";
+  if (!/pamphlet/i.test(text)) return null;
+  if (/holiday|corporate|private events/i.test(text)) {
     return "https://services.msgsndr.com/urls/l/NltM0ui95a";
   }
-  return newClientLink("https://www.stonehouse.io") || "https://www.stonehouse.io/pricing";
+  return newClientLink("https://www.stonehouse.io");
 }
 
 // --- Rate limiting (in-memory, per serverless instance) ---
@@ -280,15 +282,11 @@ export default async function handler(req, res) {
           bodyHtml = `
               <p style="font-size:16px;line-height:1.6;color:#5a5347;">Thank you for your interest in celebrating at Stone House. Your <em>Wedding Pricing Pamphlet</em> is attached${downloadUrl ? " — and you can also open it anytime with the button below" : ""}.</p>
               <p style="font-size:16px;line-height:1.6;color:#5a5347;">Inside you’ll find packages, rates, amenities, and a feel for the full private-buyout experience at our historic 1857 venue in Nevada City.</p>
-              ${
-                downloadUrl
-                  ? `<p style="text-align:center;margin:32px 0;"><a href="${downloadUrl}" style="display:inline-block;background:#9a7d42;color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;letter-spacing:0.12em;text-transform:uppercase;">Open the Pamphlet</a></p>`
-                  : ""
-              }
+              ${downloadUrl ? accessActionsHtml(downloadUrl, "Open wedding pricing") : ""}
               <p style="font-size:16px;line-height:1.6;color:#5a5347;">When you’re ready, reply to this email or inquire for a tour — we’d love to walk you through the spaces.</p>`;
         } else if (isPamphletLead) {
-          bodyHtml = `<p>Thanks for requesting pricing — your pamphlet is ready below. Our team is also here if you'd like help planning dates or a tour.</p>
-              <p><a href="${downloadUrl}" style="color:#C9A84C;">Open your pricing pamphlet →</a></p>`;
+          bodyHtml = `<p>Thanks for requesting pricing. Your page is ready below, and you can schedule a call or book a tour whenever you like.</p>
+              ${accessActionsHtml(downloadUrl, "Open event pricing")}`;
         } else {
           bodyHtml = `<p>We've received your inquiry and our team will respond within 24 hours with pricing and next steps.</p>`;
         }
@@ -334,7 +332,7 @@ export default async function handler(req, res) {
 
     // Return 200 with details — the lead was captured even if some steps failed.
     // Pamphlet landers only show the download link using downloadUrl from this response.
-    if (downloadUrl) {
+    if (downloadUrl && !/holiday|corporate|private events/i.test(cleanSource)) {
       res.setHeader(
         "Set-Cookie",
         "sh_pamphlet_wedding=1; Path=/; Max-Age=31536000; SameSite=Lax"
