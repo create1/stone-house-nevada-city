@@ -6,12 +6,17 @@ import {
   verifyLink,
 } from "./pricing-pass.js";
 
-// The only wedding pricing pamphlet. Old pamphlet addresses land on /pricing-share.
-// Opened by the wedding form cookie, by the private staff ?k= link, or by a signed ?p= link.
+// The full wedding pricing page. It opens after the pricing form sets this cookie,
+// or from the link in that email (?p= or ?k=). Anyone else goes to the pricing forms.
 const VIEW_COOKIE = "sh_pamphlet_wedding";
 const ACCESS_COOKIE = "sh_pricing_access";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 const PAGE = path.join("pricing-per-protein.html");
+
+function hasUnlockCookie(req) {
+  const raw = req.headers.cookie || "";
+  return new RegExp(`(?:^|;\\s*)${VIEW_COOKIE}=1(?:;|$)`).test(raw);
+}
 
 function pageUrl(req) {
   try {
@@ -47,7 +52,7 @@ function unlock(res, req, accessToken) {
   if (accessToken) cookies.push(cookie(ACCESS_COOKIE, accessToken, req, true));
   res.statusCode = 302;
   res.setHeader("Set-Cookie", cookies);
-  res.setHeader("Location", "/pricing");
+  res.setHeader("Location", "/wedding-pamphlet");
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Robots-Tag", "noindex, nofollow");
   return res.end();
@@ -81,7 +86,14 @@ export default function handler(req, res) {
   if (pass?.f === 1) return unlock(res, req, clientAccessToken(pass.n, pass.exp));
   if (pass?.f === 0) return unlock(res, req, null);
 
-  return sendPage(req, res, { setViewCookie: true });
+  if (!hasUnlockCookie(req)) {
+    res.statusCode = 302;
+    res.setHeader("Location", "/pricing");
+    res.setHeader("Cache-Control", "no-store");
+    return res.end();
+  }
+
+  return sendPage(req, res);
 }
 
 export function sendPage(req, res, options = {}) {

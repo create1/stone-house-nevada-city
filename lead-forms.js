@@ -10,12 +10,13 @@
   var DEFAULT_THANKS = 'Thank you! Check your email — we’ve just sent you a reply.';
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  // Same booking pages the agent's reply email links to; keep the two in sync.
+  // Same booking pages as api/booking-links.js. Keep the two files in sync.
   var TOUR_URL = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ1hlWtyqdPilSrP1nshTen3vieADnQSbm-V9OMZP4G-wDATPK7rWNJ0uNoRwUocwd8UbsxMeLk4';
   var CALL_URL = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ1K2koMgdAlGvNUPMGVEuxD6PS-a9wBPd7lmfz5pkyDuP-VUDh-hlI39Y0gHko0G_-HgJO0udsL';
   // The web pamphlet (api/wedding-pamphlet.js) only opens once this cookie is set; it must
-  // match COOKIE_MAX_AGE there.
-  var PAMPHLET_URL = '/pricing';
+  // match COOKIE_MAX_AGE there. Other events use the private-events pamphlet link.
+  var PAMPHLET_URL = '/wedding-pamphlet';
+  var EVENTS_PAMPHLET_URL = 'https://services.msgsndr.com/urls/l/NltM0ui95a';
   var PAMPHLET_COOKIE = 'sh_pamphlet_wedding';
   var PAMPHLET_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
@@ -106,8 +107,36 @@
       guest_count: guests >= 1 ? guests : '',
       budget: value(form, 'budget'),
       message: message,
-      page_url: window.location.href
+      page_url: window.location.href,
+      source: form.getAttribute('data-lead-source') || form.getAttribute('data-lead-form') || '',
+      tour_url: TOUR_URL,
+      call_url: CALL_URL
     };
+  }
+
+  function isPamphletForm(payload) {
+    return payload.form_type === 'pamphlet_wedding' || payload.form_type === 'pamphlet_other';
+  }
+
+  function mintPricingLink(payload) {
+    if (!isPamphletForm(payload)) return Promise.resolve(null);
+    return fetch('/api/pricing-link', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        form_type: payload.form_type,
+        email: payload.email,
+        first_name: payload.first_name,
+        website: payload.website || ''
+      }),
+      credentials: 'same-origin',
+      cache: 'no-store'
+    }).then(function (res) {
+      if (!res.ok) return null;
+      return res.json();
+    }).then(function (data) {
+      return data && data.url ? data.url : null;
+    }).catch(function () { return null; });
   }
 
   function send(payload) {
@@ -184,21 +213,43 @@
     }
   }
 
+  function pricingStep(payload) {
+    if (payload.form_type === 'pamphlet_other') {
+      return {
+        key: 'pamphlet',
+        label: 'Open event pricing',
+        href: payload.pamphlet_url || EVENTS_PAMPHLET_URL,
+        text: 'Your event pricing is ready. The same link is in your email.'
+      };
+    }
+    if (payload.form_type === 'pamphlet_wedding') {
+      return {
+        key: 'pamphlet',
+        label: 'Open wedding pricing',
+        href: payload.pamphlet_url || PAMPHLET_URL,
+        text: 'Your wedding pricing page is ready. The same link is in your email.'
+      };
+    }
+    if (isWeddingLead(payload)) {
+      return {
+        key: 'pamphlet',
+        label: 'Open wedding pricing',
+        href: payload.pamphlet_url || PAMPHLET_URL,
+        text: 'In the meantime, the wedding pricing page is a helpful place to start.'
+      };
+    }
+    return null;
+  }
+
   function popupSteps(payload) {
     var steps = [
       { key: 'tour', text: 'The best way to get a feel for the space is to see it in person.', label: 'Book a tour', href: TOUR_URL },
-      { key: 'call', text: 'Prefer to talk things through first? Set up a quick 30-minute call.', label: 'Book a call', href: CALL_URL }
+      { key: 'call', text: 'Prefer to talk it through first? Schedule a 30-minute call.', label: 'Schedule a call', href: CALL_URL }
     ];
-    if (isWeddingLead(payload)) {
-      var pamphlet = { key: 'pamphlet', label: 'View pamphlet', href: PAMPHLET_URL };
-      if (payload.form_type === 'pamphlet_wedding') {
-        pamphlet.text = 'Here’s the pricing pamphlet you asked for.';
-        steps.unshift(pamphlet);
-      } else {
-        pamphlet.text = 'In the meantime, our pricing pamphlet is a helpful place to start.';
-        steps.push(pamphlet);
-      }
-    }
+    var pricing = pricingStep(payload);
+    if (!pricing) return steps;
+    if (payload.form_type === 'pamphlet_wedding' || payload.form_type === 'pamphlet_other') steps.unshift(pricing);
+    else steps.push(pricing);
     return steps;
   }
 
@@ -266,6 +317,13 @@
       link.setAttribute('data-step', step.key);
       link.addEventListener('click', function () { trackStep(step.key, payload.form_type); });
       row.appendChild(link);
+      if (step.key === 'pamphlet' && /^https?:\/\//.test(step.href)) {
+        var shown = make('a', 'lf-pop-url', step.href);
+        shown.href = step.href;
+        shown.target = '_blank';
+        shown.rel = 'noopener';
+        row.appendChild(shown);
+      }
       list.appendChild(row);
     });
     panel.appendChild(list);
@@ -348,7 +406,10 @@
       btn.textContent = 'Sending…';
     }
 
-    send(payload).then(
+    mintPricingLink(payload).then(function (url) {
+      if (url) payload.pamphlet_url = url;
+      return send(payload);
+    }).then(
       function () {
         showSuccess(form, btn);
         track(form);
@@ -377,5 +438,26 @@
       el.addEventListener('input', function () { el.classList.remove('is-invalid'); });
     });
     form.addEventListener('submit', onSubmit);
+    addBookingActions(form);
   });
+
+  function addBookingActions(form) {
+    if (!form.parentNode || form.parentNode.querySelector('[data-booking-actions]')) return;
+    var wrap = make('div', 'lf-next');
+    wrap.setAttribute('data-booking-actions', '');
+    wrap.appendChild(make('p', 'lf-next-note', 'Want to talk it through? Schedule a call or book a tour.'));
+    var row = make('div', 'lf-next-row');
+    [
+      { href: CALL_URL, label: 'Schedule a call' },
+      { href: TOUR_URL, label: 'Book a tour' }
+    ].forEach(function (item) {
+      var a = make('a', 'lf-next-btn', item.label);
+      a.href = item.href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      row.appendChild(a);
+    });
+    wrap.appendChild(row);
+    form.insertAdjacentElement('afterend', wrap);
+  }
 })();
