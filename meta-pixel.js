@@ -1,12 +1,13 @@
 /* Meta pixel for stonehouse.io.
    One pixel, one PageView, and Lead only when lead-forms.js calls it with an eventID.
    Loaded before Google Tag Manager so the container cannot init a second pixel.
-   NEXT_PUBLIC_META_PIXEL_ID replaces META_PIXEL_ID at build time when it is set. */
+   The pixel ID is this constant. The build does not replace it. */
 (function () {
   'use strict';
 
   var META_PIXEL_ID = "314527259200604";
   var BLOCKED_PIXEL_IDS = {
+    "2053358914954544": true,
     "648439675612621": true,
     "990574910164214": true
   };
@@ -153,7 +154,7 @@
   function decideText(text, body) {
     if (!isFacebook(text)) return "pass";
     if (!enabled) return "block";
-    if (/648439675612621|990574910164214/.test(text)) return "block";
+    if (/2053358914954544|648439675612621|990574910164214/.test(text)) return "block";
     var configId = text.match(/signals\/config\/(\d+)/);
     if (configId) return configId[1] === META_PIXEL_ID ? "pass" : "block";
     if (/fbevents\.js/i.test(text)) return "pass";

@@ -157,26 +157,7 @@ if (fs.existsSync(indexOut)) {
     `<meta name="ga4-id" content="${ga4Id}">`
   );
 
-  // Inject Meta Pixel ID
-  const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID || "";
-  html = html.replace(
-    /<meta name="meta-pixel-id" content="">/,
-    `<meta name="meta-pixel-id" content="${metaPixelId}">`
-  );
-
   fs.writeFileSync(indexOut, html);
-}
-
-const metaPixelFile = path.join(dist, "meta-pixel.js");
-if (fs.existsSync(metaPixelFile)) {
-  const fromEnv = (process.env.NEXT_PUBLIC_META_PIXEL_ID || "").trim();
-  if (/^\d{10,20}$/.test(fromEnv)) {
-    const js = fs.readFileSync(metaPixelFile, "utf8").replace(
-      /var META_PIXEL_ID = "\d+";/,
-      `var META_PIXEL_ID = "${fromEnv}";`
-    );
-    fs.writeFileSync(metaPixelFile, js);
-  }
 }
 
 // Sitewide GTM (recommended install once per page; not applied to /studio)
