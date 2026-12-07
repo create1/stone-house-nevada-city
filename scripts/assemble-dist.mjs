@@ -55,6 +55,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 `;
 }
 
+function ensureMetaPixel(html) {
+  if (!html.includes("<html")) return html;
+  const tag = '<script src="/meta-pixel.js"></script>';
+  let out = html.replace(/\n?<script src="\/meta-pixel\.js"><\/script>/g, "");
+  if (out.includes("<!-- Google Tag Manager -->")) {
+    return out.replace("<!-- Google Tag Manager -->", tag + "\n<!-- Google Tag Manager -->");
+  }
+  if (/<head[^>]*>/i.test(out)) {
+    return out.replace(/<head([^>]*)>/i, `<head$1>\n${tag}`);
+  }
+  return html;
+}
+
 /**
  * Inject one GTM install (head + body noscript) per HTML page.
  * Idempotent: skips pages that already load this container.
@@ -94,7 +107,7 @@ function injectGtm(html, id) {
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist, { recursive: true });
 
-const topLevel = ["index.html", "styles.css", "app.js", "lead-forms.js", "lead-forms.css", "check-your-date.html", "check-date-page.css", "contact.html", "contact-page.css", "other-event-pricing-pamphlet.html", "private-events.html", "wedding-pricing.html", "wedding-pricing-page.css", "wedding-pamphlet.css", "wedding-pamphlet.js", "facebook-wedding.html", "facebook-events.html", "inquire.html", "inquire-page.css", "pricing-pamphlet.html", "wedding-pricing-pamphlet.html", "pricing-pamphlet-lander.css", "pricing-pamphlet-modal.css", "accommodations.html", "local-guide.html", "weather-guide.html", "timeline.html", "chef-story.html", "vendors.html", "menus.html", "getting-ready.html", "elopement.html", "rehearsal-dinner.html", "brunch.html", "wedding-venue-cost-nevada-city.html", "private-buyout.html", "holiday-party-venue.html", "corporate-events.html", "press.html", "blog.html", "blog", "subpage-styles.css", "history-page.css", "pricing.html", "pricing-page.css", "pricing-per-protein.html", "pricing-per-protein.css", "catering.html", "catering-page.css", "events.html", "events-page.css", "calendar-page.css", "spaces.html", "spaces-page.css", "gallery.html", "gallery-page.css", "library.html", "library-page.css", "faq.html", "faq-page.css", "privacy.html", "terms.html", "vercel.json", "assets", "docs", "robots.txt", "sitemap.xml", "api"];
+const topLevel = ["index.html", "styles.css", "app.js", "meta-pixel.js", "lead-forms.js", "lead-forms.css", "check-your-date.html", "check-date-page.css", "contact.html", "contact-page.css", "other-event-pricing-pamphlet.html", "private-events.html", "wedding-pricing.html", "wedding-pricing-page.css", "wedding-pamphlet.css", "wedding-pamphlet.js", "facebook-wedding.html", "facebook-events.html", "inquire.html", "inquire-page.css", "pricing-pamphlet.html", "wedding-pricing-pamphlet.html", "pricing-pamphlet-lander.css", "pricing-pamphlet-modal.css", "accommodations.html", "local-guide.html", "weather-guide.html", "timeline.html", "chef-story.html", "vendors.html", "menus.html", "getting-ready.html", "elopement.html", "rehearsal-dinner.html", "brunch.html", "wedding-venue-cost-nevada-city.html", "private-buyout.html", "holiday-party-venue.html", "corporate-events.html", "press.html", "blog.html", "blog", "subpage-styles.css", "history-page.css", "pricing.html", "pricing-page.css", "pricing-per-protein.html", "pricing-per-protein.css", "catering.html", "catering-page.css", "events.html", "events-page.css", "calendar-page.css", "spaces.html", "spaces-page.css", "gallery.html", "gallery-page.css", "library.html", "library-page.css", "faq.html", "faq-page.css", "privacy.html", "terms.html", "vercel.json", "assets", "docs", "robots.txt", "sitemap.xml", "api"];
 for (const name of topLevel) {
   const p = path.join(root, name);
   if (fs.existsSync(p)) {
@@ -154,13 +167,25 @@ if (fs.existsSync(indexOut)) {
   fs.writeFileSync(indexOut, html);
 }
 
+const metaPixelFile = path.join(dist, "meta-pixel.js");
+if (fs.existsSync(metaPixelFile)) {
+  const fromEnv = (process.env.NEXT_PUBLIC_META_PIXEL_ID || "").trim();
+  if (/^\d{10,20}$/.test(fromEnv)) {
+    const js = fs.readFileSync(metaPixelFile, "utf8").replace(
+      /var META_PIXEL_ID = "\d+";/,
+      `var META_PIXEL_ID = "${fromEnv}";`
+    );
+    fs.writeFileSync(metaPixelFile, js);
+  }
+}
+
 // Sitewide GTM (recommended install once per page; not applied to /studio)
 if (GTM_ID) {
   const pages = walkHtmlFiles(dist);
   let injected = 0;
   for (const file of pages) {
     const before = fs.readFileSync(file, "utf8");
-    const after = injectGtm(before, GTM_ID);
+    const after = ensureMetaPixel(injectGtm(before, GTM_ID));
     if (after !== before) {
       fs.writeFileSync(file, after);
       injected += 1;

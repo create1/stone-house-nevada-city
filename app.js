@@ -1,12 +1,8 @@
 // ─── CONVERSION TRACKING ───
+// Meta Lead is sent only from lead-forms.js, once, after the webhook accepts the form.
 function trackLead(source) {
-  // GA4 generate_lead event
   if (typeof gtag === 'function') {
     gtag('event', 'generate_lead', { event_category: 'Lead', event_label: source });
-  }
-  // Meta Pixel Lead event
-  if (typeof fbq === 'function') {
-    fbq('track', 'Lead', { content_name: source });
   }
 }
 
