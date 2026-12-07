@@ -107,11 +107,39 @@
       guest_count: guests >= 1 ? guests : '',
       budget: value(form, 'budget'),
       message: message,
+      event_id: newEventId(),
+      fbp: cookieValue('_fbp'),
+      fbc: fbcValue(),
       page_url: window.location.href,
       source: form.getAttribute('data-lead-source') || form.getAttribute('data-lead-form') || '',
       tour_url: TOUR_URL,
       call_url: CALL_URL
     };
+  }
+
+  function newEventId() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+      var r = Math.random() * 16 | 0;
+      return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+    });
+  }
+
+  function cookieValue(name) {
+    var parts = ('; ' + document.cookie).split('; ' + name + '=');
+    if (parts.length < 2) return '';
+    try { return decodeURIComponent(parts.pop().split(';').shift() || ''); }
+    catch (e) { return ''; }
+  }
+
+  function fbcValue() {
+    var existing = cookieValue('_fbc');
+    if (existing) return existing;
+    var fbclid = '';
+    try { fbclid = new URLSearchParams(window.location.search).get('fbclid') || ''; }
+    catch (e) { fbclid = ''; }
+    if (!fbclid) return '';
+    return 'fb.1.' + Date.now() + '.' + fbclid;
   }
 
   function isPamphletForm(payload) {
@@ -164,14 +192,28 @@
     );
   }
 
-  function track(form) {
-    var source = form.getAttribute('data-lead-source') || form.getAttribute('data-lead-form');
+  var LEAD_CONTENT_NAMES = {
+    pamphlet_wedding: 'Wedding pricing pamphlet form',
+    pamphlet_other: 'Private and corporate events pricing form',
+    contact: 'Contact form',
+    inquiry: 'Inquiry form'
+  };
+
+  function track(form, eventId) {
+    if (!eventId || form.getAttribute('data-lead-tracked') === eventId) return;
+    form.setAttribute('data-lead-tracked', eventId);
+    var formType = form.getAttribute('data-lead-form') || '';
+    var contentName = LEAD_CONTENT_NAMES[formType] || form.getAttribute('data-lead-source') || formType;
     try {
-      if (typeof window.fbq === 'function') window.fbq('track', 'Lead', { content_name: source });
+      if (typeof window.fbq === 'function') {
+        window.fbq('track', 'Lead',
+          { content_name: contentName, lead_type: formType },
+          { eventID: eventId });
+      }
     } catch (e) {}
     try {
       if (typeof window.gtag === 'function') {
-        window.gtag('event', 'generate_lead', { event_category: 'Lead', event_label: source });
+        window.gtag('event', 'generate_lead', { event_category: 'Lead', event_label: contentName });
       }
     } catch (e) {}
   }
@@ -382,7 +424,7 @@
   function onSubmit(e) {
     e.preventDefault();
     var form = e.currentTarget;
-    if (form.getAttribute('data-lead-state') === 'sending') return;
+    if (form.getAttribute('data-lead-state') === 'sending' || form.getAttribute('data-lead-tracked')) return;
     var btn = form.querySelector('[type="submit"]');
     setStatus(form, '', '');
 
@@ -412,7 +454,7 @@
     }).then(
       function () {
         showSuccess(form, btn);
-        track(form);
+        track(form, payload.event_id);
         openPopup(form, payload);
       },
       function () {

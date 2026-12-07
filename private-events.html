@@ -2,6 +2,7 @@
 
 <html lang="en">
 <head>
+<script src="/meta-pixel.js"></script>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -66,21 +67,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <!-- Analytics: Stone House -->
 <!-- Hitched Domain Verification -->
 <meta content="EAAJ7VBVZAd3cBRcU2j4MiK5XaCEUBriEnu5A4xa3mbvcOUuO1cxDVmjEZCwTTMkZBiEbZAYtWxZC7Ev4Tf8EwNL8xZBuo1ExmZAX8fHqwqN46Mab5jAyRmLSD6rG6eQ4SeqnF98lTbpRxF4jbYL0kR5FiYwBFtItZB8p0D4tDN4acfyODCgWGbD3ZBo2d4mQL9wZDZD" name="facebook-domain-verification"/>
-<!-- Meta Pixel (Stone House: 314527259200604, Hitched: 990574910164214) -->
-<script>
-!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('init','314527259200604');
-fbq('init','990574910164214');
-fbq('track','PageView');
-</script>
-<noscript>
-<img height="1" src="https://www.facebook.com/tr?id=314527259200604&amp;ev=PageView&amp;noscript=1" style="display:none" width="1"/>
-<img height="1" src="https://www.facebook.com/tr?id=990574910164214&amp;ev=PageView&amp;noscript=1" style="display:none" width="1"/>
-</noscript>
 <!-- GA4 loads via GTM-5J6XJRS (injected at build / sitewide container). Direct gtag removed to avoid double pageviews. -->
 <!-- /Analytics -->
 <link rel="stylesheet" href="styles.css">
@@ -105,24 +91,7 @@ fbq('track','PageView');
   "acquireLicensePage": "https://www.stonehouse.io/contact",
   "creditText": "Stone House Nevada City",
   "copyrightNotice": "© 2026 Stone House Nevada City. All rights reserved."
-}</script><!-- Web Vitals real-user monitoring -->
-<script type="module">
-import { onCLS, onINP, onLCP, onFCP, onTTFB } from 'https://unpkg.com/web-vitals@4?module';
-function report(name, value, id) {
-  const v = Math.round(name === 'CLS' ? value * 1000 : value);
-  // Send to Meta Pixel as custom event (already loaded on every page)
-  if (window.fbq) {
-    window.fbq('trackCustom', 'WebVital_' + name, {value: v, page: location.pathname, id});
-  }
-  // Also log to console for QA
-  console.log('[web-vitals]', name, v, id);
-}
-onCLS(({name, value, id}) => report(name, value, id));
-onINP(({name, value, id}) => report(name, value, id));
-onLCP(({name, value, id}) => report(name, value, id));
-onFCP(({name, value, id}) => report(name, value, id));
-onTTFB(({name, value, id}) => report(name, value, id));
-</script>
+}</script>
 
 <script type="application/ld+json" data-seo-block="breadcrumbs">
 {
