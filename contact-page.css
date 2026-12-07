@@ -283,6 +283,14 @@ body.page-contact footer .footer-bottom {
   border-color: #c06060;
 }
 
+.ct-form .sms-consent {
+  color: rgba(208, 204, 198, 0.86);
+}
+
+.ct-form .sms-consent a {
+  color: var(--gll);
+}
+
 .ct-privacy {
   font-size: 12px;
   font-weight: 300;

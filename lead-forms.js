@@ -102,6 +102,7 @@
       partner_name: value(form, 'partner_name'),
       email: value(form, 'email'),
       phone: value(form, 'phone'),
+      sms_consent: smsConsent(form),
       event_type: value(form, 'event_type'),
       event_date: value(form, 'event_date'),
       guest_count: guests >= 1 ? guests : '',
@@ -123,6 +124,11 @@
       var r = Math.random() * 16 | 0;
       return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
     });
+  }
+
+  function smsConsent(form) {
+    var box = form.querySelector('input[name="sms_consent"]');
+    return !!(box && box.checked);
   }
 
   function cookieValue(name) {

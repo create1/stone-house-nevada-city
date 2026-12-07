@@ -251,6 +251,14 @@ body.page-check-date footer .footer-bottom {
   border-color: #c06060;
 }
 
+.cd-form .sms-consent {
+  color: rgba(208, 204, 198, 0.86);
+}
+
+.cd-form .sms-consent a {
+  color: var(--gll, #c9a86a);
+}
+
 .cd-hint {
   font-size: 12px;
   font-weight: 300;
