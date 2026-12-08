@@ -3,7 +3,7 @@ export const CALL_URL =
   "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1K2koMgdAlGvNUPMGVEuxD6PS-a9wBPd7lmfz5pkyDuP-VUDh-hlI39Y0gHko0G_-HgJO0udsL";
 export const TOUR_URL =
   "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1hlWtyqdPilSrP1nshTen3vieADnQSbm-V9OMZP4G-wDATPK7rWNJ0uNoRwUocwd8UbsxMeLk4";
-export const EVENTS_PAMPHLET_URL = "https://services.msgsndr.com/urls/l/NltM0ui95a";
+export const EVENTS_PAMPHLET_URL = "https://www.stonehouse.io/event-pamphlet";
 
 function button(href, label, filled) {
   const background = filled ? "#9a7d42" : "transparent";

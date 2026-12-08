@@ -10,6 +10,9 @@
     "api/wedding-pamphlet.js": {
       "includeFiles": "pricing-per-protein.html"
     },
+    "api/event-pamphlet.js": {
+      "includeFiles": "event-pricing.html"
+    },
     "api/pricing-share.js": {
       "includeFiles": "pricing-per-protein.html"
     }
@@ -156,6 +159,16 @@
     {
       "source": "/wedding-pamphlet/",
       "destination": "/wedding-pamphlet",
+      "permanent": true
+    },
+    {
+      "source": "/event-pamphlet.html",
+      "destination": "/event-pamphlet",
+      "permanent": true
+    },
+    {
+      "source": "/event-pamphlet/",
+      "destination": "/event-pamphlet",
       "permanent": true
     },
     {
@@ -851,6 +864,10 @@
     {
       "source": "/wedding-pamphlet",
       "destination": "/api/wedding-pamphlet"
+    },
+    {
+      "source": "/event-pamphlet",
+      "destination": "/api/event-pamphlet"
     },
     {
       "source": "/facebook-wedding",
