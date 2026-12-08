@@ -16,6 +16,26 @@
   },
   "redirects": [
     {
+      "source": "/call",
+      "destination": "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1K2koMgdAlGvNUPMGVEuxD6PS-a9wBPd7lmfz5pkyDuP-VUDh-hlI39Y0gHko0G_-HgJO0udsL",
+      "permanent": false
+    },
+    {
+      "source": "/call/",
+      "destination": "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1K2koMgdAlGvNUPMGVEuxD6PS-a9wBPd7lmfz5pkyDuP-VUDh-hlI39Y0gHko0G_-HgJO0udsL",
+      "permanent": false
+    },
+    {
+      "source": "/tour",
+      "destination": "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1hlWtyqdPilSrP1nshTen3vieADnQSbm-V9OMZP4G-wDATPK7rWNJ0uNoRwUocwd8UbsxMeLk4",
+      "permanent": false
+    },
+    {
+      "source": "/tour/",
+      "destination": "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1hlWtyqdPilSrP1nshTen3vieADnQSbm-V9OMZP4G-wDATPK7rWNJ0uNoRwUocwd8UbsxMeLk4",
+      "permanent": false
+    },
+    {
       "source": "/pricing-per-protein",
       "destination": "/pricing",
       "permanent": true
