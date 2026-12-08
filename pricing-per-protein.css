@@ -187,6 +187,14 @@ body.page-wedding-pamphlet .pm-hero-inner {
   color: var(--pm-gold);
 }
 
+.pp-with {
+  padding: clamp(56px, 9vw, 96px) 0 0;
+}
+
+.pp-with + .pp-proteins {
+  margin-top: clamp(40px, 6vw, 72px);
+}
+
 .pp-proteins {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
