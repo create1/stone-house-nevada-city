@@ -172,6 +172,21 @@
       "permanent": true
     },
     {
+      "source": "/event-pricing",
+      "destination": "/private-events",
+      "permanent": true
+    },
+    {
+      "source": "/event-pricing/",
+      "destination": "/private-events",
+      "permanent": true
+    },
+    {
+      "source": "/event-pricing.html",
+      "destination": "/private-events",
+      "permanent": true
+    },
+    {
       "source": "/facebook-wedding.html",
       "destination": "/facebook-wedding",
       "permanent": true
