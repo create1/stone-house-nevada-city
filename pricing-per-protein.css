@@ -70,6 +70,15 @@
   gap: 8px;
 }
 
+.pp-days.pp-service {
+  margin-top: 10px;
+}
+
+.pp-days.pp-service button {
+  padding: 12px 4px;
+  letter-spacing: 0.04em;
+}
+
 .pp-days button {
   padding: 12px 8px;
   border: 1px solid var(--pm-line);
@@ -128,6 +137,10 @@
   gap: 18px;
   padding: 12px 0;
   border-top: 1px solid var(--pm-line);
+}
+
+.pp-example-lines div[hidden] {
+  display: none;
 }
 
 .pp-example-lines dt {

@@ -29,7 +29,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/wedding-pricing-page.css">
 <link rel="stylesheet" href="/wedding-pamphlet.css">
-<link rel="stylesheet" href="/pricing-per-protein.css?v=5">
+<link rel="stylesheet" href="/pricing-per-protein.css?v=7">
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32x32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -187,13 +187,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="pp-quote" aria-live="polite">
         <p class="pm-glance-label" id="quote-label">Chicken and fish</p>
         <p class="pp-quote-price" id="quote-price">$74 <span>per guest</span></p>
-        <p class="pm-fine">Average of the two proteins you choose. Pricing is before tax and service fee.</p>
+        <p class="pm-fine">Average of the two proteins you choose. These prices are for buffet service. Family style is $10 more per guest, and plated service is $20 more per guest. Pricing is before tax and service fee.</p>
       </div>
       <div class="pp-example" id="saturday-example">
         <div class="pp-days" role="group" aria-label="Venue rental">
           <button type="button" data-venue="6500" data-day="Monday–Thursday" aria-pressed="false">Mon–Thu <span>$6,500</span></button>
           <button type="button" data-venue="8500" data-day="Friday and Sunday" aria-pressed="false">Fri &amp; Sun <span>$8,500</span></button>
           <button type="button" class="is-selected" data-venue="10000" data-day="Saturday" aria-pressed="true">Saturday <span>$10,000</span></button>
+        </div>
+        <div class="pp-days pp-service" role="group" aria-label="Service style">
+          <button type="button" class="is-selected" data-upcharge="0" data-service="buffet" data-line="Buffet" aria-pressed="true">Buffet <span>Included</span></button>
+          <button type="button" data-upcharge="10" data-service="family style" data-line="Family style" aria-pressed="false">Family style <span>+$10</span></button>
+          <button type="button" data-upcharge="20" data-service="plated service" data-line="Plated service" aria-pressed="false">Plated <span>+$20</span></button>
         </div>
         <label class="pp-guests" for="guest-slider">
           <span>Adult guests <strong id="guest-count">100</strong></span>
@@ -206,6 +211,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div><dt id="example-venue-label">Saturday venue rental</dt><dd id="example-venue">$10,000</dd></div>
           <div><dt>Penthouse overnight, 24 hours</dt><dd>$1,000</dd></div>
           <div><dt id="example-food-label">Catering, 100 adults</dt><dd id="example-food">$7,400</dd></div>
+          <div id="example-service-row" hidden><dt id="example-service-label">Family style, 100 adults</dt><dd id="example-service">$1,000</dd></div>
           <div><dt id="example-bar-label">Premium bar, 100 adults</dt><dd id="example-bar">$5,000</dd></div>
           <div><dt>Service fee, 22% of food and bar</dt><dd id="example-fee">$2,728</dd></div>
           <div><dt>Sales tax, about 8.875%</dt><dd id="example-tax">$1,343</dd></div>
@@ -707,7 +713,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   var exampleBar = document.getElementById('example-bar');
   var exampleFee = document.getElementById('example-fee');
   var exampleTax = document.getElementById('example-tax');
-  var dayButtons = Array.prototype.slice.call(document.querySelectorAll('.pp-days button'));
+  var dayButtons = Array.prototype.slice.call(document.querySelectorAll('.pp-days:not(.pp-service) button'));
+  var serviceButtons = Array.prototype.slice.call(document.querySelectorAll('.pp-service button'));
+  var serviceRow = document.getElementById('example-service-row');
+  var serviceLabel = document.getElementById('example-service-label');
+  var serviceAmount = document.getElementById('example-service');
   var slider = document.getElementById('guest-slider');
   var guestCount = document.getElementById('guest-count');
   var names = { chicken: 'Chicken', fish: 'Fish', steak: 'Steak' };
@@ -722,9 +732,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   function venueChoice() {
     return dayButtons.filter(function (button) { return button.classList.contains('is-selected'); })[0];
   }
+  function serviceChoice() {
+    return serviceButtons.filter(function (button) { return button.classList.contains('is-selected'); })[0];
+  }
   function render() {
     var guests = Number(slider.value);
     var day = venueChoice();
+    var service = serviceChoice();
+    var upchargeEach = Number(service.getAttribute('data-upcharge'));
+    var serviceName = service.getAttribute('data-service');
     var venue = Number(day.getAttribute('data-venue'));
     var dayName = day.getAttribute('data-day');
     var bar = barPerGuest * guests;
@@ -742,22 +758,31 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       exampleTotal.textContent = '—';
       exampleCaption.textContent = 'Choose two proteins to see the total.';
       exampleFood.textContent = '—';
+      serviceRow.hidden = true;
       exampleFee.textContent = '—';
       exampleTax.textContent = '—';
       return;
     }
     var perGuest = chosen.reduce(function (sum, button) { return sum + Number(button.getAttribute('data-price')); }, 0) / 2;
+    var upcharge = upchargeEach * guests;
     var pair = chosen.map(function (button) { return names[button.getAttribute('data-protein')]; }).join(' and ');
     var food = perGuest * guests;
-    var fee = (food + bar) * 0.22;
-    var tax = (food + bar + fee) * 0.08875;
+    var fee = (food + upcharge + bar) * 0.22;
+    var tax = (food + upcharge + bar + fee) * 0.08875;
     label.textContent = pair;
     price.innerHTML = '$' + perGuest + ' <span>per guest</span>';
     exampleFood.textContent = money(food);
+    if (upchargeEach) {
+      serviceRow.hidden = false;
+      serviceLabel.textContent = service.getAttribute('data-line') + ', ' + guests + ' adults';
+      serviceAmount.textContent = money(upcharge);
+    } else {
+      serviceRow.hidden = true;
+    }
     exampleFee.textContent = money(fee);
     exampleTax.textContent = money(tax);
-    exampleTotal.textContent = money(venue + penthouse + food + bar + fee + tax);
-    exampleCaption.textContent = pair + ', Premium bar' + (dayName === 'Saturday' ? ', and a coordinator included with the full Saturday rate.' : '.');
+    exampleTotal.textContent = money(venue + penthouse + food + upcharge + bar + fee + tax);
+    exampleCaption.textContent = pair + ', ' + serviceName + ', Premium bar' + (dayName === 'Saturday' ? ', and a coordinator included with the full Saturday rate.' : '.');
   }
   buttons.forEach(function (button) {
     button.addEventListener('click', function () {
@@ -793,6 +818,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       button.classList.add('is-selected');
       button.setAttribute('aria-pressed', 'true');
       applyGuestMinimum();
+      render();
+    });
+  });
+  serviceButtons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      serviceButtons.forEach(function (other) {
+        other.classList.remove('is-selected');
+        other.setAttribute('aria-pressed', 'false');
+      });
+      button.classList.add('is-selected');
+      button.setAttribute('aria-pressed', 'true');
       render();
     });
   });
