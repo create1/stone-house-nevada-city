@@ -50,9 +50,9 @@
   function problemFor(el) {
     var v = el.value.trim();
     var bad = el.validity && el.validity.badInput;
+    if (el.type === 'tel' && (bad || !v || digitCount(v) < 10 || digitCount(v) > 15)) return 'Please enter a valid phone number.';
     if (el.required && !v && !bad) return 'Please fill in the required fields.';
     if (el.type === 'email' && v && !EMAIL_RE.test(v)) return 'Please enter a valid email address.';
-    if (el.type === 'tel' && v && (digitCount(v) < 10 || digitCount(v) > 15)) return 'Please enter a valid phone number.';
     if (el.type === 'date' && (bad || (v && v < today))) return 'Please choose a valid upcoming date.';
     if (el.type === 'number' && (bad || (v && !(parseInt(v, 10) >= 1)))) return 'Please enter the number of guests.';
     return '';
@@ -481,6 +481,9 @@
     if (btn && !btn.hasAttribute('data-label')) btn.setAttribute('data-label', btn.textContent);
     Array.prototype.forEach.call(form.querySelectorAll('input[type="date"]'), function (el) {
       if (!el.min) el.min = today;
+    });
+    Array.prototype.forEach.call(form.querySelectorAll('input[type="tel"]'), function (el) {
+      el.required = true;
     });
     Array.prototype.forEach.call(form.elements, function (el) {
       el.addEventListener('input', function () { el.classList.remove('is-invalid'); });
