@@ -6,6 +6,7 @@ Disallow: /studio/
 Disallow: /api/
 Disallow: /pricing-share
 Disallow: /wedding-pamphlet
+Disallow: /w
 Disallow: /paypal-checkout
 Disallow: /checkout
 Disallow: /order-confirmation
