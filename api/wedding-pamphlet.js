@@ -73,6 +73,10 @@ function findPage() {
   return null;
 }
 
+export function openWithoutForm(req, res) {
+  return unlock(res, req, staffAccessToken());
+}
+
 export default function handler(req, res) {
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.statusCode = 405;

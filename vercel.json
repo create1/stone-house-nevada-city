@@ -873,6 +873,14 @@
       "destination": "/api/wedding-pamphlet"
     },
     {
+      "source": "/w",
+      "destination": "/api/w"
+    },
+    {
+      "source": "/w/",
+      "destination": "/api/w"
+    },
+    {
       "source": "/facebook-wedding",
       "destination": "/facebook-wedding.html"
     },
