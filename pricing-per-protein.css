@@ -413,6 +413,18 @@ body.page-wedding-pamphlet .pm-hero-inner {
   line-height: 1.5;
 }
 
+.pp-receptions .pp-protein-price {
+  margin: 10px 0 0;
+  font-size: 2.5rem;
+  line-height: 1;
+  color: var(--pm-gold);
+}
+
+.pp-receptions .pp-protein-price span {
+  font-size: 0.9rem;
+  letter-spacing: 0.12em;
+}
+
 .pp-receptions .pp-draft {
   margin: 18px 0 8px;
 }
