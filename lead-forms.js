@@ -16,7 +16,8 @@
   // The web pamphlet (api/wedding-pamphlet.js) only opens once this cookie is set; it must
   // match COOKIE_MAX_AGE there. Other events use the private-events pamphlet link.
   var PAMPHLET_URL = '/wedding-pamphlet';
-  var EVENTS_PAMPHLET_URL = 'https://services.msgsndr.com/urls/l/NltM0ui95a';
+  var EVENTS_PAMPHLET_URL = '/event-pamphlet';
+  var EVENTS_COOKIE = 'sh_pamphlet_events';
   var PAMPHLET_COOKIE = 'sh_pamphlet_wedding';
   var PAMPHLET_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
@@ -255,7 +256,7 @@
       case 'pamphlet_wedding':
         return { eyebrow: 'Request received', intro: hi + 'we’ve received your request, and the pricing pamphlet is on its way to your inbox. ' + followUp + '.' };
       case 'pamphlet_other':
-        return { eyebrow: 'Request received', intro: hi + 'we’ve received your request, and a reply is on its way to your inbox. ' + followUp + ', to answer your questions.' };
+        return { eyebrow: 'Request received', intro: hi + 'we’ve received your request, and the event pricing page is on its way to your inbox. ' + followUp + '.' };
       default:
         return { eyebrow: 'Inquiry received', intro: hi + 'we’ve received your inquiry, and a reply is on its way to your inbox. ' + followUp + ', to confirm availability for your date and answer your questions.' };
     }
@@ -332,6 +333,9 @@
     closePopup();
     if (isWeddingLead(payload)) {
       document.cookie = PAMPHLET_COOKIE + '=1; Path=/; Max-Age=' + PAMPHLET_COOKIE_MAX_AGE + '; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+    }
+    if (payload.form_type === 'pamphlet_other') {
+      document.cookie = EVENTS_COOKIE + '=1; Path=/; Max-Age=' + PAMPHLET_COOKIE_MAX_AGE + '; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
     }
     var copy = popupCopy(payload);
     var root = make('div', 'lf-pop');

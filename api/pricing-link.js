@@ -1,6 +1,6 @@
 import { Resend } from "resend";
 import { newClientLink } from "./pricing-pass.js";
-import { EVENTS_PAMPHLET_URL, accessActionsHtml } from "./booking-links.js";
+import { accessActionsHtml } from "./booking-links.js";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -49,7 +49,9 @@ function escapeHtml(value) {
 
 function pricingFor(formType) {
   if (formType === "pamphlet_other") {
-    return { url: EVENTS_PAMPHLET_URL, label: "Open event pricing", subject: "Your Stone House event pricing" };
+    const url = newClientLink("https://www.stonehouse.io", "/event-pamphlet");
+    if (!url) return null;
+    return { url, label: "Open event pricing", subject: "Your Stone House event pricing" };
   }
   if (formType === "pamphlet_wedding") {
     const url = newClientLink("https://www.stonehouse.io");

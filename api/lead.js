@@ -71,7 +71,7 @@ function getPamphletDownloadUrl(source) {
   const text = source || "";
   if (!/pamphlet/i.test(text)) return null;
   if (/holiday|corporate|private events/i.test(text)) {
-    return "https://services.msgsndr.com/urls/l/NltM0ui95a";
+    return newClientLink("https://www.stonehouse.io", "/event-pamphlet") || "https://www.stonehouse.io/private-events";
   }
   return newClientLink("https://www.stonehouse.io");
 }

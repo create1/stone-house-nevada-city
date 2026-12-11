@@ -37,7 +37,7 @@ function read(token, kind) {
   }
 }
 
-export function newClientLink(origin) {
+export function newClientLink(origin, pamphletPath = "/wedding-pamphlet") {
   const exp = Date.now() + YEAR_MS;
   const token = sign({
     kind: "link",
@@ -45,7 +45,7 @@ export function newClientLink(origin) {
     f: 1,
     exp,
   });
-  return token ? `${origin}/wedding-pamphlet?p=${encodeURIComponent(token)}` : null;
+  return token ? `${origin}${pamphletPath}?p=${encodeURIComponent(token)}` : null;
 }
 
 export function verifyLink(token) {
