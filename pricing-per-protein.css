@@ -406,6 +406,33 @@ body.page-wedding-pamphlet .pm-hero-inner {
   color: var(--pm-head);
 }
 
+.pp-receptions p {
+  margin: 12px 0 0;
+  color: var(--pm-soft);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.pp-receptions .pp-draft {
+  margin: 18px 0 8px;
+}
+
+.pp-receptions .pm-list {
+  margin: 0;
+  padding-left: 1.1em;
+  color: var(--pm-soft);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.pp-receptions .pm-list li + li {
+  margin-top: 6px;
+}
+
+.pm-wrap > .pm-fine {
+  margin-top: 18px;
+}
+
 .pp-plates {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -442,9 +469,13 @@ body.page-wedding-pamphlet .pm-hero-inner {
 @media (max-width: 900px) {
   .pp-proteins,
   .pp-pairs,
-  .pp-included,
   .pp-plates {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .pp-included,
+  .pp-receptions {
+    grid-template-columns: 1fr;
   }
 }
 
