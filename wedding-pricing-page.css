@@ -378,6 +378,57 @@ body.page-wedding-pricing footer .footer-bottom {
   }
 }
 
+body.page-ad {
+  padding-top: 0;
+}
+
+body.page-ad .wp-page {
+  padding-top: 8px;
+}
+
+.ad-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+  margin: 0 0 8px;
+  color: var(--on-dark, #f5f0e8);
+}
+
+.ad-brand-mark {
+  width: 36px;
+  height: auto;
+  filter: brightness(0) invert(1);
+  opacity: 0.95;
+}
+
+.ad-brand-name {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.ad-brand-est {
+  font-family: var(--serif);
+  font-size: 16px;
+  font-style: italic;
+  color: var(--gll, #c9a86a);
+}
+
+body.page-ad .ad-foot {
+  padding: 28px 20px 40px;
+  text-align: center;
+}
+
+body.page-ad .ad-foot p {
+  margin: 0 0 8px;
+  font-size: 13px;
+  letter-spacing: 0.03em;
+}
+
 @media (max-width: 359px) {
   .wp-gate--pamphlet {
     grid-template-columns: 84px minmax(0, 1fr);
