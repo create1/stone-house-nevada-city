@@ -107,6 +107,7 @@
       event_date: value(form, 'event_date'),
       guest_count: guests >= 1 ? guests : '',
       budget: value(form, 'budget'),
+      wedding_planner: value(form, 'wedding_planner'),
       message: message,
       event_id: newEventId(),
       fbp: cookieValue('_fbp'),
