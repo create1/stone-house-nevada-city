@@ -81,6 +81,35 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
               <label for="fbe-phone">Phone <span aria-hidden="true">*</span></label>
               <input type="tel" id="fbe-phone" name="phone" autocomplete="tel" required placeholder="(530) 555-0100">
             </div>
+            <div class="lf-row">
+              <div class="lf-field">
+                <label for="fbe-budget">Budget</label>
+                <input type="text" id="fbe-budget" name="budget" inputmode="decimal" maxlength="40" placeholder="e.g. $20,000">
+              </div>
+              <div class="lf-field">
+                <label for="fbe-date">Preferred Date</label>
+                <input type="date" id="fbe-date" name="event_date">
+              </div>
+            </div>
+            <div class="lf-row">
+              <div class="lf-field">
+                <label for="fbe-guests">Est Guest Count</label>
+                <input type="number" id="fbe-guests" name="guest_count" min="1" step="1" inputmode="numeric" placeholder="e.g. 80">
+              </div>
+              <div class="lf-field">
+                <label for="fbe-planner">Do you have a Wedding Planner</label>
+                <select id="fbe-planner" name="wedding_planner">
+                  <option value="">Select…</option>
+                  <option>Yes</option>
+                  <option>No</option>
+                  <option>Not yet</option>
+                </select>
+              </div>
+            </div>
+            <div class="lf-field">
+              <label for="fbe-note">Leave a Note</label>
+              <textarea id="fbe-note" name="message" rows="3" maxlength="2000" placeholder="Anything we should know about your plans"></textarea>
+            </div>
             <label class="sms-consent">
               <input type="checkbox" id="fbe-sms" name="sms_consent" value="yes">
               <span>By checking this box and submitting this form, I agree to receive text messages from Stone House about event inquiries, tour and appointment scheduling, proposals, and event updates and promotions. Message frequency may vary. Message and data rates may apply. Reply STOP to opt out at any time, or HELP for help. Consent is not a condition of purchase. See our <a href="/privacy">Privacy Policy</a>.</span>

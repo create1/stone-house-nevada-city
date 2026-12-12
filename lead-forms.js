@@ -90,6 +90,8 @@
     var notes = [];
     if (form.getAttribute('data-lead-note')) notes.push(form.getAttribute('data-lead-note'));
     if (value(form, 'backup_date')) notes.push('Backup date: ' + value(form, 'backup_date'));
+    var planner = value(form, 'wedding_planner');
+    if (planner) notes.push('Wedding planner: ' + planner);
     var message = value(form, 'message');
     if (notes.length) message = notes.join('. ') + (message ? '\n\n' + message : '');
 
@@ -107,6 +109,7 @@
       event_date: value(form, 'event_date'),
       guest_count: guests >= 1 ? guests : '',
       budget: value(form, 'budget'),
+      wedding_planner: planner,
       message: message,
       event_id: newEventId(),
       fbp: cookieValue('_fbp'),
