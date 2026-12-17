@@ -1,6 +1,7 @@
-/* Website lead forms → Stone House agent (n8n).
-   The agent sends the reply/pamphlet and creates the Tripleseat lead,
-   so these forms must not post anywhere else or leads get duplicated. */
+/* Website lead forms.
+   Every submit is saved on the site (/api/lead → Notion).
+   The same submit is also sent to the sales agent (n8n) for the Tripleseat lead.
+   If the agent is down, the site copy is still kept and the visitor is not blocked. */
 (function () {
   'use strict';
 
@@ -155,48 +156,89 @@
 
   function mintPricingLink(payload) {
     if (!isPamphletForm(payload)) return Promise.resolve(null);
-    return fetch('/api/pricing-link', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        form_type: payload.form_type,
-        email: payload.email,
-        first_name: payload.first_name,
-        website: payload.website || ''
-      }),
-      credentials: 'same-origin',
-      cache: 'no-store'
-    }).then(function (res) {
-      if (!res.ok) return null;
-      return res.json();
-    }).then(function (data) {
+    return postJson('/api/pricing-link', {
+      form_type: payload.form_type,
+      email: payload.email,
+      first_name: payload.first_name,
+      website: payload.website || ''
+    }, TIMEOUT_MS).then(function (data) {
+      if (data && data.emailed) payload.email_sent = true;
       return data && data.url ? data.url : null;
     }).catch(function () { return null; });
   }
 
-  function send(payload) {
+  function postJson(url, body, timeoutMs) {
     var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     var timer;
     var timeout = new Promise(function (_, reject) {
       timer = setTimeout(function () {
         if (ctrl) ctrl.abort();
         reject(new Error('timeout'));
-      }, TIMEOUT_MS);
+      }, timeoutMs);
     });
-    var request = fetch(ENDPOINT, {
+    var request = fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      credentials: 'omit',
+      body: JSON.stringify(body),
+      credentials: url.indexOf('http') === 0 ? 'omit' : 'same-origin',
       cache: 'no-store',
       signal: ctrl ? ctrl.signal : undefined
     }).then(function (res) {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text().then(function (text) {
+        var data = null;
+        if (text) {
+          try { data = JSON.parse(text); } catch (e) { data = null; }
+        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return data;
+      });
     });
     return Promise.race([request, timeout]).then(
-      function () { clearTimeout(timer); },
+      function (data) { clearTimeout(timer); return data; },
       function (err) { clearTimeout(timer); throw err; }
     );
+  }
+
+  function siteLeadBody(payload) {
+    var name = [payload.first_name, payload.last_name].filter(Boolean).join(' ').trim();
+    var notes = [];
+    if (payload.partner_name) notes.push('Partner: ' + payload.partner_name);
+    if (payload.budget) notes.push('Budget: ' + payload.budget);
+    if (payload.wedding_planner) notes.push('Wedding planner: ' + payload.wedding_planner);
+    if (payload.sms_consent) notes.push('SMS consent: yes');
+    if (payload.message) notes.push(payload.message);
+    return {
+      name: name,
+      phone: payload.phone,
+      email: payload.email,
+      source: payload.source || payload.form_type || 'Website',
+      preferredDate: payload.event_date || '',
+      guestCount: payload.guest_count === '' || payload.guest_count == null ? '' : String(payload.guest_count),
+      occasion: payload.event_type || '',
+      notes: notes.join('\n').slice(0, 1200),
+      skipAutoReply: !!(payload.email_sent || payload.agent_saved),
+      skipNotify: !!payload.agent_saved
+    };
+  }
+
+  function savedOnSite(data) {
+    if (!data || data.ok !== true || !data.results) return false;
+    var notion = String(data.results.notion || '');
+    return notion.indexOf('ok') === 0 || data.results.notifyEmail === 'ok';
+  }
+
+  function deliver(payload) {
+    return postJson(ENDPOINT, payload, TIMEOUT_MS).then(
+      function () { payload.agent_saved = true; },
+      function () { payload.agent_saved = false; }
+    ).then(function () {
+      return postJson('/api/lead', siteLeadBody(payload), TIMEOUT_MS).then(function (data) {
+        if (data && data.results && data.results.autoReply === 'ok') payload.email_sent = true;
+        if (data && data.downloadUrl && !payload.pamphlet_url) payload.pamphlet_url = data.downloadUrl;
+        if (payload.agent_saved || savedOnSite(data)) return;
+        throw new Error('lead not saved');
+      });
+    });
   }
 
   var LEAD_CONTENT_NAMES = {
@@ -225,7 +267,7 @@
     } catch (e) {}
   }
 
-  function showSuccess(form, btn) {
+  function showSuccess(form, btn, payload) {
     form.removeAttribute('data-lead-state');
     form.removeAttribute('aria-busy');
     Array.prototype.forEach.call(form.elements, function (el) { el.disabled = true; });
@@ -233,7 +275,11 @@
       btn.textContent = form.getAttribute('data-lead-done') || '✓ Sent';
       btn.classList.add('is-success');
     }
-    setStatus(form, 'success', form.getAttribute('data-lead-thanks') || DEFAULT_THANKS);
+    var thanks = form.getAttribute('data-lead-thanks') || DEFAULT_THANKS;
+    if (payload && isPamphletForm(payload) && !payload.email_sent) {
+      thanks = 'You’re all set. Your pricing page is ready below — we couldn’t email it just now, so use that link.';
+    }
+    setStatus(form, 'success', thanks);
   }
 
   function make(tag, cls, text) {
@@ -254,7 +300,9 @@
       case 'contact':
         return { eyebrow: 'Message received', intro: hi + 'we’ve received your message, and a reply is on its way to your inbox. ' + followUp + ', to answer your questions.' };
       case 'pamphlet_wedding':
-        return { eyebrow: 'Request received', intro: hi + 'we’ve received your request, and the pricing pamphlet is on its way to your inbox. ' + followUp + '.' };
+        return payload.email_sent
+          ? { eyebrow: 'Request received', intro: hi + 'we’ve received your request, and the pricing pamphlet is on its way to your inbox. ' + followUp + '.' }
+          : { eyebrow: 'Request received', intro: hi + 'we’ve received your request. Your pricing page is ready below. ' + followUp + '.' };
       case 'pamphlet_other':
         return { eyebrow: 'Request received', intro: hi + 'we’ve received your request, and a reply is on its way to your inbox. ' + followUp + ', to answer your questions.' };
       default:
@@ -268,7 +316,9 @@
         key: 'pamphlet',
         label: 'Open event pricing',
         href: payload.pamphlet_url || EVENTS_PAMPHLET_URL,
-        text: 'Your event pricing is ready. The same link is in your email.'
+        text: payload.email_sent
+          ? 'Your event pricing is ready. The same link is in your email.'
+          : 'Your event pricing is ready. Open it here.'
       };
     }
     if (payload.form_type === 'pamphlet_wedding') {
@@ -276,7 +326,9 @@
         key: 'pamphlet',
         label: 'Open wedding pricing',
         href: payload.pamphlet_url || PAMPHLET_URL,
-        text: 'Your wedding pricing page is ready. The same link is in your email.'
+        text: payload.email_sent
+          ? 'Your wedding pricing page is ready. The same link is in your email.'
+          : 'Your wedding pricing page is ready. Open it here.'
       };
     }
     if (isWeddingLead(payload)) {
@@ -436,7 +488,7 @@
     setStatus(form, '', '');
 
     if (value(form, 'website')) {
-      showSuccess(form, btn);
+      showSuccess(form, btn, null);
       return;
     }
 
@@ -457,10 +509,10 @@
 
     mintPricingLink(payload).then(function (url) {
       if (url) payload.pamphlet_url = url;
-      return send(payload);
+      return deliver(payload);
     }).then(
       function () {
-        showSuccess(form, btn);
+        showSuccess(form, btn, payload);
         track(form, payload.event_id);
         openPopup(form, payload);
       },

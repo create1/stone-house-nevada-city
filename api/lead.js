@@ -130,6 +130,8 @@ export default async function handler(req, res) {
       guestCount,
       occasion,
       notes,
+      skipAutoReply,
+      skipNotify,
       _honeypot,
     } = req.body;
 
@@ -241,8 +243,10 @@ export default async function handler(req, res) {
     const fromAddr = process.env.RESEND_FROM_EMAIL || "Stone House <admin@stonehouse.io>";
 
     if (process.env.RESEND_API_KEY) {
-      try {
-        await resend.emails.send({
+      if (skipNotify) {
+        results.notifyEmail = "skipped";
+      } else try {
+        const notice = await resend.emails.send({
           from: fromAddr,
           to: "bookings@stonehouse.io",
           subject: `New Lead: ${cleanName.slice(0, 50)} — ${cleanSource.slice(0, 40)}`,
@@ -260,14 +264,18 @@ export default async function handler(req, res) {
             <p style="color:#888;font-size:12px;">Submitted ${new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles" })}</p>
           `,
         });
+        if (notice?.error) throw new Error(notice.error.message || "Notification email was not accepted");
         results.notifyEmail = "ok";
       } catch (emailErr) {
         console.error("Notification email failed:", emailErr.message);
         results.notifyEmail = `error: ${emailErr.message}`;
       }
 
-      // 3. Auto-reply to the lead
-      try {
+      // 3. Auto-reply to the lead. Skipped when the pamphlet email already went out,
+      // so a fallback save does not send the same note twice.
+      if (skipAutoReply) {
+        results.autoReply = "skipped (already emailed)";
+      } else try {
         const isPamphletLead = !!downloadUrl;
         const isWeddingPamphlet =
           isPamphletLead && !/holiday|corporate|private events/i.test(cleanSource);
@@ -291,7 +299,7 @@ export default async function handler(req, res) {
           bodyHtml = `<p>We've received your inquiry and our team will respond within 24 hours with pricing and next steps.</p>`;
         }
 
-        await resend.emails.send({
+        const reply = await resend.emails.send({
           from: fromAddr,
           to: cleanEmail,
           subject: cleanPreferred
@@ -319,6 +327,7 @@ export default async function handler(req, res) {
             </div>
           `,
         });
+        if (reply?.error) throw new Error(reply.error.message || "Auto-reply was not accepted");
         results.autoReply = "ok";
         if (weddingAttachment) results.pdfAttached = "ok";
       } catch (replyErr) {
