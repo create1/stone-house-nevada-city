@@ -57,7 +57,7 @@ The email contains three buttons:
 
 The wedding button is that guest’s private link. It opens the full wedding pricing page on a phone or computer that never saw the form. The other-events button opens the private-events pricing pamphlet.
 
-The website also sends the lead to the booking agent, the same way it always has. The agent email can repeat the link. The webhook includes `pamphlet_url`, `call_url`, and `tour_url` for that purpose. The website email is the one that must contain the pricing page. Do not replace it with a link to `/pricing`.
+The website also sends the lead straight to the Command Center CRM. The CRM then pushes that lead to TripleSeat. The post includes `pamphlet_url`, `call_url`, and `tour_url` so those links can be repeated. The website email is the one that must contain the pricing page. Do not replace it with a link to `/pricing`.
 
 ## Schedule a call and Book a tour
 

@@ -1,12 +1,13 @@
 /* Website lead forms.
-   Every submit is saved on the site (/api/lead → Notion).
-   The same submit is also sent to the sales agent (n8n) for the Tripleseat lead.
-   If the agent is down, the site copy is still kept and the visitor is not blocked. */
+   Every submit is posted to the Command Center CRM (/api/lead forwards it).
+   The CRM saves the lead and pushes it to TripleSeat.
+   The site also keeps its own copy. If the CRM is down, that copy still counts
+   and the visitor is not blocked. */
 (function () {
   'use strict';
 
-  var ENDPOINT = 'https://stonehouse107.app.n8n.cloud/webhook/website-forms';
   var TIMEOUT_MS = 10000;
+  var LEAD_TIMEOUT_MS = 20000;
   var ERROR_MSG = 'Something went wrong — please email bookings@stonehouse.io or call 530-265-5050.';
   var DEFAULT_THANKS = 'Thank you! Check your email — we’ve just sent you a reply.';
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -216,28 +217,35 @@
       guestCount: payload.guest_count === '' || payload.guest_count == null ? '' : String(payload.guest_count),
       occasion: payload.event_type || '',
       notes: notes.join('\n').slice(0, 1200),
-      skipAutoReply: !!(payload.email_sent || payload.agent_saved),
-      skipNotify: !!payload.agent_saved
+      first_name: payload.first_name,
+      last_name: payload.last_name,
+      partner_name: payload.partner_name,
+      budget: payload.budget,
+      wedding_planner: payload.wedding_planner,
+      sms_consent: payload.sms_consent,
+      form_type: payload.form_type,
+      page_url: payload.page_url,
+      fbc: payload.fbc,
+      pamphlet_url: payload.pamphlet_url || '',
+      call_url: payload.call_url,
+      tour_url: payload.tour_url,
+      directCrm: true,
+      skipAutoReply: !!payload.email_sent
     };
   }
 
   function savedOnSite(data) {
     if (!data || data.ok !== true || !data.results) return false;
     var notion = String(data.results.notion || '');
-    return notion.indexOf('ok') === 0 || data.results.notifyEmail === 'ok';
+    return notion.indexOf('ok') === 0 || data.results.notifyEmail === 'ok' || data.results.crm === 'ok';
   }
 
   function deliver(payload) {
-    return postJson(ENDPOINT, payload, TIMEOUT_MS).then(
-      function () { payload.agent_saved = true; },
-      function () { payload.agent_saved = false; }
-    ).then(function () {
-      return postJson('/api/lead', siteLeadBody(payload), TIMEOUT_MS).then(function (data) {
-        if (data && data.results && data.results.autoReply === 'ok') payload.email_sent = true;
-        if (data && data.downloadUrl && !payload.pamphlet_url) payload.pamphlet_url = data.downloadUrl;
-        if (payload.agent_saved || savedOnSite(data)) return;
-        throw new Error('lead not saved');
-      });
+    return postJson('/api/lead', siteLeadBody(payload), LEAD_TIMEOUT_MS).then(function (data) {
+      if (data && data.results && data.results.autoReply === 'ok') payload.email_sent = true;
+      if (data && data.downloadUrl && !payload.pamphlet_url) payload.pamphlet_url = data.downloadUrl;
+      if (savedOnSite(data)) return;
+      throw new Error('lead not saved');
     });
   }
 

@@ -4,6 +4,7 @@ import { Client } from "@notionhq/client";
 import { Resend } from "resend";
 import { newClientLink } from "./pricing-pass.js";
 import { accessActionsHtml } from "./booking-links.js";
+import { postCrmIntake } from "./crm-lead.js";
 
 const notion = new Client({ auth: process.env.NOTION_API_KEY });
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -132,6 +133,7 @@ export default async function handler(req, res) {
       notes,
       skipAutoReply,
       skipNotify,
+      directCrm,
       _honeypot,
     } = req.body;
 
@@ -180,7 +182,46 @@ export default async function handler(req, res) {
       .filter(Boolean)
       .join("\n");
 
-    const results = { notion: null, notifyEmail: null, autoReply: null };
+    const results = { notion: null, notifyEmail: null, autoReply: null, crm: null, tripleseat: null };
+
+    // Current forms set directCrm. The CRM saves the lead and pushes it to TripleSeat.
+    // A page that omits directCrm is not forwarded, so the same lead is not saved twice.
+    if (directCrm) {
+      try {
+        const crm = await postCrmIntake({
+          ...req.body,
+          name: cleanName,
+          email: cleanEmail,
+          phone: cleanPhone,
+          source: cleanSource,
+          preferredDate: cleanPreferred,
+          guestCount: cleanGuests,
+          occasion: cleanOccasion,
+          notes: cleanNotes,
+          first_name: String(req.body.first_name || "").trim().slice(0, 80),
+          last_name: String(req.body.last_name || "").trim().slice(0, 80),
+          form_type: String(req.body.form_type || "").trim().slice(0, 40),
+          page_url: String(req.body.page_url || "").trim().slice(0, 500),
+          fbc: String(req.body.fbc || "").trim().slice(0, 240),
+          pamphlet_url: String(req.body.pamphlet_url || "").trim().slice(0, 500),
+          call_url: String(req.body.call_url || "").trim().slice(0, 500),
+          tour_url: String(req.body.tour_url || "").trim().slice(0, 500),
+        });
+        results.crm = crm.crm;
+        results.tripleseat = crm.tripleseat;
+      } catch (crmErr) {
+        console.error("CRM lead intake failed:", crmErr.message);
+        results.crm = `error: ${crmErr.message}`;
+        results.tripleseat = "skipped";
+      }
+    } else {
+      results.crm = "skipped";
+      results.tripleseat = "skipped";
+    }
+
+    const tripleseatSaved = results.tripleseat === "ok";
+    const skipGuestEmail = Boolean(skipAutoReply) || tripleseatSaved;
+    const skipTeamEmail = Boolean(skipNotify) || tripleseatSaved;
 
     // 1. Write to Notion leads database (non-blocking — don't kill the whole request)
     if (LEADS_DB && process.env.NOTION_API_KEY) {
@@ -243,7 +284,7 @@ export default async function handler(req, res) {
     const fromAddr = process.env.RESEND_FROM_EMAIL || "Stone House <admin@stonehouse.io>";
 
     if (process.env.RESEND_API_KEY) {
-      if (skipNotify) {
+      if (skipTeamEmail) {
         results.notifyEmail = "skipped";
       } else try {
         const notice = await resend.emails.send({
@@ -273,8 +314,8 @@ export default async function handler(req, res) {
 
       // 3. Auto-reply to the lead. Skipped when the pamphlet email already went out,
       // so a fallback save does not send the same note twice.
-      if (skipAutoReply) {
-        results.autoReply = "skipped (already emailed)";
+      if (skipGuestEmail) {
+        results.autoReply = tripleseatSaved && !skipAutoReply ? "skipped (TripleSeat emailed)" : "skipped (already emailed)";
       } else try {
         const isPamphletLead = !!downloadUrl;
         const isWeddingPamphlet =
