@@ -1,5 +1,5 @@
 // ─── CONVERSION TRACKING ───
-// Meta Lead is sent only from lead-forms.js, once, after the webhook accepts the form.
+// Meta Lead is sent only from lead-forms.js, once, after the CRM accepts the form.
 function trackLead(source) {
   if (typeof gtag === 'function') {
     gtag('event', 'generate_lead', { event_category: 'Lead', event_label: source });
