@@ -472,11 +472,19 @@ body.page-fbw .lf-card {
   color: var(--gll, #c9a86a);
 }
 
+.fbw-cover {
+  margin: 4px 0 22px;
+}
+
+.fbw-cover .wp-cover-art {
+  width: min(320px, 72vw);
+}
+
 .fbw-reviews {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  margin-top: 8px;
+  margin-top: 0;
 }
 
 .fbw-reviews blockquote {
@@ -604,6 +612,10 @@ body.page-fbw .lf-card {
   body.page-fbw .fbw-copy,
   body.page-fbw .fbw-reviews {
     text-align: left;
+  }
+
+  .fbw-cover .wp-cover-art {
+    width: min(240px, 68vw);
   }
 
   body.page-fbw .wp-lede {
