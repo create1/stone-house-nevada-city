@@ -1,3 +1,21 @@
+// ─── AD CLICK ───
+// Keep the ad that brought someone here, so a later form on another page still names that ad.
+(function rememberAdClick() {
+  var keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'campaign_id', 'fbclid'];
+  var params;
+  try { params = new URLSearchParams(window.location.search); }
+  catch (e) { return; }
+  var kept = new URLSearchParams();
+  keys.forEach(function (key) {
+    var value = params.get(key);
+    if (value) kept.set(key, value);
+  });
+  var packed = kept.toString();
+  if (!packed) return;
+  try { localStorage.setItem('sh_ad_click', JSON.stringify({ q: packed, at: Date.now() })); }
+  catch (e) {}
+})();
+
 // ─── CONVERSION TRACKING ───
 // Meta Lead is sent only from lead-forms.js, once, after the CRM accepts the form.
 function trackLead(source) {

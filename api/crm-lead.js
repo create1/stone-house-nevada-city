@@ -13,6 +13,41 @@ const FORM_NAMES = {
   inquiry: "Inquiry form",
 };
 
+const TRACKING_KEYS = [
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_content",
+  "utm_term",
+  "utm_id",
+  "campaign_id",
+  "fbclid",
+];
+
+/** Keep the ad click on the lead. Other query values, such as a pamphlet token, stay off the notes. */
+export function trackingQuery(pageUrl) {
+  try {
+    const query = new URL(String(pageUrl || "")).searchParams;
+    const kept = new URLSearchParams();
+    for (const key of TRACKING_KEYS) {
+      const limit = key === "fbclid" ? 500 : 180;
+      const value = String(query.get(key) || "").trim().slice(0, limit);
+      if (value) kept.set(key, value);
+    }
+    return kept.toString();
+  } catch {
+    return "";
+  }
+}
+
+function pageNote(pageUrl) {
+  const page = String(pageUrl || "").trim();
+  if (!page) return "";
+  const path = page.split("?")[0];
+  const tracking = trackingQuery(page);
+  return tracking ? `Page: ${path}?${tracking}` : `Page: ${path}`;
+}
+
 export function fromFacebookLead({ pageUrl, fbc, source }) {
   let utm = "";
   let fbclid = "";
@@ -56,7 +91,7 @@ export function buildCrmIntake(body) {
   const notes = [
     formName,
     sourceLabel ? `Website source: ${sourceLabel}` : "",
-    pageUrl ? `Page: ${pageUrl.split("?")[0]}` : "",
+    pageNote(pageUrl),
     body.pamphlet_url ? `Pamphlet: ${body.pamphlet_url}` : "",
     body.call_url ? `Call: ${body.call_url}` : "",
     body.tour_url ? `Tour: ${body.tour_url}` : "",
