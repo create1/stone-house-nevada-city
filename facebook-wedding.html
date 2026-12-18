@@ -61,32 +61,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <li>Courtyard ceremony</li>
         <li>Dinner and the bar</li>
       </ul>
-      <div class="fbw-carousel" aria-roledescription="carousel" aria-label="Zola wedding reviews">
-        <span class="wp-label">Rated 5.0 on Zola</span>
-        <div class="fbw-track">
-          <blockquote class="fbw-slide">
-            <p>If I could relive one day a thousand times, it would be our wedding day. Seeing my (now) wife so genuinely happy, celebrating alongside our closest friends and family, is a memory I wish I could experience over and over again.</p>
-            <p class="fbw-by">Nick L., groom · November 2026</p>
-          </blockquote>
-          <blockquote class="fbw-slide">
-            <p>The food was over the top — better than imagined for cooking for such a large size party. Such colorful, nutrient dense and seasonal dishes! So many of our guests commented on the quality.</p>
-            <p class="fbw-by">Sophie, bride · January 2026</p>
-          </blockquote>
-          <blockquote class="fbw-slide">
-            <p>If you’re dreaming of a historic wedding venue that feels moody, romantic, and effortlessly cool, The Stone House in Nevada City is it! The outdoor patio creates the most intimate ceremony setting, surrounded by old stone ivy walls.</p>
-            <p class="fbw-by">Carter C., wedding planner · February 2026</p>
-          </blockquote>
-        </div>
-        <div class="fbw-carousel-bar">
-          <button type="button" class="fbw-prev" aria-label="Previous review">
-            <svg width="16" height="16" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg>
-          </button>
-          <p class="fbw-count" aria-live="polite">1 / 3</p>
-          <button type="button" class="fbw-next" aria-label="Next review">
-            <svg width="16" height="16" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg>
-          </button>
-          <a class="fbw-source" href="https://www.zola.com/wedding-vendors/wedding-venues/the-stone-house" rel="noopener">Read them on Zola</a>
-        </div>
+      <div class="fbw-reviews" aria-label="Wedding reviews">
+        <span class="wp-label">Reviews</span>
+        <blockquote>
+          <p>The Stone House was the perfect venue for my husband and I to get married. We were looking for a dark and moody vibe, and how much darker and moodier can you get than a tavern and a cave?</p>
+          <p class="fbw-by">Ally S., bride · October 2023</p>
+        </blockquote>
+        <blockquote>
+          <p>The food was over the top — better than imagined for cooking for such a large size party. Such colorful, nutrient dense and seasonal dishes! So many of our guests commented on the quality.</p>
+          <p class="fbw-by">Sophie, bride · Zola · January 2026</p>
+        </blockquote>
+        <blockquote>
+          <p>If you’re dreaming of a historic wedding venue that feels moody, romantic, and effortlessly cool, The Stone House in Nevada City is it! The outdoor patio creates the most intimate ceremony setting, surrounded by old stone ivy walls.</p>
+          <p class="fbw-by">Carter C., wedding planner · Zola · February 2026</p>
+        </blockquote>
+        <p class="fbw-source"><a href="https://www.zola.com/wedding-vendors/wedding-venues/the-stone-house" rel="noopener">Read the Zola reviews</a></p>
       </div>
     </div>
     <div class="wp-gate-panel">
@@ -193,36 +182,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <p><a href="/privacy">Privacy Policy</a></p>
 </footer>
 
-<script>
-(function () {
-  var root = document.querySelector('.fbw-carousel');
-  if (!root) return;
-  var track = root.querySelector('.fbw-track');
-  var slides = Array.prototype.slice.call(root.querySelectorAll('.fbw-slide'));
-  var count = root.querySelector('.fbw-count');
-  var index = 0;
-  function show(next) {
-    index = (next + slides.length) % slides.length;
-    var slide = slides[index];
-    track.scrollTo({ left: slide.offsetLeft - track.offsetLeft, behavior: 'smooth' });
-    slides.forEach(function (item, i) {
-      item.setAttribute('aria-hidden', i === index ? 'false' : 'true');
-    });
-    if (count) count.textContent = (index + 1) + ' / ' + slides.length;
-  }
-  root.querySelector('.fbw-prev').addEventListener('click', function () { show(index - 1); });
-  root.querySelector('.fbw-next').addEventListener('click', function () { show(index + 1); });
-  track.addEventListener('scroll', function () {
-    var width = track.clientWidth || 1;
-    var next = Math.round(track.scrollLeft / width);
-    if (next !== index && next >= 0 && next < slides.length) {
-      index = next;
-      if (count) count.textContent = (index + 1) + ' / ' + slides.length;
-    }
-  });
-  show(0);
-})();
-</script>
 <script src="lead-forms.js"></script>
 <script src="app.js"></script>
 </body>

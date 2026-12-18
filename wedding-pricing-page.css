@@ -472,41 +472,30 @@ body.page-fbw .lf-card {
   color: var(--gll, #c9a86a);
 }
 
-.fbw-carousel {
+.fbw-reviews {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
   margin-top: 8px;
 }
 
-.fbw-track {
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  scrollbar-width: none;
-}
-
-.fbw-track::-webkit-scrollbar {
-  display: none;
-}
-
-.fbw-slide {
-  flex: 0 0 100%;
+.fbw-reviews blockquote {
   margin: 0;
-  padding: 4px 4px 4px 16px;
-  scroll-snap-align: start;
+  padding: 2px 0 2px 16px;
   border-left: 2px solid var(--gll, #c9a86a);
 }
 
-.fbw-slide p {
+.fbw-reviews p {
   margin: 0;
   font-family: var(--serif, "Cormorant Garamond", Georgia, serif);
-  font-size: clamp(1.2rem, 1.8vw, 1.5rem);
+  font-size: clamp(1.15rem, 1.6vw, 1.4rem);
   font-weight: 400;
   line-height: 1.35;
   color: var(--on-dark, #d0ccc6);
 }
 
-.fbw-slide .fbw-by {
-  margin-top: 12px;
+.fbw-reviews .fbw-by {
+  margin-top: 10px;
   font-family: var(--sans, "Jost", sans-serif);
   font-size: 11px;
   letter-spacing: 0.08em;
@@ -514,48 +503,12 @@ body.page-fbw .lf-card {
   color: var(--gll, #c9a86a);
 }
 
-.fbw-carousel-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 14px;
-}
-
-.fbw-prev,
-.fbw-next {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 1px solid rgba(201, 168, 106, 0.45);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--gll, #c9a86a);
-  cursor: pointer;
-}
-
-.fbw-prev svg {
-  transform: scaleX(-1);
-}
-
-.fbw-prev svg,
-.fbw-next svg {
-  stroke: currentColor;
-  fill: none;
-}
-
-.fbw-count {
+.fbw-source {
   margin: 0;
-  min-width: 3.2em;
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  color: var(--on-dark-soft, rgba(208, 204, 198, 0.72));
+  font-size: 14px;
 }
 
-.fbw-carousel-bar .fbw-source {
-  margin-left: auto;
-  font-size: 13px;
+.fbw-source a {
   color: var(--gll, #c9a86a);
 }
 
