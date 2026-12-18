@@ -1,6 +1,7 @@
 import { Resend } from "resend";
 import { newClientLink } from "./pricing-pass.js";
 import { EVENTS_PAMPHLET_URL, accessActionsHtml } from "./booking-links.js";
+import { pricingKind } from "./pricing-kind.js";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -47,11 +48,12 @@ function escapeHtml(value) {
   return value.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 }
 
-function pricingFor(formType) {
-  if (formType === "pamphlet_other") {
+function pricingFor(formType, eventType) {
+  const kind = pricingKind(formType, eventType);
+  if (kind === "event") {
     return { url: EVENTS_PAMPHLET_URL, label: "Open event pricing", subject: "Your Stone House event pricing" };
   }
-  if (formType === "pamphlet_wedding") {
+  if (kind === "wedding") {
     const url = newClientLink("https://www.stonehouse.io");
     if (!url) return null;
     return { url, label: "Open wedding pricing", subject: "Your Stone House wedding pricing" };
@@ -73,9 +75,10 @@ export default async function handler(req, res) {
   const email = String(body.email || "").trim().slice(0, 254);
   const firstName = escapeHtml(String(body.first_name || "").trim().slice(0, 80) || "there");
   const formType = String(body.form_type || "").trim();
+  const eventType = String(body.event_type || body.eventType || "").trim();
   if (!EMAIL_RE.test(email)) return res.status(400).json({ error: "Valid email required" });
 
-  const pricing = pricingFor(formType);
+  const pricing = pricingFor(formType, eventType);
   if (!pricing) return res.status(400).json({ error: "Unknown form" });
 
   let emailed = false;
