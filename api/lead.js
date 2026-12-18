@@ -201,7 +201,7 @@ export default async function handler(req, res) {
           first_name: String(req.body.first_name || "").trim().slice(0, 80),
           last_name: String(req.body.last_name || "").trim().slice(0, 80),
           form_type: String(req.body.form_type || "").trim().slice(0, 40),
-          page_url: String(req.body.page_url || "").trim().slice(0, 500),
+          page_url: String(req.body.page_url || "").trim().slice(0, 2000),
           fbc: String(req.body.fbc || "").trim().slice(0, 240),
           pamphlet_url: String(req.body.pamphlet_url || "").trim().slice(0, 500),
           call_url: String(req.body.call_url || "").trim().slice(0, 500),

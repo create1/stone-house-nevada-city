@@ -47,3 +47,20 @@ test("the CRM body is marked as a direct website form", () => {
   assert.match(body.notes, /Pamphlet: https:\/\/stonehouse.io\/wedding-pamphlet/);
   assert.equal(body.attributionId, "weddingPamphlet:ada@example.com:2026-06-01");
 });
+
+test("an ad click stays on the lead so the tour can be tied to that ad", () => {
+  const body = buildCrmIntake({
+    form_type: "pamphlet_wedding",
+    name: "Ada Lovelace",
+    email: "ada@example.com",
+    phone: "5305550100",
+    source: "Wedding Pamphlet",
+    page_url: "https://stonehouse.io/facebook-wedding?utm_source=fb_ad&utm_medium=open&utm_campaign=wedding&utm_content=12-17-26+%2F+OPEN+%2F+Reno+%2B+Tahoe&campaign_id=123&fbclid=abc123&p=secret-token",
+  });
+  assert.equal(body.source, "Facebook Ads");
+  assert.match(body.notes, /Page: https:\/\/stonehouse\.io\/facebook-wedding\?/);
+  assert.match(body.notes, /utm_content=12-17-26/);
+  assert.match(body.notes, /fbclid=abc123/);
+  assert.doesNotMatch(body.notes, /secret-token/);
+  assert.doesNotMatch(body.notes, /[?&]p=/);
+});

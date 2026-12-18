@@ -22,6 +22,59 @@
   var PAMPHLET_COOKIE = 'sh_pamphlet_wedding';
   var PAMPHLET_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
+  var AD_CLICK_KEY = 'sh_ad_click';
+  var AD_CLICK_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'campaign_id', 'fbclid'];
+  var AD_CLICK_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
+
+  function adClickFromSearch(search) {
+    var params;
+    try { params = new URLSearchParams(search || ''); }
+    catch (e) { return ''; }
+    var kept = new URLSearchParams();
+    AD_CLICK_KEYS.forEach(function (key) {
+      var value = params.get(key);
+      if (value) kept.set(key, value);
+    });
+    return kept.toString();
+  }
+
+  function rememberAdClick() {
+    var packed = adClickFromSearch(window.location.search);
+    if (!packed) return;
+    try { localStorage.setItem(AD_CLICK_KEY, JSON.stringify({ q: packed, at: Date.now() })); }
+    catch (e) {}
+  }
+
+  function savedAdClick() {
+    try {
+      var raw = localStorage.getItem(AD_CLICK_KEY);
+      if (!raw) return '';
+      var saved = JSON.parse(raw);
+      if (!saved || !saved.q || !saved.at || Date.now() - saved.at > AD_CLICK_MAX_AGE) return '';
+      return String(saved.q);
+    } catch (e) { return ''; }
+  }
+
+  function pageUrlWithAdClick() {
+    rememberAdClick();
+    var href = window.location.href;
+    try {
+      var url = new URL(href);
+      if (url.searchParams.get('utm_content')) return href;
+      var saved = savedAdClick();
+      if (!saved) return href;
+      var extra = new URLSearchParams(saved);
+      extra.forEach(function (value, key) {
+        if (!url.searchParams.get(key)) url.searchParams.set(key, value);
+      });
+      return url.toString();
+    } catch (e) {
+      return href;
+    }
+  }
+
+  rememberAdClick();
+
   var forms = document.querySelectorAll('form[data-lead-form]');
   if (!forms.length) return;
 
@@ -114,7 +167,7 @@
       event_id: newEventId(),
       fbp: cookieValue('_fbp'),
       fbc: fbcValue(),
-      page_url: window.location.href,
+      page_url: pageUrlWithAdClick(),
       source: form.getAttribute('data-lead-source') || form.getAttribute('data-lead-form') || '',
       tour_url: TOUR_URL,
       call_url: CALL_URL
