@@ -55,7 +55,9 @@ export function buildRequestEmail({ cart, contact, quoteNumber, kind, link }) {
       ? row('Outside catering terms', '', 'No kitchen use is allowed. Plates and table settings are included only with Stone House catering. Rental options are available.')
       : '',
     quote.serviceFee ? row('22% service fee', money(quote.serviceFee), 'Food and beverage. Not a tip.') : '',
-    quote.salesTax ? row('Sales tax 8.875%', money(quote.salesTax), 'Food, beverage, and the service fee.') : '',
+    quote.salesTax ? row('Sales tax 8.875%', money(quote.salesTax), quote.taxableVenue
+      ? `Food, beverage, the service fee, and half the venue rental (${money(quote.taxableVenue)}), because food or beverage is served there.`
+      : 'Food, beverage, and the service fee.') : '',
     row('Estimated total', money(quote.totals.grandTotal)),
     checkout ? row('Deposit', money(quote.deposit), '50% of the quote before sales tax. The date is secured when the deposit is paid.') : '',
   ].join('');

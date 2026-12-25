@@ -25,17 +25,26 @@ function weekdayIndex(iso) {
   return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
 }
 
+/** Lines carry a taxed or untaxed flag, so a half-taxed venue rental is written as two lines. */
 export function contractLines(quote) {
-  return quote.lines.map((line) => ({
-    section: line.section,
-    name: line.name,
-    description: line.name,
-    quantity: line.quantity,
-    unitPrice: line.unitPrice,
-    taxable: line.foodAndBeverage,
-    serviceFee: line.foodAndBeverage,
-    hotelTax: false,
-  }));
+  return quote.lines.flatMap((line) => {
+    const row = {
+      section: line.section,
+      name: line.name,
+      description: line.name,
+      quantity: line.quantity,
+      unitPrice: line.unitPrice,
+      taxable: line.foodAndBeverage,
+      serviceFee: line.foodAndBeverage,
+      hotelTax: false,
+    };
+    if (line.section !== "Venue" || !quote.taxableVenue) return [row];
+    const half = (label, taxable) => {
+      const name = `${line.name} (${label})`;
+      return { ...row, name, description: name, unitPrice: line.unitPrice / 2, taxable };
+    };
+    return [half("half, sales tax applies", true), half("half, not taxed", false)];
+  });
 }
 
 /** Food and drink are priced per guest. Without them, the guest count can wait until after booking. */

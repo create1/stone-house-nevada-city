@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildEstimate, venueRateForISO } from "./src/js/pricing-page-data.js";
+import { contractLines } from "../booking/contract-db.mjs";
+import { quoteTotals } from "../booking/contract-document.mjs";
 
 test("venue rates follow the wedding pamphlet", () => {
   assert.equal(venueRateForISO("2027-02-01"), 6500);
@@ -37,8 +39,8 @@ test("protein prices and beer and wine use the 22% fee", () => {
   assert.equal(quote.beverages.total, 4000);
   assert.equal(quote.penthouse, 1000);
   assert.equal(quote.serviceFee, 2398);
-  assert.equal(quote.salesTax, 1180.2);
-  assert.equal(quote.totals.grandTotal, 21978.2);
+  assert.equal(quote.salesTax, 1468.64);
+  assert.equal(quote.totals.grandTotal, 22266.64);
 });
 
 test("each protein uses the pricing-page rate", () => {
@@ -56,7 +58,7 @@ test("each protein uses the pricing-page rate", () => {
   }
 });
 
-test("weekday outside catering stays a flat $1,000 with no service fee or tax", () => {
+test("weekday outside catering stays a flat $1,000, and half the venue rental is taxed", () => {
   const quote = buildEstimate({
     guestCount: 100,
     venue: { date: "2027-02-01" },
@@ -66,8 +68,8 @@ test("weekday outside catering stays a flat $1,000 with no service fee or tax", 
   });
   assert.equal(quote.catering.total, 1000);
   assert.equal(quote.serviceFee, 0);
-  assert.equal(quote.salesTax, 0);
-  assert.equal(quote.totals.grandTotal, 7500);
+  assert.equal(quote.salesTax, 288.44);
+  assert.equal(quote.totals.grandTotal, 7788.44);
 });
 
 function priceFor(catering) {
@@ -128,4 +130,20 @@ test("hours beyond 12 are $1,000 each, with no service fee or tax", () => {
   assert.equal(long.deposit, price().deposit + 1000);
   assert.equal(long.serviceFee + long.salesTax, 0);
   assert.equal(price(6, 30).hours.label, "11:00 AM – 11:00 PM");
+});
+
+test("half the venue rental is taxed only when food or drink is served", () => {
+  const cart = (extra) => ({ guestCount: 100, venue: { date: "2027-02-01" }, catering: {}, beverages: {}, addOns: {}, ...extra });
+  const venueOnly = buildEstimate(cart());
+  assert.equal(venueOnly.taxableVenue, 0);
+  assert.equal(venueOnly.salesTax, 0);
+  for (const served of [{ catering: { menu: "outside" } }, { beverages: { package: "premium" } }, { catering: { proteins: ["chicken"] } }]) {
+    const quote = buildEstimate(cart(served));
+    assert.equal(quote.taxableVenue, venueOnly.venue.cost / 2);
+    const lines = contractLines(quote);
+    const totals = quoteTotals(lines, 22, 8.875);
+    assert.equal(totals.salesTaxCents, Math.round(quote.salesTax * 100));
+    assert.equal(totals.serviceFeeCents, Math.round(quote.serviceFee * 100));
+    assert.equal(totals.totalCents, Math.round(quote.totals.grandTotal * 100));
+  }
 });

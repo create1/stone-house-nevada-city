@@ -86,7 +86,7 @@ function quoteLines(quote) {
       : line.quantity > 1 ? `${line.quantity} guests at ${money(line.unitPrice)}` : "",
   ]);
   if (quote.serviceFee) lines.push(["Service fee 22%", quote.serviceFee, "Food and beverage"]);
-  if (quote.salesTax) lines.push(["Sales tax 8.875%", quote.salesTax, ""]);
+  if (quote.salesTax) lines.push(["Sales tax 8.875%", quote.salesTax, quote.taxableVenue ? `Includes tax on half the venue rental (${money(quote.taxableVenue)})` : ""]);
   return lines;
 }
 

@@ -199,8 +199,9 @@ export const PRICING_PAGE = {
     serviceFeeLabel: "Service Fee — 22%",
     serviceFeeNote: "Applied to food and beverage before tax. The fee covers staffing and operations. It is not a tip.",
     salesTaxRate: 0.08875,
+    venueTaxableShare: 0.5,
     salesTaxLabel: "Sales Tax — 8.875%",
-    salesTaxNote: "Nevada County sales tax. Applied to food, beverage, and the service fee. Venue rental is not taxed.",
+    salesTaxNote: "Nevada County sales tax. Applied to food, beverage, and the service fee, and to half the venue rental when food or beverage is served.",
   },
 };
 
@@ -259,8 +260,9 @@ export const CHANGE_RULES = [
 
 /**
  * Prices a cart. `lines` is the itemized list behind the running total, the quote email,
- * and the contract. Food and drink carry the service fee and sales tax. Venue, penthouse,
- * outside catering, florals, and vendor services do not.
+ * and the contract. Food and drink carry the service fee and sales tax. When food or drink is
+ * served, sales tax also applies to half the venue rental, with no service fee. Penthouse,
+ * the outside catering fee, florals, and vendor services are not taxed.
  */
 export function buildEstimate(cart) {
   const date = cart?.venue?.date;
@@ -331,7 +333,10 @@ export function buildEstimate(cart) {
   const sum = (list) => roundMoney(list.reduce((total, line) => total + line.total, 0));
   const foodAndBeverage = sum(lines.filter((line) => line.foodAndBeverage));
   const serviceFee = roundMoney(foodAndBeverage * fees.serviceFeeRate);
-  const salesTax = roundMoney((foodAndBeverage + serviceFee) * fees.salesTaxRate);
+  const served = outside || cocktail || proteins.length > 0 || Boolean(bar);
+  const taxableVenue = served ? roundMoney(sum(lines.filter((line) => line.section === "Venue")) * fees.venueTaxableShare) : 0;
+  // Rounded in cents, the same way the contract adds it up.
+  const salesTax = Math.round(Math.round((foodAndBeverage + serviceFee + taxableVenue) * 100) * (fees.salesTaxRate * 100) / 100) / 100;
   return {
     guestCount,
     lines,
@@ -349,6 +354,7 @@ export function buildEstimate(cart) {
     beverages: { package: bar?.id || null, name: bar?.name || null, total: beverageTotal },
     serviceFee,
     salesTax,
+    taxableVenue,
     deposit: roundMoney((sum(lines) + serviceFee) * venue.depositRate),
     totals: { grandTotal: roundMoney(sum(lines) + serviceFee + salesTax) },
   };
