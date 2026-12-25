@@ -179,7 +179,6 @@ export async function sendSignedCopies(contract, url, ahead = []) {
         ${contract.dateOnHold
           ? `<p>Ahead of them on this date:</p><ul>${ahead.map(aheadNote).join("")}</ul>`
           : `<p>The ${formatUSD(contract.deposit)} deposit is due next.</p>`}
-        ${contract.mediaOptOut ? "<p><strong>Photo and video:</strong> the client opted out of Section 28 when they signed.</p>" : ""}
         <p><a href="${escapeHtml(url)}">Open the contract</a></p>`,
     }),
   ]);

@@ -72,7 +72,7 @@ export function contractHTML(body) {
   const lines = String(body || "").split("\n");
   const start = lines.findIndex((line) => line.trim() === TERMS_START);
   const termsFrom = start < 0 ? lines.length : start;
-  const added = lines.findIndex((line, index) => index > termsFrom && /^(PHOTO AND VIDEO OPT-OUT|Signed by): /.test(line));
+  const added = lines.findIndex((line, index) => index > termsFrom && /^Signed by: /.test(line));
   const termsTo = added < 0 ? lines.length : added;
   const [title = "", ...summary] = lines.slice(0, termsFrom);
   return {

@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildVenueContract } from "../booking/contract-document.mjs";
-import { MEDIA_OPT_OUT } from "../booking/contract-db.mjs";
 import { contractFacts, contractHTML } from "./src/js/contract-view.js";
 
 const contract = (name = "Ada Lovelace") => `${buildVenueContract({
@@ -12,7 +11,7 @@ const contract = (name = "Ada Lovelace") => `${buildVenueContract({
     { section: "Venue", description: "12-hour full building rental", quantity: 1, unitPrice: 6500, taxable: false, serviceFee: false },
     { section: "Catering", description: "Side: Truffle Mac & Cheese", quantity: 80, unitPrice: 6 },
   ],
-}).body}\n\n${MEDIA_OPT_OUT}\n\nSigned by: ${name}\nSigned: March 1, 2026 PT`;
+}).body}\n\nSigned by: ${name}\nSigned: March 1, 2026 PT`;
 
 const words = (text) => text.split(/\s+/).filter((word) => word && word !== "-");
 const visible = (html) => html
@@ -25,12 +24,11 @@ test("every word of the contract is shown, in order", () => {
   assert.deepEqual(words(visible([summary, terms, added].join("\n"))), words(body));
 });
 
-test("numbered sections become headings and the opt-out and signature stay out of the terms", () => {
+test("numbered sections become headings and the signature stays out of the terms", () => {
   const { summary, terms, added } = contractHTML(contract());
   assert.match(terms, /<h3>1\. License<\/h3>/);
   assert.match(terms, /<h3>38\. No Modifications; Entire Agreement<\/h3>/);
   assert.match(summary, /<td>\$6,500\.00<\/td>/);
-  assert.match(added, /Section 28/);
   assert.match(added, /Signed by:/);
   assert.doesNotMatch(terms, /Signed by:/);
 });

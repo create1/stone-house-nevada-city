@@ -51,9 +51,6 @@ export function paymentPortalUrl(token) {
   return `${portalOrigin()}/portal/${token}`;
 }
 
-/** Added to the contract before it is signed, so the signed copy carries the written notice Section 28 asks for. */
-export const MEDIA_OPT_OUT = "PHOTO AND VIDEO OPT-OUT: Licensee does not consent to the use of Event Media described in Section 28. This is Licensee's written notice at the time of signing.";
-
 /** Everything the signing page needs. The deposit link is left out until the client may pay it. */
 export async function loadBookNowContract(token) {
   if (!/^[a-f0-9]{32,64}$/i.test(String(token || ""))) throw fail("Contract not found.", 404);
@@ -99,7 +96,6 @@ export async function loadBookNowContract(token) {
     dateTaken: place.taken,
     dateOnHold,
     holdDeadline: signed && dateOnHold ? place.deadline : "",
-    mediaOptOut: String(row.body).includes(MEDIA_OPT_OUT),
     paymentPortalUrl: payable ? paymentPortalUrl(row.invoice_token) : "",
   };
 }
@@ -137,7 +133,7 @@ async function signInCommandCenter(token, name) {
   if (!response.ok) throw fail(data.error || "The contract could not be signed.", response.status);
 }
 
-export async function signBookNowContract(token, { signatureName, agreed, mediaOptOut } = {}) {
+export async function signBookNowContract(token, { signatureName, agreed } = {}) {
   const name = String(signatureName || "").trim().replace(/\s+/g, " ").slice(0, 120);
   const contract = await loadBookNowContract(token);
   if (contract.contractStatus === "signed") throw fail("This contract is already signed.", 409);
@@ -145,10 +141,6 @@ export async function signBookNowContract(token, { signatureName, agreed, mediaO
   if (agreed !== true) throw fail("Check the box to agree to the contract.");
   if (!/\S+\s+\S+/.test(name)) throw fail("Type your first and last name to sign.");
 
-  const body = contract.contractBody.replace(`\n\n${MEDIA_OPT_OUT}`, "") + (mediaOptOut === true ? `\n\n${MEDIA_OPT_OUT}` : "");
-  if (body !== contract.contractBody) {
-    await getPool().query(`update contracts set body = $2 where portal_token = $1 and status <> 'signed'`, [token, body]);
-  }
   if (contract.dateOnHold) await signWhileWaiting(contract, name);
   else await signInCommandCenter(token, name);
   return loadBookNowContract(token);

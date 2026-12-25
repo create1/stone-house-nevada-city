@@ -108,7 +108,7 @@ function render() {
   $("sign-done").hidden = !isSigned;
   if (isSigned) {
     $("done-signature").textContent = contract.signedByName;
-    $("done-meta").textContent = `Signed${contract.signedAt ? ` ${pacific(contract.signedAt, { month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })} Pacific` : ""}.${contract.emailedTo ? ` We emailed a copy to ${contract.emailedTo}.` : ""}${contract.mediaOptOut ? " Your photo and video opt-out is on the contract." : ""}`;
+    $("done-meta").textContent = `Signed${contract.signedAt ? ` ${pacific(contract.signedAt, { month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })} Pacific` : ""}.${contract.emailedTo ? ` We emailed a copy to ${contract.emailedTo}.` : ""}`;
     const next = $("done-next");
     next.replaceChildren();
     if (phase === "signed") {
@@ -242,6 +242,19 @@ export async function openHoldFromLink() {
   return null;
 }
 
+/** Runs only right after signing, so reopening the contract never bounces the client away again. */
+function goToPayment({ contractToken, paymentPortalUrl }) {
+  const note = document.createElement("p");
+  note.setAttribute("role", "status");
+  note.textContent = "Taking you to your deposit payment…";
+  $("done-next").append(note);
+  setTimeout(() => {
+    // Back from the payment page then reopens this signed contract.
+    history.replaceState(null, "", `#contract=${contractToken}`);
+    location.assign(paymentPortalUrl);
+  }, 3000);
+}
+
 form.addEventListener("input", () => status(""));
 
 form.signatureName.addEventListener("input", () => {
@@ -265,12 +278,13 @@ form.addEventListener("submit", async (event) => {
   button.disabled = true;
   status("Signing…");
   try {
-    showSigning(await post("/api/wedding/sign", {
+    const signed = await post("/api/wedding/sign", {
       contractToken: current.contractToken,
       signatureName: name,
       agreed: true,
-      mediaOptOut: form.mediaOptOut.checked,
-    }));
+    });
+    showSigning(signed);
+    if (signed.paymentPortalUrl) goToPayment(signed);
   } catch (error) {
     status(error.message, true);
   } finally {

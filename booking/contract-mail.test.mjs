@@ -5,7 +5,7 @@ import { sendHoldDeadline, sendHoldRules, sendSignedCopies } from "./contract-ma
 const contract = {
   contractToken: "a".repeat(36), contractBody: "EVENT CONTRACT\nFull text", signedByName: "Ada <b>Lovelace</b>",
   date: "2027-01-02", email: "ada@example.com", deposit: 5000, dateOnHold: true,
-  holdDeadline: "2027-01-01T03:30:00.000Z", mediaOptOut: true,
+  holdDeadline: "2027-01-01T03:30:00.000Z",
 };
 
 async function capture(run) {
@@ -45,7 +45,6 @@ test("signing on a held date emails the client a copy and tells bookings the dea
   assert.match(client.html, /Thursday, December 31 at 7:30 PM Pacific/);
   assert.match(bookings.html, /Bea \(bea@example\.com\): emailed/);
   assert.match(bookings.html, /Cy: <strong>please contact them/);
-  assert.match(bookings.html, /opted out of Section 28/);
 });
 
 test("without an email key nothing is claimed as sent", async () => {
