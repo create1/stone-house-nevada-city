@@ -25,6 +25,14 @@ function weekdayIndex(iso) {
   return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
 }
 
+/** The template shared with Command Center, if its table is there. The site's own copy covers the rest. */
+async function sharedTerms(db) {
+  const table = await db.query(`select to_regclass('public.contract_templates') as name`);
+  if (!table.rows[0]?.name) return "";
+  const latest = await db.query(`select body from public.contract_templates order by id desc limit 1`);
+  return latest.rows[0]?.body || "";
+}
+
 /** Lines carry a taxed or untaxed flag, so a half-taxed venue rental is written as two lines. */
 export function contractLines(quote) {
   return quote.lines.flatMap((line) => {
@@ -302,6 +310,7 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
       serviceFeeRate: CONTRACT_SERVICE_FEE_RATE,
       salesTaxRate: CONTRACT_SALES_TAX_RATE,
       hotelTaxRate: 0,
+      terms: await sharedTerms(client),
     });
     body = built.body;
     depositTotal = moneyFromCents(built.depositCents);

@@ -147,7 +147,7 @@ export function buildVenueContract(input) {
     ...CHANGE_RULES.map(([title, rule]) => `- ${title}: ${rule}`),
     "These rules are set out in Sections 3, 3A, 3B, and 17, which control if anything here differs.",
     "",
-    CONTRACT_TERMS,
+    input.terms || CONTRACT_TERMS,
   ];
   return {
     body: lines.join("\n").replace(/\n{3,}/g, "\n\n"),
