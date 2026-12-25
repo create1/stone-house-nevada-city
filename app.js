@@ -312,7 +312,7 @@ const pkgData = {
         'Cocktail hour: choice of two hors d’oeuvres (classic selection)',
         'Salad, rolls & butter, two entrées + chef’s veg/vegan entrée',
         'Beverage station, toast champagne & sparkling cider',
-        'Linens, china, stemware, silverware · cake cutting · screen & mic',
+        'Cloth napkins, china, stemware, silverware · cake cutting · screen & mic',
         'Entrées: lemon chicken piccata, sirloin, herb chicken, tilapia, short rib, salmon',
       ],
     },
@@ -324,7 +324,7 @@ const pkgData = {
         'Same reception meal structure as Prospector',
         'Expanded entrées — ale & whiskey steaks, champagne & riesling chicken, tri tip, madeira, mahi, sea bass, and more',
         'Premium hors d’oeuvres — coconut shrimp, prawns, artisan cheese, antipasto, salmon',
-        'Linens, china, stemware, silverware · cake cutting · screen & mic',
+        'Cloth napkins, china, stemware, silverware · cake cutting · screen & mic',
       ],
     },
     {
@@ -335,7 +335,7 @@ const pkgData = {
         'Premium entrées: NY steak, prime rib, stuffed chicken cordon bleu',
         'Or any entrées from Prospector or Brewmaster menus',
         'All Brewmaster premium hors d’oeuvres available',
-        'Linens, china, stemware, silverware · cake cutting · screen & mic',
+        'Cloth napkins, china, stemware, silverware · cake cutting · screen & mic',
       ],
     },
   ],
@@ -732,6 +732,7 @@ document.querySelectorAll('a[href^="#"]').forEach((a) => {
     path.indexOf('facebook-wedding') !== -1 ||
     path.indexOf('facebook-events') !== -1 ||
     path.indexOf('inquire') !== -1 ||
+    path.indexOf('book-now') !== -1 ||
     path.indexOf('other-event-pricing') !== -1 ||
     path.indexOf('private-events') !== -1
   ) {

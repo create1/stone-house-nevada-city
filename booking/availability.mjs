@@ -163,7 +163,12 @@ export function buildAvailabilityFeed({ from, to, events, todayISO = pacificToda
     today: todayISO,
     from,
     to,
-    dates: eachDate(from, to).map((iso) => feedDate(iso, occupancy, todayISO)),
+    dates: eachDate(from, to).map((iso) => {
+      const day = feedDate(iso, occupancy, todayISO);
+      // Only public shows are named. Private bookings stay anonymous.
+      const show = day.state === "booked" && (events || []).find((event) => event.show && event.startDay === iso);
+      return show ? { ...day, event: show.show } : day;
+    }),
   };
 }
 
@@ -224,5 +229,9 @@ export function bookingApiAllowed(host) {
   const name = String(host || "").split(":")[0].toLowerCase();
   if (name === "localhost" || name === "127.0.0.1") return true;
   if (name.endsWith(".vercel.app")) return true;
-  return false;
+  return name === "stonehouse.io" || name === "www.stonehouse.io";
+}
+
+export function availabilityApiAllowed(host) {
+  return bookingApiAllowed(host);
 }

@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/meta-pixel.js"></script>
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5J6XJRS');</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book Now | Stone House Nevada City</title>
+<meta name="description" content="Check a wedding date at Stone House Nevada City, see the pamphlet price, and checkout or save your proposal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/package-builder/src/css/package-builder.css">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/favicon-32x32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="canonical" href="https://www.stonehouse.io/book-now">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Stone House Nevada City">
+<meta property="og:title" content="Book Now | Stone House Nevada City">
+<meta property="og:description" content="Check your date, see the wedding pamphlet price, and checkout or save your proposal.">
+<meta property="og:url" content="https://www.stonehouse.io/book-now">
+<meta property="og:image" content="https://www.stonehouse.io/assets/images/wedding-pamphlet/hero-courtyard-ceremony-1280w.jpg">
+<meta name="theme-color" content="#9a7d42">
+</head>
+<body class="page-inner page-book-now">
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5J6XJRS" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div id="grain"></div>
+<div id="scroll-progress"></div>
+<button id="btt" title="Back to top"><svg width="18" height="18"><use href="/assets/icons.svg#icon-arrow-up"></use></svg></button>
+
+<nav id="nav">
+  <a href="/" class="nav-logo" style="text-decoration:none;color:inherit">
+    <img src="/assets/stone-house-logo.png" alt="Stone House" class="nav-logo-img">
+    <span class="nav-wm">STONE HOUSE</span>
+    <div class="nav-div"></div>
+    <span class="nav-est">Est. 1857</span>
+  </a>
+  <div class="nav-links">
+    <a href="/spaces" class="nav-link">Spaces</a>
+    <a href="/events" class="nav-link">Venue Rental</a>
+    <a href="/catering" class="nav-link">Catering</a>
+    <a href="/gallery" class="nav-link">Gallery</a>
+    <a href="/pricing" class="nav-link">Pricing</a>
+    <a href="https://www.stonehouselodge.io/" class="nav-link">Lodge</a>
+    <a href="https://culture.stonehouse.io/calendar/new-year-eve" class="nav-link">Music</a>
+    <a href="/contact" class="nav-link">Contact</a>
+  </div>
+  <a href="/book-now" class="nav-cta" aria-current="page">Book Now</a>
+  <button class="mob-btn" onclick="toggleMob()" id="mob-btn" aria-label="Menu">
+    <span id="mb1"></span><span id="mb2"></span><span id="mb3"></span>
+  </button>
+</nav>
+<div id="mob-nav">
+  <a href="/spaces" class="mob-link" onclick="toggleMob()">Spaces</a>
+  <a href="/events" class="mob-link" onclick="toggleMob()">Venue Rental</a>
+  <a href="/catering" class="mob-link" onclick="toggleMob()">Catering</a>
+  <a href="/gallery" class="mob-link" onclick="toggleMob()">Gallery</a>
+  <a href="/pricing" class="mob-link" onclick="toggleMob()">Pricing</a>
+  <a href="https://www.stonehouselodge.io/" class="mob-link" onclick="toggleMob()">Lodge</a>
+  <a href="https://culture.stonehouse.io/calendar/new-year-eve" class="mob-link" onclick="toggleMob()">Music</a>
+  <a href="/contact" class="mob-link" onclick="toggleMob()">Contact</a>
+  <a href="/book-now" class="mob-link" onclick="toggleMob()">Book Now</a>
+</div>
+
+<main>
+<div class="bn-photos" id="photos" aria-hidden="true">
+  <div class="bn-photo is-on" data-photo="1"></div>
+  <div class="bn-photo" data-photo="2"></div>
+  <div class="bn-photo" data-photo="3"></div>
+  <div class="bn-photo" data-photo="4"></div>
+  <div class="bn-photo" data-photo="5"></div>
+</div>
+<div class="page bn-page">
+  <ol class="steps" id="steps"></ol>
+  <div class="builder-layout">
+    <div class="builder-main">
+
+      <section class="panel active" data-step="1">
+        <header class="step-head">
+          <h1><span class="nowrap">Check your <em>date</em> /</span> <span class="nowrap">Build your <em>estimate</em></span></h1>
+          <p>You can book the venue now and add catering later if you want.</p>
+        </header>
+        <div class="box">
+          <div class="cal-nav">
+            <button type="button" class="nav-btn" id="prev-month">Previous</button>
+            <h2 id="month-label">Calendar</h2>
+            <button type="button" class="nav-btn" id="next-month">Next</button>
+          </div>
+          <div class="weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+          <div class="cal-grid" id="cal-grid" role="group" aria-label="Availability calendar"></div>
+          <div class="legend">
+            <span class="key">Open</span>
+            <span class="key key-hold">Hold</span>
+            <span class="key key-booked">Booked</span>
+          </div>
+          <ul class="cal-shows" id="cal-shows" hidden></ul>
+          <p class="hold-rule"><strong>Dates on hold:</strong> You can still book a date that has a hold. After you sign your contract, the party with the hold has 24 hours to sign theirs. If they don’t sign, the date is yours. You don’t pay anything until your date is confirmed.</p>
+          <p class="hold-rule" id="own-hold" role="status" hidden></p>
+          <p class="status" id="cal-status" role="status">Loading dates…</p>
+          <div class="price-reveal" id="price-reveal" hidden>
+            <p id="selected-date-label"></p>
+            <div class="amount" id="venue-price"></div>
+            <div class="time-row">
+              <label>Start time<select id="start-time"></select></label>
+              <label>End time<select id="end-time"></select></label>
+            </div>
+            <p class="fine" id="hours-note"></p>
+            <p class="fine">Venue rental · 12-hour full building with a day-of coordinator. Plates and table settings are included only if you use our catering. Rental options are available.</p>
+            <p class="hold-note" id="hold-note" hidden>Another party has a hold on this date. You can still sign for it, and you pay nothing until it is confirmed.</p>
+            <p class="hold-note" id="saturday-note" hidden>Saturday bookings are for at least 80 adult guests.</p>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn-secondary" id="to-catering" disabled>Add Catering</button>
+            <button type="button" class="btn" id="venue-only" disabled>Book the venue now</button>
+          </div>
+        </div>
+        <div class="box booking-note">
+          <p><strong>Book the venue now.</strong> All we need is your name, your email, your signature, and the deposit. Guest count, catering, and everything else can come later.</p>
+        </div>
+        <div class="box spread">
+          <img src="/assets/images/wedding-pamphlet/room-showroom-1280w.jpg" alt="Wedding guests cheering on the Showroom dance floor" loading="lazy">
+          <div>
+            <h2>What’s <em>included</em></h2>
+            <ul class="checks">
+              <li>12-hour full building rental</li>
+              <li>All 7 spaces</li>
+              <li>Day-of coordinator</li>
+              <li>On-site venue manager for the event</li>
+              <li>Tables and chairs</li>
+              <li>Stage and wooden dance floor</li>
+              <li>Screen and microphone</li>
+              <li>Meyer Sound line-array sound system</li>
+              <li>Full GrandMA lighting system</li>
+              <li>Audiovisual technician for the full day</li>
+            </ul>
+            <p class="fine">The penthouse is a $1,000 overnight fee for a 24-hour rental, on top of the venue price. Ask bookings to add it. <a href="/book-now/pamphlet">See the pricing pamphlet</a></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" data-step="2">
+        <header class="step-head">
+          <h1>Catering <em>menus</em></h1>
+          <p>Catering is optional. You can book the venue now and choose catering later.</p>
+        </header>
+        <div class="box">
+          <div class="guest-row">
+            <label for="guest-count">Guest count: <strong id="guest-count-label">100</strong></label>
+            <input id="guest-count" type="range" min="20" max="300" step="1" value="100">
+            <input id="guest-count-input" type="number" min="20" max="300" step="1" value="100" aria-label="Guest count">
+          </div>
+          <p class="fine">Your best guess is fine. You can change it after you book.</p>
+        </div>
+        <div class="box">
+          <h2>Choose one or two proteins</h2>
+          <p class="fine" id="catering-lead"></p>
+          <div class="photo-card-grid" id="protein-grid"></div>
+        </div>
+        <div class="box">
+          <h2>Style of service</h2>
+          <div class="option-grid" id="style-grid"></div>
+          <p class="fine">Family style, buffet, and plated include china, stemware, silverware, and cloth napkins, plus coffee, hot tea, iced tea, and lavender lemonade. Tablecloths are not included.</p>
+        </div>
+        <div class="box" id="catering-addons"></div>
+        <div class="box" id="catering-other"></div>
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" data-back="1">Back</button>
+          <div class="action-pair">
+            <button type="button" class="btn btn-secondary" id="skip-catering">Skip catering for now</button>
+            <button type="button" class="btn" data-next="3">Continue to bar service</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" data-step="3">
+        <header class="step-head">
+          <h1>Beverage <em>packages</em></h1>
+          <p id="bar-lead"></p>
+        </header>
+        <div class="box">
+          <div class="photo-card-grid c3" id="bar-grid"></div>
+          <p class="fine">Additional bar hours are $10 per guest for Beer &amp; Wine, $12 for Premium Bar, and $14 for Top Shelf. A tableside sparkling toast is $6 per guest. Ask bookings to add either one.</p>
+        </div>
+        <div class="box folds">
+          <details>
+            <summary>The spirits we pour</summary>
+            <table>
+              <thead><tr><th scope="col">Spirit</th><th scope="col">Premium Bar</th><th scope="col">Top Shelf</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Vodka</th><td>Tito’s</td><td>Ketel One</td></tr>
+                <tr><th scope="row">Gin</th><td>Tanqueray</td><td>Hendrick’s · St. George Terroir</td></tr>
+                <tr><th scope="row">Tequila</th><td>Espolòn Blanco</td><td>Don Julio Blanco</td></tr>
+                <tr><th scope="row">Mezcal</th><td>Del Maguey Vida</td><td>Del Maguey Chichicapa</td></tr>
+                <tr><th scope="row">Bourbon</th><td>Buffalo Trace</td><td>Woodford Reserve</td></tr>
+                <tr><th scope="row">Rye</th><td>Rittenhouse</td><td>Michter’s Rye</td></tr>
+                <tr><th scope="row">Scotch</th><td>Monkey Shoulder</td><td>The Glenlivet 12</td></tr>
+                <tr><th scope="row">Irish whiskey</th><td>Jameson</td><td>Redbreast 12</td></tr>
+                <tr><th scope="row">Rum</th><td>Planteray 3 Stars</td><td>Diplomático Reserva Exclusiva</td></tr>
+                <tr><th scope="row">Cognac</th><td>—</td><td>Rémy Martin VSOP</td></tr>
+              </tbody>
+            </table>
+            <p class="fine">Labels may change with availability, and we always pour an equal or better bottle.</p>
+          </details>
+          <details>
+            <summary>The beers</summary>
+            <p><strong>On draft:</strong> pilsner, IPA, hazy, and pale ale from local breweries.</p>
+            <p><strong>In cans:</strong> lager, light lager, wheat, and amber.</p>
+            <p class="fine">The same list is poured with every package. Brands rotate with what the local breweries have.</p>
+          </details>
+          <details>
+            <summary>The wines</summary>
+            <p><strong>Sparkling:</strong> Fidora Prosecco, Italy.</p>
+            <p><strong>White:</strong> Nals Margreid ‘Stein’ Sauvignon Blanc, Alto Adige. Left Coast Chardonnay, Willamette Valley.</p>
+            <p><strong>Red:</strong> Folktale Pinot Noir, Santa Lucia Highlands. Eco Terreno Cabernet Sauvignon, Alexander Valley.</p>
+            <p class="fine">These are poured with the Beer &amp; Wine package.</p>
+          </details>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" data-back="2">Back</button>
+          <button type="button" class="btn" data-next="4">Continue to add-ons</button>
+        </div>
+      </section>
+
+      <section class="panel" data-step="4">
+        <header class="step-head">
+          <h1>Finishing <em>touches</em></h1>
+          <p>Every add-on is optional.</p>
+        </header>
+        <div class="box">
+          <h2>Penthouse</h2>
+          <div id="penthouse-slot"></div>
+        </div>
+        <div class="box">
+          <h2>Florals</h2>
+          <p class="fine" id="floral-lead"></p>
+          <div class="option-grid c4" id="floral-grid"></div>
+        </div>
+        <div class="box">
+          <h2>Vendor services</h2>
+          <p class="fine" id="service-lead"></p>
+          <div class="option-grid" id="service-grid"></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" data-back="3">Back</button>
+          <button type="button" class="btn" data-next="5">Review and checkout</button>
+        </div>
+      </section>
+
+      <section class="panel" data-step="5">
+        <header class="step-head">
+          <h1>Review and <em>checkout</em></h1>
+          <p id="checkout-lead">Checkout opens the Stone House contract to sign, then the deposit payment. You can save your proposal instead.</p>
+        </header>
+        <div class="box">
+          <h2>Your event</h2>
+          <div class="review-list" id="review-list"></div>
+          <form class="form-grid" id="checkout-form">
+            <p>This is all we need to book. You fill in the rest after you sign and pay.</p>
+            <label>Name<input name="name" required minlength="2" autocomplete="name"></label>
+            <label>Email<input name="email" type="email" required autocomplete="email"></label>
+            <p class="fine">We email your contract, and any news about a hold on your date.</p>
+            <div class="action-pair">
+              <button type="submit" class="btn" id="submit-checkout">Continue to contract</button>
+              <button type="button" class="btn btn-secondary" data-save>Save Proposal</button>
+            </div>
+            <p class="status" id="checkout-status" role="status"></p>
+          </form>
+        </div>
+        <div class="box">
+          <h2>What you can change after you book</h2>
+          <dl class="change-rules" id="change-rules"></dl>
+        </div>
+        <div class="box folds">
+          <details>
+            <summary>Service fee and tax</summary>
+            <p>Menu and bar prices are before tax and the 22% food-and-beverage service fee. The fee covers staffing and operations. It is not a tip. Food, beverage, and that service fee are taxed. Sales tax must be applied to any venue rental area that is serving food or beverage: with catering or bar service, it applies to half the venue rental fee. There is no service fee on the venue rental. Nevada County sales tax is about 8.875%.</p>
+          </details>
+          <details>
+            <summary>Guest count and children</summary>
+            <p>Saturday bookings are for at least 80 adult guests. Your final count is due 14 days before your event.</p>
+            <p>Ages 0–2 are free. A kids portion is available for 50% of the adult price. Children still count toward capacity.</p>
+          </details>
+          <details>
+            <summary>What you bring</summary>
+            <p>Outside spirits and draught beer are not permitted. Wine corkage can be arranged. One-day liability insurance of at least $1 million, including host liquor, is due 30 days before the event. Courtyard music ends at 10:00 p.m.</p>
+          </details>
+          <details>
+            <summary>If it rains</summary>
+            <p>If it rains, we will move the ceremony to the showroom as the backup indoor location.</p>
+          </details>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" data-back="4">Back</button>
+        </div>
+      </section>
+
+      <section class="signing" id="signing" hidden>
+        <header class="step-head">
+          <ol class="sign-steps" id="sign-steps"></ol>
+          <h1 id="sign-title" tabindex="-1">Sign your <em>contract</em></h1>
+          <p id="sign-lead"></p>
+        </header>
+        <dl class="box facts" id="contract-facts"></dl>
+        <p class="hold-rule" id="sign-hold" hidden></p>
+
+        <div class="box sign-done" id="sign-done" hidden>
+          <p class="signature" id="done-signature"></p>
+          <p class="fine" id="done-meta"></p>
+          <div id="done-next"></div>
+          <div class="action-pair">
+            <a class="btn" id="payment-link" href="https://crm.stonehouse.io" target="_blank" rel="noopener" hidden>Pay the deposit</a>
+            <button type="button" class="btn btn-secondary" data-print>Print or save a copy</button>
+          </div>
+        </div>
+
+        <form class="box details-form" id="details-form" novalidate hidden>
+          <h2>Tell us about your day</h2>
+          <p class="fine">Only your phone number is required. Save what you know now, then use the link in your email to add more.</p>
+          <div class="details-grid">
+            <label>Phone<input name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
+            <label>Event type<select name="eventType"><option>Wedding</option><option>Rehearsal dinner</option><option>Private event</option><option>Corporate event</option><option>Other</option></select></label>
+            <label>Partner or second contact<input name="partnerName" maxlength="120"></label>
+            <label>Their phone<input name="partnerPhone" type="tel" maxlength="40"></label>
+            <label class="wide">Mailing address<input name="address" autocomplete="street-address" maxlength="240"></label>
+            <label>Guest count<input name="guestCount" type="number" min="1" max="300" step="1" inputmode="numeric"></label>
+            <label>Ceremony or start time<input name="ceremonyTime" maxlength="60" placeholder="For example, 4:30 PM"></label>
+            <label>Catering<select name="catering"><option value="">Not sure yet</option><option>Stone House catering</option><option>Outside caterer (weekdays, $1,000 fee)</option><option>No catering</option></select></label>
+            <label>Bar<select name="bar"><option value="">Not sure yet</option><option>Beer &amp; Wine</option><option>Premium Bar</option><option>Top Shelf</option><option>No alcohol</option></select></label>
+            <label class="wide">Menu choices and allergies<textarea name="menuNotes" rows="3" maxlength="1500"></textarea></label>
+            <label>Your planner, if you have one<input name="coordinator" maxlength="160"></label>
+            <label>Their phone or email<input name="coordinatorContact" maxlength="160"></label>
+            <label class="wide">Vendors you have booked<textarea name="vendors" rows="2" maxlength="1000" placeholder="Photographer, DJ or band, florist, officiant"></textarea></label>
+            <label class="wide">Anything else<textarea name="notes" rows="3" maxlength="1500"></textarea></label>
+          </div>
+          <div class="actions">
+            <p class="status" id="details-status" role="status"></p>
+            <button type="submit" class="btn" id="save-details">Save my details</button>
+          </div>
+        </form>
+
+        <article class="paper" id="paper" aria-label="Event contract">
+          <div id="paper-summary"></div>
+          <div class="paper-terms" id="paper-terms" tabindex="0" role="region" aria-label="Terms and conditions"></div>
+          <div id="paper-added"></div>
+        </article>
+
+        <form class="box sign-form" id="sign-form" novalidate>
+          <h2>Your signature</h2>
+          <label class="check"><input type="checkbox" name="agreed"><span>I have read this contract and agree to it. My typed name below is my signature.</span></label>
+          <label class="sign-name">Type your first and last name<input name="signatureName" autocomplete="name" maxlength="120"></label>
+          <div class="sign-line" aria-hidden="true"><span class="signature" id="signature-preview"></span><span id="sign-date"></span></div>
+          <p class="status" id="sign-status" role="status"></p>
+          <div class="actions">
+            <button type="button" class="btn btn-secondary" id="sign-back">Change my booking</button>
+            <div class="action-pair">
+              <button type="button" class="btn btn-secondary" data-print>Print</button>
+              <button type="submit" class="btn" id="submit-sign">Sign contract</button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <aside class="quote-panel" id="quote-panel">
+      <p class="quote-kicker">Your estimate</p>
+      <p class="quote-date" id="summary-date">Select a date</p>
+      <div class="quote-lines" id="quote-lines">
+        <p class="quote-empty">Choose a date to see the venue price and running total.</p>
+      </div>
+      <div class="quote-total">
+        <span>Estimated total</span>
+        <strong id="summary-total" aria-live="polite">$0</strong>
+      </div>
+      <p class="quote-deposit" id="summary-deposit"></p>
+      <button type="button" class="btn quote-save" data-save disabled>Save Proposal</button>
+    </aside>
+  </div>
+</div>
+  <dialog class="save-dialog" id="save-dialog" aria-labelledby="save-title">
+    <form id="save-form" class="form-grid">
+      <h2 id="save-title">Save your <em>proposal</em></h2>
+      <p class="fine">We email you a private link that opens your proposal again. Saving does not reserve the date.</p>
+      <div class="save-fields" id="save-fields">
+        <label>Name<input name="name" required minlength="2" maxlength="120" autocomplete="name"></label>
+        <label>Email<input name="email" type="email" required maxlength="200" autocomplete="email"></label>
+      </div>
+      <p class="status" id="save-status" role="status"></p>
+      <div class="action-pair">
+        <button type="submit" class="btn" id="submit-save">Save Proposal</button>
+        <button type="button" class="btn btn-secondary" id="save-close">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+</main>
+
+<div class="summary">
+  <span id="summary-date-dock">Select a date</span>
+  <strong id="summary-total-dock">$0</strong>
+  <button type="button" class="btn" data-save disabled>Save Proposal</button>
+</div>
+
+<div class="footer-quote sh-pattern sh-pattern--dense">
+  <p class="footer-quote-text"><em>107 Sacramento Street</em> &nbsp;·&nbsp; Nevada City, California &nbsp;·&nbsp; <em>Est. 1857</em></p>
+</div>
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand"><img src="/assets/stone-house-logo.png" alt="Stone House" class="footer-logo-img"> STONE HOUSE</div>
+      <p class="footer-desc">Historic event venue in Nevada City, California. Where history meets intention since 1857.</p>
+      <div class="footer-addr">
+        107 Sacramento Street<br>Nevada City, CA 95959<br>
+        <a href="tel:+15302655050">(530) 265-5050</a><br>
+        <a href="mailto:bookings@stonehouse.io">bookings@stonehouse.io</a>
+      </div>
+    </div>
+    <div>
+      <h4 class="footer-col-title">Explore</h4>
+      <div class="footer-links">
+        <a href="/spaces" class="footer-link">Spaces</a>
+        <a href="/events" class="footer-link">Venue Rental</a>
+        <a href="/catering" class="footer-link">Catering for Events</a>
+        <a href="/gallery" class="footer-link">Gallery</a>
+        <a href="/pricing" class="footer-link">Pricing</a>
+        <a href="/library" class="footer-link">Library</a>
+        <a href="/faq" class="footer-link">FAQ</a>
+        <a href="/contact" class="footer-link">Contact</a>
+      </div>
+    </div>
+    <div>
+      <h4 class="footer-col-title">Plan</h4>
+      <div class="footer-links">
+        <a href="/book-now" class="footer-link">Book Now</a>
+        <a href="/book-now/pamphlet" class="footer-link">Wedding Pricing Pamphlet</a>
+        <a href="/private-events" class="footer-link">Private Events Pricing Pamphlet</a>
+        <a href="/menus" class="footer-link">Menus</a>
+      </div>
+    </div>
+    <div>
+      <h4 class="footer-col-title">Connect</h4>
+      <div class="footer-links">
+        <a href="https://www.instagram.com/stonehousenevadacity/" class="footer-link" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.facebook.com/stonehousenevadacity/" class="footer-link" target="_blank" rel="noopener">Facebook</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2026 Stone House Nevada City. All rights reserved.</span>
+    <span class="footer-est">Est. 1857 · Nevada City, California</span>
+  </div>
+</footer>
+
+<script src="/app.js"></script>
+<script type="module" src="/package-builder/src/js/package-builder.js"></script>
+</body>
+</html>

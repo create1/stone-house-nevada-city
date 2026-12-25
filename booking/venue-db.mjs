@@ -7,8 +7,9 @@ import {
   pacificToday,
   validateBooking,
 } from "./availability.mjs";
+import { loadPublicShows } from "./public-events.mjs";
 
-const LOCK_KEY = 87236401;
+export const LOCK_KEY = 87236401;
 let pool;
 
 export function venueDatabaseUrl() {
@@ -19,7 +20,7 @@ export function venueDatabaseUrl() {
   ).trim();
 }
 
-function getPool() {
+export function getPool() {
   const connectionString = venueDatabaseUrl();
   if (!connectionString) {
     const error = new Error("Venue Marketing database is not configured.");
@@ -59,7 +60,7 @@ function eachSpan(from, to) {
   return count;
 }
 
-async function loadBlockingEvents(client, from, to) {
+export async function loadBlockingEvents(client, from, to, exceptEventId = null) {
   const { rows } = await client.query(
     `select
        status,
@@ -69,6 +70,7 @@ async function loadBlockingEvents(client, from, to) {
      from events
      where archived_at is null
        and status in ('hold', 'confirmed')
+       and ($3::text is null or id::text <> $3::text)
        and (
          (
            starts_at is not null
@@ -77,14 +79,18 @@ async function loadBlockingEvents(client, from, to) {
          )
          or extra_dates <> '[]'::jsonb
        )`,
-    [from, to],
+    [from, to, exceptEventId == null ? null : String(exceptEventId)],
   );
-  return rows.map((row) => ({
-    status: row.status,
-    startDay: row.start_day || "",
-    endDay: row.end_day || "",
-    extraDates: row.extra_dates,
-  }));
+  const shows = (await loadPublicShows()).filter((show) => show.date >= from && show.date <= to);
+  return [
+    ...rows.map((row) => ({
+      status: row.status,
+      startDay: row.start_day || "",
+      endDay: row.end_day || "",
+      extraDates: row.extra_dates,
+    })),
+    ...shows.map((show) => ({ status: "confirmed", startDay: show.date, endDay: show.date, show: show.name })),
+  ];
 }
 
 export async function readAvailability({ from, to } = {}) {
