@@ -51,27 +51,72 @@ export async function heldByAnotherParty(client, date, ownEventId = null) {
   return occupancyFromEvents(events.filter((event) => event.status === "hold")).holdDates.has(date);
 }
 
-async function readPortal(token) {
-  const response = await fetch(`${portalOrigin()}/api/portal/${token}`, {
-    headers: { accept: "application/json" },
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw fail(data.error || "The contract portal could not load this contract.", response.status === 404 ? 502 : 502);
-  }
-  return data;
-}
+/** Added to the contract before it is signed, so the signed copy carries the written notice Section 28 asks for. */
+export const MEDIA_OPT_OUT = "PHOTO AND VIDEO OPT-OUT: Licensee does not consent to the use of Event Media described in Section 28. This is Licensee's written notice at the time of signing.";
+const HOLD_WINDOW_MS = 24 * 60 * 60 * 1000;
 
-export async function signBookNowContract(token, signatureName) {
-  if (!/^[a-f0-9]{32,64}$/i.test(token)) throw fail("Contract not found.", 404);
-  const name = String(signatureName || "").trim();
-  if (name.length < 2) throw fail("Type your name to sign.");
-  const contract = await getPool().query(
-    `select event_id, to_char(event_date, 'YYYY-MM-DD') as event_day from contracts where portal_token = $1`,
+/** Everything the signing page needs. The deposit link is left out until the client may pay it. */
+export async function loadBookNowContract(token) {
+  if (!/^[a-f0-9]{32,64}$/i.test(String(token || ""))) throw fail("Contract not found.", 404);
+  const pool = getPool();
+  const found = await pool.query(
+    `select c.event_id, c.status, c.body, c.portal_token, c.signed_at, c.signed_by_name,
+            to_char(c.event_date, 'YYYY-MM-DD') as event_day,
+            lp.email, i.total as deposit, i.status as invoice_status, i.portal_token as invoice_token
+       from contracts c
+       join events e on e.id = c.event_id and e.archived_at is null and e.status <> 'cancelled'
+       left join lead_profiles lp on lp.id = e.lead_id
+       left join invoices i on i.proposal_id = c.estimate_id and i.kind = 'deposit' and i.status <> 'void'
+      where c.portal_token = $1
+      order by i.id desc
+      limit 1`,
     [token],
   );
-  if (!contract.rows[0]) throw fail("Contract not found.", 404);
-  const dateOnHold = await heldByAnotherParty(getPool(), contract.rows[0].event_day, contract.rows[0].event_id);
+  const row = found.rows[0];
+  if (!row) throw fail("Contract not found.", 404);
+  const signed = row.status === "signed";
+  const depositPaid = row.invoice_status === "paid";
+  const dateTaken = !depositPaid && await confirmedOnDate(pool, row.event_day, row.event_id);
+  const dateOnHold = !depositPaid && !dateTaken && await heldByAnotherParty(pool, row.event_day, row.event_id);
+  const payable = signed && !depositPaid && !dateTaken && !dateOnHold && row.invoice_token;
+  return {
+    contractToken: row.portal_token,
+    contractBody: row.body,
+    contractStatus: signed ? "signed" : "draft",
+    signedByName: row.signed_by_name || "",
+    signedAt: row.signed_at ? new Date(row.signed_at).toISOString() : "",
+    date: row.event_day,
+    email: row.email || "",
+    eventId: row.event_id,
+    deposit: Number(row.deposit) || 0,
+    depositPaid,
+    dateTaken,
+    dateOnHold,
+    holdDeadline: signed && dateOnHold && row.signed_at
+      ? new Date(new Date(row.signed_at).getTime() + HOLD_WINDOW_MS).toISOString()
+      : "",
+    mediaOptOut: String(row.body).includes(MEDIA_OPT_OUT),
+    paymentPortalUrl: payable ? paymentPortalUrl(row.invoice_token) : "",
+  };
+}
+
+/** What the browser may see. */
+export function publicContract({ email, eventId, ...contract }) {
+  return contract;
+}
+
+export async function signBookNowContract(token, { signatureName, agreed, mediaOptOut } = {}) {
+  const name = String(signatureName || "").trim().replace(/\s+/g, " ").slice(0, 120);
+  const contract = await loadBookNowContract(token);
+  if (contract.contractStatus === "signed") throw fail("This contract is already signed.", 409);
+  if (contract.dateTaken) throw fail("That date is already booked.", 409);
+  if (agreed !== true) throw fail("Check the box to agree to the contract.");
+  if (!/\S+\s+\S+/.test(name)) throw fail("Type your first and last name to sign.");
+
+  const body = contract.contractBody.replace(`\n\n${MEDIA_OPT_OUT}`, "") + (mediaOptOut === true ? `\n\n${MEDIA_OPT_OUT}` : "");
+  if (body !== contract.contractBody) {
+    await getPool().query(`update contracts set body = $2 where portal_token = $1 and status <> 'signed'`, [token, body]);
+  }
   const response = await fetch(`${portalOrigin()}/api/portal/${token}`, {
     method: "POST",
     headers: { "content-type": "application/json", accept: "application/json" },
@@ -79,27 +124,26 @@ export async function signBookNowContract(token, signatureName) {
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw fail(data.error || "The contract could not be signed.", response.status);
-  const invoiceToken = dateOnHold ? "" : data.invoicePortalToken || "";
-  return {
-    status: "signed",
-    signedByName: data.signedByName || name,
-    dateOnHold,
-    invoicePortalToken: invoiceToken,
-    paymentPortalUrl: invoiceToken ? paymentPortalUrl(invoiceToken) : "",
-  };
+  if (contract.dateOnHold) {
+    // Command Center confirms an event as soon as its contract is signed, which would shut out
+    // the party with the hold. Keep this one a hold until their 24 hours are up.
+    await getPool().query(`update events set status = 'hold' where id = $1 and status = 'confirmed'`, [contract.eventId]);
+  }
+  return loadBookNowContract(token);
 }
 
-async function confirmedOnDate(client, date) {
+async function confirmedOnDate(client, date, ownEventId = null) {
   const found = await client.query(
     `select id
        from events
       where archived_at is null
         and status = 'confirmed'
+        and ($2::text is null or id::text <> $2::text)
         and starts_at is not null
         and (starts_at at time zone 'America/Los_Angeles')::date <= $1::date
         and (coalesce(ends_at, starts_at) at time zone 'America/Los_Angeles')::date >= $1::date
       limit 1`,
-    [date],
+    [date, ownEventId == null ? null : String(ownEventId)],
   );
   return Boolean(found.rows[0]);
 }
@@ -109,7 +153,7 @@ async function existingContract(client, email, date) {
     `select c.id, c.status, c.body, c.portal_token, c.event_id, c.estimate_id,
             i.portal_token as invoice_token, i.status as invoice_status, i.total as deposit_total
        from lead_profiles lp
-       join events e on e.lead_id = lp.id and e.archived_at is null
+       join events e on e.lead_id = lp.id and e.archived_at is null and e.status <> 'cancelled'
        join contracts c on c.event_id = e.id
        left join invoices i on i.proposal_id = c.estimate_id and i.kind = 'deposit' and i.status <> 'void'
       where lower(lp.email) = lower($1)
@@ -119,6 +163,21 @@ async function existingContract(client, email, date) {
     [email, date],
   );
   return found.rows[0] || null;
+}
+
+/** The client changed their date or email, so the hold from their first unsigned contract is let go. */
+async function releaseUnsignedHold(client, token) {
+  await client.query(
+    `update events e
+        set status = 'cancelled'
+       from contracts c
+      where c.portal_token = $1
+        and c.event_id = e.id
+        and c.status <> 'signed'
+        and e.status = 'hold'
+        and e.staff_note like 'Book Now hold.%'`,
+    [String(token)],
+  );
 }
 
 function moneyFromCents(cents) {
@@ -137,7 +196,11 @@ async function replaceProposalLines(client, proposalId, lines) {
   }
 }
 
-export async function openBookNowContract({ cart, contact }) {
+/**
+ * Starts a contract, or updates the client's own unsigned one. Knowing someone's email and date is not
+ * enough to open their contract: without its token, `emailLinkTo` is returned for the caller to email.
+ */
+export async function openBookNowContract({ cart, contact, contractToken: ownToken }) {
   const quote = buildEstimate(cart);
   if (!quote) throw fail("Choose a date first.");
   const date = String(cart?.venue?.date || "").slice(0, 10);
@@ -165,32 +228,22 @@ export async function openBookNowContract({ cart, contact }) {
   const client = await getPool().connect();
   let contractToken = "";
   let invoiceToken = "";
-  let status = "draft";
   let depositTotal = "";
   let body = "";
-  let dateOnHold = false;
   try {
     await client.query("begin");
     await client.query("select pg_advisory_xact_lock($1)", [LOCK_KEY]);
-    if (await confirmedOnDate(client, date)) throw fail("That date is already booked.", 409);
-
     const existing = await existingContract(client, email, date);
-    dateOnHold = await heldByAnotherParty(client, date, existing?.event_id);
-    if (existing && existing.status === "signed") {
+    if (existing && existing.portal_token && existing.portal_token !== ownToken) {
       await client.query("commit");
-      const portal = await readPortal(existing.portal_token);
-      return {
-        contractToken: existing.portal_token,
-        contractBody: portal.contract?.body || existing.body,
-        contractStatus: "signed",
-        signedByName: portal.contract?.signedByName || "",
-        deposit: existing.deposit_total,
-        dateOnHold,
-        invoicePortalToken: dateOnHold ? "" : existing.invoice_token || "",
-        paymentPortalUrl: existing.invoice_token && !dateOnHold ? paymentPortalUrl(existing.invoice_token) : "",
-        contractPortalUrl: paymentPortalUrl(existing.portal_token),
-      };
+      return { emailLinkTo: { email, date, contractToken: existing.portal_token } };
     }
+    if (existing?.status === "signed") {
+      await client.query("commit");
+      return loadBookNowContract(existing.portal_token);
+    }
+    if (await confirmedOnDate(client, date, existing?.event_id)) throw fail("That date is already booked.", 409);
+    if (ownToken && existing?.portal_token !== ownToken) await releaseUnsignedHold(client, ownToken);
 
     const starts = await client.query(
       `select ($1::date + time '11:00') at time zone 'America/Los_Angeles' as starts_at,
@@ -264,7 +317,6 @@ export async function openBookNowContract({ cart, contact }) {
           );
         }
       }
-      status = existing.status || "draft";
     } else {
       const names = splitName(name);
       const person = await client.query(
@@ -355,16 +407,5 @@ export async function openBookNowContract({ cart, contact }) {
     client.release();
   }
 
-  const portal = await readPortal(contractToken);
-  return {
-    contractToken,
-    contractBody: portal.contract?.body || body,
-    contractStatus: portal.contract?.status || status,
-    signedByName: portal.contract?.signedByName || "",
-    deposit: portal.invoice?.total || depositTotal,
-    dateOnHold,
-    invoicePortalToken: dateOnHold ? "" : portal.invoice?.portalToken || invoiceToken,
-    paymentPortalUrl: "",
-    contractPortalUrl: paymentPortalUrl(contractToken),
-  };
+  return loadBookNowContract(contractToken);
 }

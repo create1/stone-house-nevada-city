@@ -1,4 +1,5 @@
 import { PRICING_PAGE, buildEstimate, formatUSD, isSaturday, venueRateForISO } from "./pricing-page-data.js";
+import { openContractFromLink, savedContractToken, showSigning } from "./signing.js";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const STEP_LABELS = ["Check date", "Catering", "Bar service", "Add-ons", "Checkout"];
@@ -416,40 +417,11 @@ document.getElementById("next-month").addEventListener("click", async () => {
   try { await loadMonth(); } catch (error) { setStatus(calStatus, error.message, true); }
 });
 
-let contractToken = "";
-
-function showPayment(url) {
-  const panel = document.getElementById("payment-panel");
-  const link = document.getElementById("payment-link");
-  if (!url) return;
-  link.href = url;
-  panel.hidden = false;
-}
-
-/** An open contract no longer matches once the date, guests, or choices change. */
+/** After a change the success note no longer matches. The contract token is kept, so checkout updates the same contract. */
 function closeContract() {
-  contractToken = "";
-  document.getElementById("contract-panel").hidden = true;
-  document.getElementById("payment-panel").hidden = true;
   document.getElementById("checkout-form").hidden = false;
   document.getElementById("success").hidden = true;
-}
-
-function showContract(data) {
-  contractToken = data.contractToken || "";
-  document.getElementById("checkout-form").hidden = true;
-  const panel = document.getElementById("contract-panel");
-  panel.hidden = false;
-  document.getElementById("contract-body").textContent = data.contractBody || "";
-  document.getElementById("contract-deposit").textContent = data.deposit
-    ? `${data.dateOnHold ? "Deposit due once your date is confirmed" : "Deposit due after signing"}: ${money(data.deposit)}`
-    : "";
-  document.getElementById("contract-lead").textContent = data.dateOnHold
-    ? "Read the contract, then type your name to sign. The party with the hold then has 24 hours to sign theirs. You pay nothing now."
-    : "Read the contract, then type your name to sign. Signing opens the deposit payment portal.";
-  document.getElementById("sign-form").hidden = data.contractStatus === "signed";
-  if (data.paymentPortalUrl) showPayment(data.paymentPortalUrl);
-  panel.scrollIntoView({ block: "start" });
+  setStatus(document.getElementById("checkout-status"), "");
 }
 
 document.getElementById("checkout-form").addEventListener("submit", async (event) => {
@@ -463,6 +435,7 @@ document.getElementById("checkout-form").addEventListener("submit", async (event
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
+        contractToken: savedContractToken(),
         cart: cartPayload(),
         contact: {
           name: form.name.value.trim(),
@@ -475,8 +448,8 @@ document.getElementById("checkout-form").addEventListener("submit", async (event
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Could not send that request.");
     if (kind === "checkout") {
-      showContract(data);
       setStatus(status, data.message || "");
+      if (!data.existing) showSigning(data);
       return;
     }
     form.hidden = true;
@@ -485,35 +458,6 @@ document.getElementById("checkout-form").addEventListener("submit", async (event
     document.getElementById("success-copy").textContent = data.message || "The date is not reserved.";
     document.getElementById("quote-reference").textContent = data.quoteNumber || "";
     setStatus(status, "");
-  } catch (error) {
-    setStatus(status, error.message, true);
-  }
-});
-
-document.getElementById("sign-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const status = document.getElementById("sign-status");
-  setStatus(status, "Signing…");
-  try {
-    const response = await fetch("/api/wedding/sign", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        contractToken,
-        signatureName: form.signatureName.value.trim(),
-      }),
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "Could not sign that contract.");
-    form.hidden = true;
-    if (data.dateOnHold) {
-      document.getElementById("contract-lead").textContent = data.message;
-      return;
-    }
-    showPayment(data.paymentPortalUrl);
-    setStatus(status, data.message || "Contract signed.");
-    if (data.paymentPortalUrl) window.location.assign(data.paymentPortalUrl);
   } catch (error) {
     setStatus(status, error.message, true);
   }
@@ -533,3 +477,4 @@ renderBar();
 renderAddOns();
 renderSummary();
 loadMonth().catch((error) => setStatus(calStatus, error.message, true));
+openContractFromLink();

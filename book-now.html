@@ -271,22 +271,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <p>Reference: <strong id="quote-reference"></strong></p>
           </div>
         </div>
-        <div class="box" id="contract-panel" hidden>
-          <h2>Event contract</h2>
-          <p class="fine" id="contract-lead">Read the contract, then type your name to sign. Signing opens the deposit payment portal.</p>
-          <pre class="contract-body" id="contract-body" tabindex="0" aria-label="Event contract"></pre>
-          <p id="contract-deposit"></p>
-          <form class="form-grid" id="sign-form">
-            <label>Type your full name to sign<input name="signatureName" required minlength="2" autocomplete="name"></label>
-            <button type="submit" class="btn" id="submit-sign">Sign contract</button>
-            <p class="status" id="sign-status" role="status"></p>
-          </form>
-          <div id="payment-panel" hidden>
-            <h2>Payment portal</h2>
-            <p id="payment-copy">The deposit is due on the payment portal. Card and bank payment use Stripe test mode. A live card is not charged.</p>
-            <p><a class="btn" id="payment-link" href="https://crm.stonehouse.io" target="_blank" rel="noopener">Open the payment portal</a></p>
-          </div>
-        </div>
         <div class="box folds">
           <details>
             <summary>Service fee and tax</summary>
@@ -309,6 +293,48 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <div class="actions">
           <button type="button" class="btn btn-secondary" data-back="4">Back</button>
         </div>
+      </section>
+
+      <section class="signing" id="signing" hidden>
+        <header class="step-head">
+          <ol class="sign-steps" id="sign-steps"></ol>
+          <h1 id="sign-title" tabindex="-1">Sign your <em>contract</em></h1>
+          <p id="sign-lead"></p>
+        </header>
+        <dl class="box facts" id="contract-facts"></dl>
+        <p class="hold-rule" id="sign-hold" hidden></p>
+
+        <div class="box sign-done" id="sign-done" hidden>
+          <p class="signature" id="done-signature"></p>
+          <p class="fine" id="done-meta"></p>
+          <div id="done-next"></div>
+          <div class="action-pair">
+            <a class="btn" id="payment-link" href="https://crm.stonehouse.io" hidden>Pay the deposit</a>
+            <button type="button" class="btn btn-secondary" data-print>Print or save a copy</button>
+          </div>
+        </div>
+
+        <article class="paper" id="paper" aria-label="Event contract">
+          <div id="paper-summary"></div>
+          <div class="paper-terms" id="paper-terms" tabindex="0" role="region" aria-label="Terms and conditions"></div>
+          <div id="paper-added"></div>
+        </article>
+
+        <form class="box sign-form" id="sign-form" novalidate>
+          <h2>Your signature</h2>
+          <label class="check"><input type="checkbox" name="mediaOptOut"><span><strong>Photo and video opt-out (optional).</strong> Section 28 lets Stone House share photos and video from your event. Check this if you do not agree to that. It can only be done now, when you sign.</span></label>
+          <label class="check"><input type="checkbox" name="agreed"><span>I have read this contract and agree to it. My typed name below is my signature.</span></label>
+          <label class="sign-name">Type your first and last name<input name="signatureName" autocomplete="name" maxlength="120"></label>
+          <div class="sign-line" aria-hidden="true"><span class="signature" id="signature-preview"></span><span id="sign-date"></span></div>
+          <p class="status" id="sign-status" role="status"></p>
+          <div class="actions">
+            <button type="button" class="btn btn-secondary" id="sign-back">Change my booking</button>
+            <div class="action-pair">
+              <button type="button" class="btn btn-secondary" data-print>Print</button>
+              <button type="submit" class="btn" id="submit-sign">Sign contract</button>
+            </div>
+          </div>
+        </form>
       </section>
     </div>
 
