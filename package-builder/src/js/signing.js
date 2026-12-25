@@ -1,4 +1,5 @@
 import { contractFacts, contractHTML } from "./contract-view.js";
+import { track } from "./tracking.js";
 
 const TOKEN_KEY = "stonehouse-contract";
 const TITLES = {
@@ -250,6 +251,7 @@ function goToPayment({ contractToken, paymentPortalUrl }) {
   $("done-next").append(note);
   setTimeout(() => {
     // Back from the payment page then reopens this signed contract.
+    track("bn_go_to_payment");
     history.replaceState(null, "", `#contract=${contractToken}`);
     location.assign(paymentPortalUrl);
   }, 3000);

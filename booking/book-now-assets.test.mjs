@@ -30,7 +30,7 @@ for (const page of ["book-now.html", "book-now-pamphlet.html"]) {
 }
 
 test("the Book Now script modules are not redirected", () => {
-  for (const path of ["package-builder.js", "pricing-page-data.js", "signing.js", "contract-view.js"]) {
+  for (const path of ["package-builder.js", "pricing-page-data.js", "signing.js", "contract-view.js", "tracking.js"]) {
     assert.equal(redirectFor(`/package-builder/src/js/${path}`), undefined);
   }
 });

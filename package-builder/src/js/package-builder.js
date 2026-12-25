@@ -2,6 +2,7 @@ import { CHANGE_RULES, PRICING_PAGE, buildEstimate, formatUSD, hourLabel, isSatu
 import { readProposal } from "./proposal-link.js";
 import { openContractFromLink, openHoldFromLink, savedContractToken, showSigning } from "./signing.js";
 import { escapeHtml } from "./contract-view.js";
+import { startTracking, track } from "./tracking.js";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 // The add-ons page (data-step="4") is put away for now. Set to true to bring it back.
@@ -390,7 +391,9 @@ grid.addEventListener("click", (event) => {
   const button = event.target.closest("[data-date]");
   if (!button || button.disabled) return;
   const item = state.dates.get(button.dataset.date);
-  if (item) selectDate(item);
+  if (!item) return;
+  selectDate(item);
+  track("date_picked", { picked_date: item.date, date_status: item.state === "hold" ? "hold" : "open" });
 });
 
 function setGuestCount(value) {
@@ -663,4 +666,4 @@ async function start() {
   if (hold) await startFromHold(hold);
 }
 
-loadMonth().catch((error) => setStatus(calStatus, error.message, true)).then(start).catch((error) => setStatus(calStatus, error.message, true));
+loadMonth().catch((error) => setStatus(calStatus, error.message, true)).then(start).catch((error) => setStatus(calStatus, error.message, true)).finally(startTracking);
