@@ -90,10 +90,12 @@ const server = http.createServer(async (req, res) => {
       fs.createReadStream(file).pipe(res);
       return;
     }
-    if ((pathname === "/api/wedding/quote" || pathname === "/api/wedding/checkout") && req.method === "POST") {
+    if ((pathname === "/api/wedding/quote" || pathname === "/api/wedding/checkout" || pathname === "/api/wedding/sign") && req.method === "POST") {
       const handler = pathname.endsWith("/checkout")
         ? (await import("../api/wedding/checkout.js")).default
-        : (await import("../api/wedding/quote.js")).default;
+        : pathname.endsWith("/sign")
+          ? (await import("../api/wedding/sign.js")).default
+          : (await import("../api/wedding/quote.js")).default;
       const body = await readBody(req);
       req.body = body ? JSON.parse(body) : {};
       const fakeRes = {

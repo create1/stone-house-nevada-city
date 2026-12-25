@@ -83,7 +83,7 @@ function renderSummary() {
   document.getElementById("summary-date-dock").textContent = dateLabel;
   document.getElementById("summary-total-dock").textContent = totalLabel;
   document.getElementById("summary-deposit").textContent = quote
-    ? `Venue deposit to secure the date: ${money(quote.deposit)}`
+    ? "The contract deposit is 50% of the contract total. The date is not reserved until that deposit is paid."
     : "";
   const lines = document.getElementById("quote-lines");
   if (!quote) {
@@ -231,7 +231,7 @@ function renderReview() {
   if (quote.serviceFee) lines.push(`Service fee ${money(quote.serviceFee)}`);
   if (quote.salesTax) lines.push(`Sales tax ${money(quote.salesTax)}`);
   lines.push(`Estimated total ${money(quote.totals.grandTotal)}`);
-  lines.push(`Venue deposit ${money(quote.deposit)}`);
+  lines.push("Contract deposit: 50% of the contract total, due after signing");
   document.getElementById("review-list").innerHTML = lines.map((line) => `<div>${line}</div>`).join("");
 }
 
@@ -347,12 +347,34 @@ document.getElementById("next-month").addEventListener("click", async () => {
   try { await loadMonth(); } catch (error) { setStatus(calStatus, error.message, true); }
 });
 
+let contractToken = "";
+
+function showPayment(url) {
+  const panel = document.getElementById("payment-panel");
+  const link = document.getElementById("payment-link");
+  if (!url) return;
+  link.href = url;
+  panel.hidden = false;
+}
+
+function showContract(data) {
+  contractToken = data.contractToken || "";
+  document.getElementById("checkout-form").hidden = true;
+  document.getElementById("contract-panel").hidden = false;
+  document.getElementById("contract-body").textContent = data.contractBody || "";
+  document.getElementById("contract-deposit").textContent = data.deposit
+    ? `Deposit due after signing: ${money(data.deposit)}`
+    : "";
+  document.getElementById("sign-form").hidden = data.contractStatus === "signed";
+  if (data.paymentPortalUrl) showPayment(data.paymentPortalUrl);
+}
+
 document.getElementById("checkout-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = event.currentTarget;
   const kind = event.submitter?.dataset.kind === "quote" ? "quote" : "checkout";
   const status = document.getElementById("checkout-status");
-  setStatus(status, kind === "checkout" ? "Sending checkout…" : "Sending quote…");
+  setStatus(status, kind === "checkout" ? "Opening the contract…" : "Sending quote…");
   try {
     const response = await fetch(kind === "checkout" ? "/api/wedding/checkout" : "/api/wedding/quote", {
       method: "POST",
@@ -369,12 +391,42 @@ document.getElementById("checkout-form").addEventListener("submit", async (event
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Could not send that request.");
+    if (kind === "checkout") {
+      showContract(data);
+      setStatus(status, data.message || "");
+      return;
+    }
     form.hidden = true;
     document.getElementById("success").hidden = false;
-    document.getElementById("success-title").textContent = kind === "checkout" ? "Checkout request received" : "Quote request received";
+    document.getElementById("success-title").textContent = "Quote request received";
     document.getElementById("success-copy").textContent = data.message || "The date is not reserved.";
     document.getElementById("quote-reference").textContent = data.quoteNumber || "";
     setStatus(status, "");
+  } catch (error) {
+    setStatus(status, error.message, true);
+  }
+});
+
+document.getElementById("sign-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const status = document.getElementById("sign-status");
+  setStatus(status, "Signing…");
+  try {
+    const response = await fetch("/api/wedding/sign", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        contractToken,
+        signatureName: form.signatureName.value.trim(),
+      }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Could not sign that contract.");
+    form.hidden = true;
+    showPayment(data.paymentPortalUrl);
+    setStatus(status, data.message || "Contract signed.");
+    if (data.paymentPortalUrl) window.location.assign(data.paymentPortalUrl);
   } catch (error) {
     setStatus(status, error.message, true);
   }

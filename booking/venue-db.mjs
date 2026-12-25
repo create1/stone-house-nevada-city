@@ -8,7 +8,7 @@ import {
   validateBooking,
 } from "./availability.mjs";
 
-const LOCK_KEY = 87236401;
+export const LOCK_KEY = 87236401;
 let pool;
 
 export function venueDatabaseUrl() {
@@ -19,7 +19,7 @@ export function venueDatabaseUrl() {
   ).trim();
 }
 
-function getPool() {
+export function getPool() {
   const connectionString = venueDatabaseUrl();
   if (!connectionString) {
     const error = new Error("Venue Marketing database is not configured.");
@@ -59,7 +59,7 @@ function eachSpan(from, to) {
   return count;
 }
 
-async function loadBlockingEvents(client, from, to) {
+export async function loadBlockingEvents(client, from, to) {
   const { rows } = await client.query(
     `select
        status,

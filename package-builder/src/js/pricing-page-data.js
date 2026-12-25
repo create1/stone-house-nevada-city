@@ -159,7 +159,7 @@ export function isSaturday(iso) {
 }
 
 export function formatUSD(amount) {
-  return `$${Number(amount || 0).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+  return `$${Number(amount || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 function roundMoney(amount) {

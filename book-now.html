@@ -210,7 +210,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <section class="panel" data-step="5">
         <div class="section">
           <h2>Checkout</h2>
-          <p class="section-lead">Checkout is the main way to continue. A 50% deposit of the venue hire secures the date once it is paid. Card payment is not connected yet, so checkout sends the request to bookings and does not reserve the date. You can request a quote instead.</p>
+          <p class="section-lead">Checkout opens the Stone House contract. Type your name to sign it, then pay the deposit on the payment portal. The date is not reserved until the deposit is received. You can request a quote instead.</p>
           <div class="review-list" id="review-list"></div>
           <form class="form-grid" id="checkout-form">
             <label>Name<input name="name" required minlength="2"></label>
@@ -227,6 +227,22 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <h3 id="success-title">Request received</h3>
             <p id="success-copy"></p>
             <p>Reference: <strong id="quote-reference"></strong></p>
+          </div>
+          <div id="contract-panel" hidden>
+            <h3>Event contract</h3>
+            <p class="section-lead">This is the Stone House contract from Command Center. Read it, then type your name to sign. Signing opens the deposit payment portal.</p>
+            <pre class="contract-body" id="contract-body"></pre>
+            <p class="quote-deposit" id="contract-deposit"></p>
+            <form class="form-grid" id="sign-form">
+              <label>Type your full name to sign<input name="signatureName" required minlength="2" autocomplete="name"></label>
+              <button type="submit" class="btn" id="submit-sign">Sign contract</button>
+              <p class="status" id="sign-status" role="status"></p>
+            </form>
+            <div id="payment-panel" hidden>
+              <h3>Payment portal</h3>
+              <p id="payment-copy">The deposit is due on the payment portal. Card and bank payment use Stripe test mode. A live card is not charged.</p>
+              <p><a class="btn" id="payment-link" href="https://crm.stonehouse.io" target="_blank" rel="noopener">Open the payment portal</a></p>
+            </div>
           </div>
         </div>
         <div class="actions">
