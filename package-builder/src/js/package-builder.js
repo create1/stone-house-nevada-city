@@ -213,6 +213,9 @@ function selectDate(item) {
   closeContract();
   if (!isWeekday(item) && state.menu === "outside") Object.assign(state, emptyCatering());
   document.getElementById("price-reveal").hidden = false;
+  document.getElementById("outside-note").textContent = isWeekday(item)
+    ? "Want your own food caterer? Pay a $1,000 outside catering fee to bring them in. No kitchen use."
+    : "Bringing in your own food caterer for a $1,000 fee is available on weekday dates only.";
   document.getElementById("selected-date-label").textContent = dateLabel(item.date);
   document.getElementById("venue-price").textContent = money(venueRateForISO(item.date));
   document.getElementById("hold-note").hidden = item.state !== "hold";
@@ -244,6 +247,7 @@ function photoCard(pick, item, price, unit, selected) {
       <span class="card-name">${item.name}</span>
       <span class="card-price">${price} <small>${unit}</small></span>
       ${item.description ? `<span class="card-text">${item.description}</span>` : ""}
+      ${item.examples ? `<span class="card-examples"><span class="card-examples-title">Example dishes</span>${item.examples.map((dish) => `<span class="card-example"><strong>${dish.name}</strong>${dish.text ? `<small>${dish.text}</small>` : ""}</span>`).join("")}</span>` : ""}
       ${item.includes ? `<span class="card-includes">${includes(item.includes)}</span>` : ""}
     </span>
   </button>`;
@@ -278,6 +282,7 @@ function choice(pick, label, selected, disabled) {
 }
 
 function renderCatering() {
+  setGuestCount(state.guestCount);
   const { catering } = PRICING_PAGE;
   document.getElementById("catering-lead").textContent = catering.lead;
   draw("protein-grid", catering.proteins.map((protein) => (
@@ -389,7 +394,10 @@ grid.addEventListener("click", (event) => {
 });
 
 function setGuestCount(value) {
-  const next = Math.min(300, Math.max(minimumGuests(), Math.round(Number(value) || 0)));
+  const max = state.proteins.length && !state.menu ? PRICING_PAGE.venue.seatedMaximumGuests : PRICING_PAGE.venue.maximumGuests;
+  document.getElementById("guest-count").max = String(max);
+  document.getElementById("guest-count-input").max = String(max);
+  const next = Math.min(max, Math.max(minimumGuests(), Math.round(Number(value) || 0)));
   state.guestCount = next;
   document.getElementById("guest-count").value = String(next);
   document.getElementById("guest-count-input").value = String(next);

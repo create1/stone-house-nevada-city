@@ -68,3 +68,10 @@ test("event details keep known fields only and need a phone number", () => {
   assert.deepEqual(details, { phone: "530-555-0100", guestCount: "90", notes: "Hi" });
   assert.match(summary, /^Phone: 530-555-0100\nGuest count: 90\nAnything else: Hi$/);
 });
+
+test("a seated meal is limited to 150 guests; a cocktail party is not", async () => {
+  const { buildEstimate } = await import("../package-builder/src/js/pricing-page-data.js");
+  const venue = { date: "2027-05-03" };
+  assert.equal(buildEstimate({ guestCount: 200, venue, catering: { proteins: ["chicken"], style: "buffet" } }).maximumGuests, 150);
+  assert.equal(buildEstimate({ guestCount: 200, venue, catering: { menu: "cocktail" } }).maximumGuests, 300);
+});

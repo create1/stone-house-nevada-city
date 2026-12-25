@@ -36,6 +36,9 @@ export const PRICING_PAGE = {
       image: "/assets/stone-house-nevada-city-penthouse-kitchen-suite.jpg",
     },
     saturdayMinimumGuests: 80,
+    maximumGuests: 300,
+    // Family style, buffet, and plated. A cocktail party is standing, so it is not limited by this.
+    seatedMaximumGuests: 150,
     // Whole hours on a 24-hour clock; 24 is midnight.
     hours: { included: 12, extraRate: 1000, start: 11, end: 23, starts: [10, 11, 12, 13, 14], ends: [20, 21, 22, 23, 24] },
     depositRate: 0.5,
@@ -55,6 +58,11 @@ export const PRICING_PAGE = {
         description: "Seasonal vegetarian entrée.",
         includes: ["Vegetarian entrée", ...DINNER_INCLUDES],
         image: "/assets/images/per-protein/vegan.jpg",
+        examples: [
+          { name: "Thai green curry", text: "With eggplant, cauliflower, and basmati" },
+          { name: "Handmade agnolotti", text: "" },
+          { name: "Potato gnocchi", text: "" },
+        ],
       },
       {
         id: "chicken",
@@ -64,6 +72,10 @@ export const PRICING_PAGE = {
         description: "Chicken entrée.",
         includes: ["Chicken entrée", "Vegetarian option", ...DINNER_INCLUDES],
         image: "/assets/images/per-protein/chicken.jpg",
+        examples: [
+          { name: "Za’atar chicken", text: "With roasted garlic jus" },
+          { name: "Plated: Za’atar chicken", text: "With farro, butternut squash, and wild mushrooms" },
+        ],
       },
       {
         id: "fish",
@@ -73,6 +85,10 @@ export const PRICING_PAGE = {
         description: "Fish entrée.",
         includes: ["Fish entrée", "Vegetarian option", ...DINNER_INCLUDES],
         image: "/assets/images/per-protein/fish.jpg",
+        examples: [
+          { name: "Roasted salmon", text: "With lemon chive butter" },
+          { name: "Plated: Seared seabass", text: "With roasted cauliflower, tomato, olive, and garlic" },
+        ],
       },
       {
         id: "steak",
@@ -82,6 +98,11 @@ export const PRICING_PAGE = {
         description: "Steak entrée.",
         includes: ["Steak entrée", "Vegetarian option", ...DINNER_INCLUDES],
         image: "/assets/images/per-protein/steak.jpg",
+        examples: [
+          { name: "Flat iron steak", text: "With grilled peppers and chimichurri" },
+          { name: "Beef short ribs", text: "With gremolata" },
+          { name: "Plated: Filet of beef", text: "With potato Gruyère gratin and red wine sauce" },
+        ],
       },
     ],
     styles: [
@@ -339,6 +360,7 @@ export function buildEstimate(cart) {
   const salesTax = Math.round(Math.round((foodAndBeverage + serviceFee + taxableVenue) * 100) * (fees.salesTaxRate * 100) / 100) / 100;
   return {
     guestCount,
+    maximumGuests: proteins.length ? venue.seatedMaximumGuests : venue.maximumGuests,
     lines,
     venue: { cost: venueCost, name: venue.name },
     hours,

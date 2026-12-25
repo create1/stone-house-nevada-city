@@ -108,6 +108,9 @@ export async function handleWeddingRequest(req, res, kind) {
     }
     const quote = buildEstimate(cart);
     if (!quote) return res.status(400).json({ error: 'Choose a date first.' });
+    if (pricedPerGuest(quote) && quote.guestCount > quote.maximumGuests) {
+      return res.status(400).json({ error: `Seated meals are limited to ${quote.maximumGuests} guests.` });
+    }
 
     if (!process.env.RESEND_API_KEY) {
       console.error('RESEND_API_KEY is not set');
