@@ -10,7 +10,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Book Now | Stone House Nevada City</title>
-<meta name="description" content="Check a wedding date at Stone House Nevada City, see the pamphlet price, and checkout or request a quote.">
+<meta name="description" content="Check a wedding date at Stone House Nevada City, see the pamphlet price, and checkout or save your proposal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
@@ -22,7 +22,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Stone House Nevada City">
 <meta property="og:title" content="Book Now | Stone House Nevada City">
-<meta property="og:description" content="Check your date, see the wedding pamphlet price, and checkout or request a quote.">
+<meta property="og:description" content="Check your date, see the wedding pamphlet price, and checkout or save your proposal.">
 <meta property="og:url" content="https://www.stonehouse.io/book-now">
 <meta property="og:image" content="https://www.stonehouse.io/assets/images/wedding-pamphlet/hero-courtyard-ceremony-1280w.jpg">
 <meta name="theme-color" content="#9a7d42">
@@ -112,7 +112,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <p class="hold-note" id="saturday-note" hidden>Saturday bookings are for at least 80 adult guests.</p>
           </div>
           <div class="actions">
-            <button type="button" class="btn btn-secondary" id="to-catering" disabled>Build an estimate first</button>
+            <button type="button" class="btn btn-secondary" id="to-catering" disabled>Add Catering</button>
             <button type="button" class="btn" id="venue-only" disabled>Book the venue now</button>
           </div>
         </div>
@@ -162,7 +162,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <div class="box">
           <h2>Style of service</h2>
           <div class="option-grid" id="style-grid"></div>
-          <p class="fine">Family style, buffet, and plated include china, stemware, and silverware, plus coffee, hot tea, iced tea, and lavender lemonade.</p>
+          <p class="fine">Family style, buffet, and plated include china, stemware, silverware, and cloth napkins, plus coffee, hot tea, iced tea, and lavender lemonade. Tablecloths are not included.</p>
         </div>
         <div class="box" id="catering-addons"></div>
         <div class="box" id="catering-other"></div>
@@ -253,7 +253,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <section class="panel" data-step="5">
         <header class="step-head">
           <h1>Review and <em>checkout</em></h1>
-          <p id="checkout-lead">Checkout opens the Stone House contract to sign, then the deposit payment. You can request a quote instead.</p>
+          <p id="checkout-lead">Checkout opens the Stone House contract to sign, then the deposit payment. You can save your proposal instead.</p>
         </header>
         <div class="box">
           <h2>Your event</h2>
@@ -264,16 +264,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <label>Email<input name="email" type="email" required autocomplete="email"></label>
             <p class="fine">We email your contract, and any news about a hold on your date.</p>
             <div class="action-pair">
-              <button type="submit" class="btn" id="submit-checkout" data-kind="checkout">Continue to contract</button>
-              <button type="submit" class="btn btn-secondary" id="submit-quote" data-kind="quote">Request a quote</button>
+              <button type="submit" class="btn" id="submit-checkout">Continue to contract</button>
+              <button type="button" class="btn btn-secondary" data-save>Save Proposal</button>
             </div>
             <p class="status" id="checkout-status" role="status"></p>
           </form>
-          <div id="success" hidden>
-            <h2 id="success-title">Request received</h2>
-            <p id="success-copy"></p>
-            <p>Reference: <strong id="quote-reference"></strong></p>
-          </div>
         </div>
         <div class="box">
           <h2>What you can change after you book</h2>
@@ -286,7 +281,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           </details>
           <details>
             <summary>Guest count and children</summary>
-            <p>Saturday bookings are for at least 80 adult guests. Your final count is due 7 business days before your event.</p>
+            <p>Saturday bookings are for at least 80 adult guests. Your final count is due 14 days before your event.</p>
             <p>Ages 0–2 are free. A kids portion is available for 50% of the adult price. Children still count toward capacity.</p>
           </details>
           <details>
@@ -381,14 +376,31 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <strong id="summary-total" aria-live="polite">$0</strong>
       </div>
       <p class="quote-deposit" id="summary-deposit"></p>
+      <button type="button" class="btn quote-save" data-save disabled>Save Proposal</button>
     </aside>
   </div>
 </div>
+  <dialog class="save-dialog" id="save-dialog" aria-labelledby="save-title">
+    <form id="save-form" class="form-grid">
+      <h2 id="save-title">Save your <em>proposal</em></h2>
+      <p class="fine">We email you a private link that opens your proposal again. Saving does not reserve the date.</p>
+      <div class="save-fields" id="save-fields">
+        <label>Name<input name="name" required minlength="2" maxlength="120" autocomplete="name"></label>
+        <label>Email<input name="email" type="email" required maxlength="200" autocomplete="email"></label>
+      </div>
+      <p class="status" id="save-status" role="status"></p>
+      <div class="action-pair">
+        <button type="submit" class="btn" id="submit-save">Save Proposal</button>
+        <button type="button" class="btn btn-secondary" id="save-close">Cancel</button>
+      </div>
+    </form>
+  </dialog>
 </main>
 
 <div class="summary">
   <span id="summary-date-dock">Select a date</span>
   <strong id="summary-total-dock">$0</strong>
+  <button type="button" class="btn" data-save disabled>Save Proposal</button>
 </div>
 
 <div class="footer-quote sh-pattern sh-pattern--dense">

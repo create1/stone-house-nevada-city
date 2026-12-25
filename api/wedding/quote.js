@@ -1,13 +1,15 @@
 /**
- * Wedding quote and checkout requests.
- * Emails bookings via Resend. Neither request reserves the date.
+ * Saved proposals (and checkout requests).
+ * Emails the client and bookings via Resend. Neither request reserves the date.
  */
 
 import { Resend } from 'resend';
 import { availabilityApiAllowed } from '../../booking/availability.mjs';
 import { escapeHtml, senderAddress } from '../../booking/contract-mail.mjs';
 import { pricedPerGuest } from '../../booking/contract-db.mjs';
+import { siteUrl } from '../../booking/hold-line.mjs';
 import { buildEstimate, CHANGE_RULES, formatUSD, isSaturday, PRICING_PAGE } from '../../package-builder/src/js/pricing-page-data.js';
+import { proposalHash } from '../../package-builder/src/js/proposal-link.js';
 
 function formatEventDate(value) {
   const iso = String(value || '').slice(0, 10);
@@ -31,7 +33,7 @@ function row(label, value, sub) {
   </tr>`;
 }
 
-export function buildRequestEmail({ cart, contact, quoteNumber, kind }) {
+export function buildRequestEmail({ cart, contact, quoteNumber, kind, link }) {
   const quote = buildEstimate(cart);
   const eventDate = formatEventDate(cart?.venue?.date);
   const checkout = kind === 'checkout';
@@ -56,10 +58,10 @@ export function buildRequestEmail({ cart, contact, quoteNumber, kind }) {
     checkout ? row('Deposit', money(quote.deposit), '50% of the quote before sales tax. The date is secured when the deposit is paid.') : '',
   ].join('');
 
-  const title = checkout ? `Checkout request — ${escapeHtml(contact.name)}` : `Quote request — ${escapeHtml(contact.name)}`;
+  const title = checkout ? `Checkout request — ${escapeHtml(contact.name)}` : `Saved proposal — ${escapeHtml(contact.name)}`;
   const intro = checkout
     ? 'This checkout request does not reserve the date. Card payment is not connected yet. A 50% deposit secures the date once it is paid.'
-    : 'This quote request does not reserve the date.';
+    : 'Saving a proposal does not reserve the date.';
 
   return `<!DOCTYPE html>
 <html><body style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;padding:20px;color:#333;background:#f5f5f5;">
@@ -69,6 +71,8 @@ export function buildRequestEmail({ cart, contact, quoteNumber, kind }) {
   </div>
   <div style="background:#fff;border:1px solid #ddd;border-top:none;padding:28px;border-radius:0 0 8px 8px;">
     <p>${intro}</p>
+    ${link ? `<p><a href="${escapeHtml(link)}" style="display:inline-block;background:#8a6a2c;color:#fff;padding:12px 20px;text-decoration:none">Open your proposal</a></p>
+    <p>This link is private to you, so please don’t forward it.</p>` : ''}
     <table width="100%" cellpadding="0" cellspacing="0">${rows}</table>
     <h2 style="font-size:1.05rem;margin:28px 0 8px;">What you can change after you book</h2>
     <ul style="padding-left:18px;line-height:1.55;">${CHANGE_RULES.map(([title, rule]) => `<li style="margin-bottom:6px;"><strong>${title}:</strong> ${rule}</li>`).join('')}</ul>
@@ -106,7 +110,7 @@ export async function handleWeddingRequest(req, res, kind) {
       return res.status(500).json({ error: 'Email service not configured.' });
     }
 
-    const quoteNumber = `${kind === 'checkout' ? 'WC' : 'WQ'}-${Date.now().toString(36).toUpperCase()}`;
+    const quoteNumber = `${kind === 'checkout' ? 'WC' : 'SP'}-${Date.now().toString(36).toUpperCase()}`;
     const eventDate = formatEventDate(cart.venue.date);
     const resend = new Resend(process.env.RESEND_API_KEY);
     const fromAddress = senderAddress();
@@ -116,7 +120,7 @@ export async function handleWeddingRequest(req, res, kind) {
     const html = buildRequestEmail({ cart, contact, quoteNumber, kind });
     const subject = kind === 'checkout'
       ? `Checkout request: ${contact.name} — ${money(quote.deposit)} deposit — ${eventDate}`
-      : `Quote request: ${contact.name} — ${money(quote.totals.grandTotal)} — ${eventDate}`;
+      : `Proposal saved: ${contact.name} — ${money(quote.totals.grandTotal)} — ${eventDate}`;
 
     const adminResult = await resend.emails.send({
       from: fromAddress,
@@ -130,14 +134,20 @@ export async function handleWeddingRequest(req, res, kind) {
       return res.status(500).json({ error: `Email failed: ${adminResult.error.message || JSON.stringify(adminResult.error)}` });
     }
 
-    await resend.emails.send({
+    const link = kind === 'checkout' ? '' : siteUrl(host, proposalHash({ cart, contact }));
+    const clientResult = await resend.emails.send({
       from: fromAddress,
       to: contact.email,
+      reply_to: adminEmails[0],
       subject: kind === 'checkout'
         ? `Your Stone House checkout request ${quoteNumber}`
-        : `Your Stone House quote request ${quoteNumber}`,
-      html,
-    }).catch((err) => console.error('Customer email error:', err));
+        : `Your saved Stone House proposal for ${eventDate}`,
+      html: buildRequestEmail({ cart, contact, quoteNumber, kind, link }),
+    });
+    if (clientResult.error) {
+      console.error('Customer email error:', clientResult.error.message);
+      return res.status(500).json({ error: 'We could not email your link. Check the address and try again.' });
+    }
 
     return res.status(200).json({
       success: true,
@@ -146,7 +156,7 @@ export async function handleWeddingRequest(req, res, kind) {
       reserved: false,
       message: kind === 'checkout'
         ? 'Checkout request received. The date is not reserved until the deposit is paid.'
-        : 'Quote request received. The date is not reserved.',
+        : `Proposal saved. We emailed a link to ${contact.email}.`,
     });
   } catch (error) {
     console.error('Wedding request error:', error.message, error);

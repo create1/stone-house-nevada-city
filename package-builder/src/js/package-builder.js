@@ -1,4 +1,5 @@
 import { CHANGE_RULES, PRICING_PAGE, buildEstimate, formatUSD, isSaturday, venueRateForISO } from "./pricing-page-data.js";
+import { readProposal } from "./proposal-link.js";
 import { openContractFromLink, openHoldFromLink, savedContractToken, showSigning } from "./signing.js";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -111,6 +112,7 @@ function renderSummary() {
     ? onHold() ? `Deposit ${money(quote.deposit)}, 50% of the quote before tax. Nothing is due until your date is confirmed.`
     : `Deposit ${money(quote.deposit)}, 50% of the quote before tax. The date is not reserved until the deposit is paid.`
     : "";
+  document.querySelectorAll("button[data-save]").forEach((button) => { button.disabled = !quote; });
   const lines = document.getElementById("quote-lines");
   if (!quote) {
     lines.innerHTML = `<p class="quote-empty">Choose a date to see the venue price and running total.</p>`;
@@ -312,7 +314,7 @@ function renderReview() {
   if (!quote) return;
   document.getElementById("checkout-lead").textContent = onHold()
     ? "Another party has a hold on this date. After you sign your contract, they have 24 hours to sign theirs. You pay nothing until your date is confirmed."
-    : "Next, you sign your contract and pay the deposit. You can request a quote instead.";
+    : "Next, you sign your contract and pay the deposit. You can save your proposal instead.";
   document.getElementById("review-list").innerHTML = `
     <div class="quote-line"><span>${eventLabel(quote)}${isSaturday(state.selected.date) ? `<small>Saturday minimum: ${PRICING_PAGE.venue.saturdayMinimumGuests} guests</small>` : ""}</span></div>
     ${lineRows(quote)}
@@ -422,47 +424,79 @@ document.getElementById("next-month").addEventListener("click", async () => {
   try { await loadMonth(); } catch (error) { setStatus(calStatus, error.message, true); }
 });
 
-/** After a change the success note no longer matches. The contract token is kept, so checkout updates the same contract. */
+/** Clears the last checkout message. The contract token is kept, so checkout updates the same contract. */
 function closeContract() {
-  document.getElementById("checkout-form").hidden = false;
-  document.getElementById("success").hidden = true;
   setStatus(document.getElementById("checkout-status"), "");
+}
+
+function contactFrom(form) {
+  return { name: form.elements.name.value.trim(), email: form.elements.email.value.trim() };
+}
+
+async function postBooking(path, payload) {
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Could not send that request.");
+  return data;
 }
 
 document.getElementById("checkout-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = event.currentTarget;
-  const kind = event.submitter?.dataset.kind === "quote" ? "quote" : "checkout";
   const status = document.getElementById("checkout-status");
-  setStatus(status, kind === "checkout" ? "Opening the contract…" : "Sending quote…");
+  setStatus(status, "Opening the contract…");
   try {
-    const response = await fetch(kind === "checkout" ? "/api/wedding/checkout" : "/api/wedding/quote", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        contractToken: savedContractToken(),
-        holdToken: state.holdToken,
-        cart: cartPayload(),
-        contact: {
-          name: form.name.value.trim(),
-          email: form.email.value.trim(),
-        },
-      }),
+    const data = await postBooking("/api/wedding/checkout", {
+      contractToken: savedContractToken(),
+      holdToken: state.holdToken,
+      cart: cartPayload(),
+      contact: contactFrom(form),
     });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "Could not send that request.");
-    if (kind === "checkout") {
-      setStatus(status, data.message || "");
-      if (!data.existing) showSigning(data);
-      return;
-    }
-    form.hidden = true;
-    document.getElementById("success").hidden = false;
-    document.getElementById("success-title").textContent = "Quote request received";
-    document.getElementById("success-copy").textContent = data.message || "The date is not reserved.";
-    document.getElementById("quote-reference").textContent = data.quoteNumber || "";
-    setStatus(status, "");
+    setStatus(status, data.message || "");
+    if (!data.existing) showSigning(data);
   } catch (error) {
+    setStatus(status, error.message, true);
+  }
+});
+
+const saveDialog = document.getElementById("save-dialog");
+const saveForm = document.getElementById("save-form");
+
+function openSave() {
+  const known = contactFrom(document.getElementById("checkout-form"));
+  for (const [key, value] of Object.entries(known)) {
+    if (value) saveForm.elements[key].value = value;
+  }
+  document.getElementById("save-fields").hidden = false;
+  document.getElementById("submit-save").hidden = false;
+  document.getElementById("submit-save").disabled = false;
+  document.getElementById("save-close").textContent = "Cancel";
+  setStatus(document.getElementById("save-status"), "");
+  saveDialog.showModal();
+}
+
+document.querySelectorAll("button[data-save]").forEach((button) => button.addEventListener("click", openSave));
+document.getElementById("save-close").addEventListener("click", () => saveDialog.close());
+
+saveForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const status = document.getElementById("save-status");
+  const button = document.getElementById("submit-save");
+  button.disabled = true;
+  setStatus(status, "Saving…");
+  try {
+    const contact = contactFrom(saveForm);
+    const data = await postBooking("/api/wedding/quote", { cart: cartPayload(), contact });
+    document.getElementById("save-fields").hidden = true;
+    button.hidden = true;
+    document.getElementById("save-close").textContent = "Close";
+    setStatus(status, data.message);
+  } catch (error) {
+    button.disabled = false;
     setStatus(status, error.message, true);
   }
 });
@@ -502,7 +536,60 @@ async function startFromHold(hold) {
     : " Sign your contract to make it yours."}`;
 }
 
+/** Puts a saved proposal's choices back, keeping only ones still offered. */
+function applyChoices({ guestCount, catering, beverages, addOns }) {
+  const offered = PRICING_PAGE.catering;
+  const known = (items, id) => (items.some((item) => item.id === id) ? id : null);
+  Object.assign(state, {
+    guestCount,
+    menu: ["cocktail", "outside"].includes(catering.menu) ? catering.menu : null,
+    proteins: catering.proteins.filter((id) => known(offered.proteins, id)).slice(0, 2),
+    style: known(offered.styles, catering.style) || "familyStyle",
+    sides: catering.sides.filter((name) => offered.sides.options.includes(name)),
+    appetizers: catering.appetizers.filter((name) => offered.appetizers.options.includes(name)),
+    dessert: catering.dessert,
+    beverage: known(PRICING_PAGE.beverages.packages, beverages.package),
+    penthouse: addOns.penthouse === true,
+    floral: known(PRICING_PAGE.florals.packages, addOns.floral),
+    services: Object.fromEntries(PRICING_PAGE.services.items.filter((item) => addOns[item.id] === true).map((item) => [item.id, true])),
+  });
+}
+
+async function startFromProposal({ cart, name, email }) {
+  const { date } = cart.venue;
+  state.year = Number(date.slice(0, 4));
+  state.month = Number(date.slice(5, 7)) - 1;
+  applyChoices(cart);
+  await loadMonth();
+  const item = state.dates.get(date);
+  const form = document.getElementById("checkout-form");
+  form.elements.name.value = name;
+  form.elements.email.value = email;
+  const open = item && ["available", "hold", "weekend"].includes(item.state);
+  if (open) selectDate(item);
+  renderBar();
+  renderAddOns();
+  renderSummary();
+  if (open) {
+    showStep(5);
+    return;
+  }
+  const note = document.getElementById("own-hold");
+  note.hidden = false;
+  note.textContent = `${dateLabel(date)} is no longer open. Choose another date and your other choices stay as you saved them.`;
+}
+
+async function openProposalFromLink() {
+  if (!location.hash.startsWith("#proposal=")) return false;
+  const proposal = readProposal(location.hash);
+  history.replaceState(null, "", location.pathname + location.search);
+  if (proposal) await startFromProposal(proposal);
+  else setStatus(calStatus, "That proposal link is incomplete. Open it again from your email.", true);
+  return true;
+}
+
 async function start() {
+  if (await openProposalFromLink()) return;
   if (await openContractFromLink()) return;
   const hold = await openHoldFromLink();
   if (hold) await startFromHold(hold);

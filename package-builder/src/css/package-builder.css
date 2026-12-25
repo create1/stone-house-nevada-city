@@ -243,7 +243,6 @@ body.page-book-now footer .footer-bottom { border-top-color: rgba(154, 125, 66, 
 .review-list { display: grid; gap: 10px; }
 .review-list .quote-line { font-size: 0.96rem; }
 .review-list .is-total { font-weight: 500; color: var(--gll); }
-#success p { margin-top: 10px; line-height: 1.6; }
 
 /* Signing: the contract on its own, without the booking steps around it */
 .is-signing :is(.steps, .panel.active, .quote-panel, .summary) { display: none; }
@@ -396,3 +395,9 @@ body.page-book-now footer .footer-bottom { border-top-color: rgba(154, 125, 66, 
 @media (prefers-reduced-motion: reduce) {
   .bn-photo { transition: none; }
 }
+
+.quote-save { width: 100%; margin-top: 16px; }
+.summary .btn { flex-shrink: 0; }
+.save-dialog { width: min(460px, calc(100vw - 32px)); margin: auto; padding: 24px; background: #241f1b; color: var(--on-dark); border: 1px solid var(--line); }
+.save-dialog::backdrop { background: rgba(10, 8, 6, 0.72); }
+.save-dialog .save-fields { display: grid; gap: 12px; }
