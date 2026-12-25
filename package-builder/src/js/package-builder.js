@@ -99,7 +99,7 @@ function renderSteps() {
   document.getElementById("steps").innerHTML = STEP_LABELS.map((label, index) => {
     const step = index + 1;
     const cls = step === state.step ? "active" : step < state.step ? "done" : "";
-    return `<span class="step-pill ${cls}">${step}. ${label}</span>`;
+    return `<span class="step-pill ${cls}">${step}<span class="step-name">. ${label}</span></span>`;
   }).join("");
 }
 
@@ -119,7 +119,7 @@ function dayTag(item) {
   if (item.state === "booked") return "Booked";
   if (item.state === "hold") return "Hold";
   if (item.state === "past") return "Past";
-  if (item.price) return money(item.price);
+  if (item.price) return `$${item.price.toLocaleString("en-US")}`;
   return "";
 }
 

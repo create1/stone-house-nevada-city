@@ -71,16 +71,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 </div>
 
 <main>
-<section class="bn-hero">
-  <img src="/assets/images/wedding-pamphlet/hero-courtyard-ceremony-1280w.jpg" srcset="/assets/images/wedding-pamphlet/hero-courtyard-ceremony-640w.jpg 640w, /assets/images/wedding-pamphlet/hero-courtyard-ceremony-1280w.jpg 1280w" sizes="100vw" alt="A bride and groom at a white floral arch during an outdoor ceremony in the ivy-walled Courtyard">
-  <div class="bn-hero-copy">
-    <p class="bn-kicker">Wedding pricing pamphlet</p>
-    <h1>Book <em>Now</em></h1>
-    <p>You can book the venue now and add catering later if you want. Checkout is how you start. You can still ask for a quote.</p>
-    <p><a href="/book-now/pamphlet">See the pricing pamphlet</a></p>
-  </div>
-</section>
-
 <div class="page">
   <div class="builder-layout">
     <div class="builder-main">
@@ -88,13 +78,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
       <section class="panel active" data-step="1">
         <div class="section">
-          <h2>Check your date</h2>
-          <div class="booking-note">
-            <p><strong>Book the venue now.</strong> You can add Stone House catering later if you want. You do not have to choose catering to continue.</p>
-            <p><strong>Weekday outside catering is $1,000.</strong> On Monday through Friday, you can bring in an outside caterer for a $1,000 outside catering fee.</p>
-            <p>No kitchen use is allowed. Plates and table settings are included only if you use our catering. Rental options are available.</p>
-          </div>
-          <p class="section-lead">Venue rental is a 12-hour full building. Monday–Thursday $6,500. Friday and Sunday $8,500. Saturday $10,000. Confirmed bookings are unavailable. Holds are shown separately.</p>
+          <h1>Check your date</h1>
+          <p class="section-lead">You can book the venue now and add catering later if you want.</p>
           <div class="cal-nav">
             <button type="button" class="nav-btn" id="prev-month">Previous</button>
             <h3 id="month-label">Calendar</h3>
@@ -103,11 +88,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <div class="weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
           <div class="cal-grid" id="cal-grid" role="grid" aria-label="Availability calendar"></div>
           <div class="legend">
-            <span>Open weekday</span>
-            <span>Friday &amp; Sunday · $8,500</span>
-            <span>Saturday · $10,000</span>
-            <span>Hold</span>
-            <span>Booked</span>
+            <span class="key">Open weekday · $6,500</span>
+            <span class="key">Friday &amp; Sunday · $8,500</span>
+            <span class="key">Saturday · $10,000</span>
+            <span class="key key-hold">Hold</span>
+            <span class="key key-booked">Booked</span>
           </div>
           <p class="status" id="cal-status" role="status">Loading dates…</p>
           <div class="price-reveal" id="price-reveal" hidden>
@@ -130,6 +115,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <button type="button" class="btn" id="to-catering" disabled>See catering</button>
           </div>
         </div>
+        <div class="booking-note">
+          <p><strong>Book the venue now.</strong> You can add Stone House catering later if you want. You do not have to choose catering to continue.</p>
+          <p><strong>Weekday outside catering is $1,000.</strong> On Monday through Friday, you can bring in an outside caterer for a $1,000 outside catering fee.</p>
+          <p>No kitchen use is allowed. Plates and table settings are included only if you use our catering. Rental options are available.</p>
+        </div>
+        <p class="section-lead">Venue rental is a 12-hour full building. Monday–Thursday $6,500. Friday and Sunday $8,500. Saturday $10,000. Confirmed bookings are unavailable. Holds are shown separately. <a href="/book-now/pamphlet">See the pricing pamphlet</a>.</p>
       </section>
 
       <section class="panel" data-step="2">
