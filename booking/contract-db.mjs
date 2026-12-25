@@ -1,12 +1,12 @@
 import { randomBytes } from "node:crypto";
 import { buildEstimate, isSaturday, PRICING_PAGE } from "../package-builder/src/js/pricing-page-data.js";
-import { isISODate, pacificToday } from "./availability.mjs";
+import { isISODate, occupancyFromEvents, pacificToday } from "./availability.mjs";
 import {
   buildVenueContract,
   CONTRACT_SALES_TAX_RATE,
   CONTRACT_SERVICE_FEE_RATE,
 } from "./contract-document.mjs";
-import { getPool, LOCK_KEY } from "./venue-db.mjs";
+import { getPool, loadBlockingEvents, LOCK_KEY } from "./venue-db.mjs";
 
 function fail(message, status = 400) {
   const error = new Error(message);
@@ -45,6 +45,12 @@ export function paymentPortalUrl(token) {
   return `${portalOrigin()}/portal/${token}`;
 }
 
+/** True when someone else has a hold on the date. Their hold comes first, so no deposit is taken yet. */
+export async function heldByAnotherParty(client, date, ownEventId = null) {
+  const events = await loadBlockingEvents(client, date, date, ownEventId);
+  return occupancyFromEvents(events.filter((event) => event.status === "hold")).holdDates.has(date);
+}
+
 async function readPortal(token) {
   const response = await fetch(`${portalOrigin()}/api/portal/${token}`, {
     headers: { accept: "application/json" },
@@ -60,6 +66,12 @@ export async function signBookNowContract(token, signatureName) {
   if (!/^[a-f0-9]{32,64}$/i.test(token)) throw fail("Contract not found.", 404);
   const name = String(signatureName || "").trim();
   if (name.length < 2) throw fail("Type your name to sign.");
+  const contract = await getPool().query(
+    `select event_id, to_char(event_date, 'YYYY-MM-DD') as event_day from contracts where portal_token = $1`,
+    [token],
+  );
+  if (!contract.rows[0]) throw fail("Contract not found.", 404);
+  const dateOnHold = await heldByAnotherParty(getPool(), contract.rows[0].event_day, contract.rows[0].event_id);
   const response = await fetch(`${portalOrigin()}/api/portal/${token}`, {
     method: "POST",
     headers: { "content-type": "application/json", accept: "application/json" },
@@ -67,10 +79,11 @@ export async function signBookNowContract(token, signatureName) {
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw fail(data.error || "The contract could not be signed.", response.status);
-  const invoiceToken = data.invoicePortalToken || "";
+  const invoiceToken = dateOnHold ? "" : data.invoicePortalToken || "";
   return {
     status: "signed",
     signedByName: data.signedByName || name,
+    dateOnHold,
     invoicePortalToken: invoiceToken,
     paymentPortalUrl: invoiceToken ? paymentPortalUrl(invoiceToken) : "",
   };
@@ -155,12 +168,14 @@ export async function openBookNowContract({ cart, contact }) {
   let status = "draft";
   let depositTotal = "";
   let body = "";
+  let dateOnHold = false;
   try {
     await client.query("begin");
     await client.query("select pg_advisory_xact_lock($1)", [LOCK_KEY]);
     if (await confirmedOnDate(client, date)) throw fail("That date is already booked.", 409);
 
     const existing = await existingContract(client, email, date);
+    dateOnHold = await heldByAnotherParty(client, date, existing?.event_id);
     if (existing && existing.status === "signed") {
       await client.query("commit");
       const portal = await readPortal(existing.portal_token);
@@ -170,8 +185,9 @@ export async function openBookNowContract({ cart, contact }) {
         contractStatus: "signed",
         signedByName: portal.contract?.signedByName || "",
         deposit: existing.deposit_total,
-        invoicePortalToken: existing.invoice_token || "",
-        paymentPortalUrl: existing.invoice_token ? paymentPortalUrl(existing.invoice_token) : "",
+        dateOnHold,
+        invoicePortalToken: dateOnHold ? "" : existing.invoice_token || "",
+        paymentPortalUrl: existing.invoice_token && !dateOnHold ? paymentPortalUrl(existing.invoice_token) : "",
         contractPortalUrl: paymentPortalUrl(existing.portal_token),
       };
     }
@@ -346,7 +362,8 @@ export async function openBookNowContract({ cart, contact }) {
     contractStatus: portal.contract?.status || status,
     signedByName: portal.contract?.signedByName || "",
     deposit: portal.invoice?.total || depositTotal,
-    invoicePortalToken: portal.invoice?.portalToken || invoiceToken,
+    dateOnHold,
+    invoicePortalToken: dateOnHold ? "" : portal.invoice?.portalToken || invoiceToken,
     paymentPortalUrl: "",
     contractPortalUrl: paymentPortalUrl(contractToken),
   };

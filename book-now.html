@@ -101,12 +101,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <span class="key key-hold">Hold</span>
             <span class="key key-booked">Booked</span>
           </div>
+          <p class="hold-rule"><strong>Dates on hold:</strong> You can still book a date that has a hold. After you sign your contract, the party with the hold has 24 hours to sign theirs. If they don’t sign, the date is yours. You don’t pay anything until your date is confirmed.</p>
           <p class="status" id="cal-status" role="status">Loading dates…</p>
           <div class="price-reveal" id="price-reveal" hidden>
             <p id="selected-date-label"></p>
             <div class="amount" id="venue-price"></div>
             <p class="fine">Venue rental · 12-hour full building. Plates and table settings are included only if you use our catering. Rental options are available.</p>
-            <p class="hold-note" id="hold-note" hidden>This date has a hold. It is not a confirmed booking.</p>
+            <p class="hold-note" id="hold-note" hidden>Another party has a hold on this date. You can still sign for it, and you pay nothing until it is confirmed.</p>
             <p class="hold-note" id="saturday-note" hidden>Saturday bookings are for at least 80 adult guests.</p>
             <div class="guest-row">
               <label for="guest-count">Guest count: <strong id="guest-count-label">100</strong></label>
@@ -248,7 +249,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <section class="panel" data-step="5">
         <header class="step-head">
           <h1>Review and <em>checkout</em></h1>
-          <p>Checkout opens the Stone House contract to sign, then the deposit payment. You can request a quote instead.</p>
+          <p id="checkout-lead">Checkout opens the Stone House contract to sign, then the deposit payment. You can request a quote instead.</p>
         </header>
         <div class="box">
           <h2>Your event</h2>
@@ -272,7 +273,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         </div>
         <div class="box" id="contract-panel" hidden>
           <h2>Event contract</h2>
-          <p class="fine">Read the contract, then type your name to sign. Signing opens the deposit payment portal.</p>
+          <p class="fine" id="contract-lead">Read the contract, then type your name to sign. Signing opens the deposit payment portal.</p>
           <pre class="contract-body" id="contract-body" tabindex="0" aria-label="Event contract"></pre>
           <p id="contract-deposit"></p>
           <form class="form-grid" id="sign-form">

@@ -100,7 +100,8 @@ function renderSummary() {
   document.getElementById("summary-date-dock").textContent = label;
   document.getElementById("summary-total-dock").textContent = totalLabel;
   document.getElementById("summary-deposit").textContent = quote
-    ? `Deposit ${money(quote.totals.grandTotal / 2)}, 50% of the total. The date is not reserved until the deposit is paid.`
+    ? onHold() ? `Deposit ${money(quote.totals.grandTotal / 2)}, 50% of the total. Nothing is due until your date is confirmed.`
+    : `Deposit ${money(quote.totals.grandTotal / 2)}, 50% of the total. The date is not reserved until the deposit is paid.`
     : "";
   const lines = document.getElementById("quote-lines");
   if (!quote) {
@@ -168,6 +169,10 @@ async function loadMonth() {
   state.dates = new Map((data.dates || []).map((item) => [item.date, item]));
   renderCalendar();
   setStatus(calStatus, "");
+}
+
+function onHold() {
+  return state.selected?.state === "hold";
 }
 
 function saturdayBlocked() {
@@ -298,11 +303,14 @@ function renderAddOns() {
 function renderReview() {
   const quote = currentQuote();
   if (!quote) return;
+  document.getElementById("checkout-lead").textContent = onHold()
+    ? "Another party has a hold on this date. Checkout opens the Stone House contract to sign. They then have 24 hours to sign theirs. You pay nothing until your date is confirmed."
+    : "Checkout opens the Stone House contract to sign, then the deposit payment. You can request a quote instead.";
   document.getElementById("review-list").innerHTML = `
     <div class="quote-line"><span>${dateLabel(state.selected.date)}</span><span>${state.guestCount} guests</span></div>
     ${lineRows(quote)}
     <div class="quote-line is-total"><span>Estimated total</span><span>${money(quote.totals.grandTotal)}</span></div>
-    <div class="quote-line"><span>Deposit due after signing<small>50% of the total</small></span><span>${money(quote.totals.grandTotal / 2)}</span></div>`;
+    <div class="quote-line"><span>${onHold() ? "Deposit due once your date is confirmed" : "Deposit due after signing"}<small>50% of the total</small></span><span>${money(quote.totals.grandTotal / 2)}</span></div>`;
 }
 
 function toggle(items, value, max = Infinity) {
@@ -434,8 +442,11 @@ function showContract(data) {
   panel.hidden = false;
   document.getElementById("contract-body").textContent = data.contractBody || "";
   document.getElementById("contract-deposit").textContent = data.deposit
-    ? `Deposit due after signing: ${money(data.deposit)}`
+    ? `${data.dateOnHold ? "Deposit due once your date is confirmed" : "Deposit due after signing"}: ${money(data.deposit)}`
     : "";
+  document.getElementById("contract-lead").textContent = data.dateOnHold
+    ? "Read the contract, then type your name to sign. The party with the hold then has 24 hours to sign theirs. You pay nothing now."
+    : "Read the contract, then type your name to sign. Signing opens the deposit payment portal.";
   document.getElementById("sign-form").hidden = data.contractStatus === "signed";
   if (data.paymentPortalUrl) showPayment(data.paymentPortalUrl);
   panel.scrollIntoView({ block: "start" });
@@ -496,6 +507,10 @@ document.getElementById("sign-form").addEventListener("submit", async (event) =>
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Could not sign that contract.");
     form.hidden = true;
+    if (data.dateOnHold) {
+      document.getElementById("contract-lead").textContent = data.message;
+      return;
+    }
     showPayment(data.paymentPortalUrl);
     setStatus(status, data.message || "Contract signed.");
     if (data.paymentPortalUrl) window.location.assign(data.paymentPortalUrl);

@@ -14,7 +14,9 @@ export default async function handler(req, res) {
     return res.status(200).json({
       success: true,
       ...result,
-      message: "Contract signed. Pay the deposit on the payment portal. The date is not reserved until the deposit is received.",
+      message: result.dateOnHold
+        ? "Contract signed. The party with the hold has 24 hours to sign. If they don't, the date is yours. Nothing is due until we confirm your date and send your deposit link."
+        : "Contract signed. Pay the deposit on the payment portal. The date is not reserved until the deposit is received.",
     });
   } catch (error) {
     const status = error.status || 500;

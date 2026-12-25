@@ -59,7 +59,7 @@ function eachSpan(from, to) {
   return count;
 }
 
-export async function loadBlockingEvents(client, from, to) {
+export async function loadBlockingEvents(client, from, to, exceptEventId = null) {
   const { rows } = await client.query(
     `select
        status,
@@ -69,6 +69,7 @@ export async function loadBlockingEvents(client, from, to) {
      from events
      where archived_at is null
        and status in ('hold', 'confirmed')
+       and ($3::text is null or id::text <> $3::text)
        and (
          (
            starts_at is not null
@@ -77,7 +78,7 @@ export async function loadBlockingEvents(client, from, to) {
          )
          or extra_dates <> '[]'::jsonb
        )`,
-    [from, to],
+    [from, to, exceptEventId == null ? null : String(exceptEventId)],
   );
   return rows.map((row) => ({
     status: row.status,

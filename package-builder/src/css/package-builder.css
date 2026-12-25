@@ -138,6 +138,7 @@ body.page-book-now footer .footer-bottom { border-top-color: rgba(154, 125, 66, 
 .rate-row strong,
 .pamphlet-card strong { font-family: var(--serif); font-weight: 400; color: var(--gll); font-variant-numeric: lining-nums; }
 .amount { font-size: 2.7rem; line-height: 1.2; }
+.hold-rule { margin-top: 14px; padding: 12px 14px; border: 1px dashed var(--gll); font-size: 0.92rem; line-height: 1.55; }
 .hold-note { margin-top: 10px; font-size: 0.9rem; color: #e3c27f; }
 .guest-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 18px; }
 .guest-row label { flex: 1 0 100%; }
