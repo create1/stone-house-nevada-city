@@ -72,14 +72,28 @@ const server = http.createServer(async (req, res) => {
       fs.createReadStream(file).pipe(res);
       return;
     }
-    if (pathname === "/package-builder") {
-      const file = path.join(root, "package-builder", "index.html");
+    if (pathname === "/package-builder" || pathname === "/inquire") {
+      res.statusCode = 302;
+      res.setHeader("location", "/book-now");
+      res.end();
+      return;
+    }
+    if (pathname === "/book-now") {
+      const file = path.join(root, "book-now.html");
       res.setHeader("content-type", "text/html; charset=utf-8");
       fs.createReadStream(file).pipe(res);
       return;
     }
-    if (pathname === "/api/wedding/quote" && req.method === "POST") {
-      const { default: quoteHandler } = await import("../api/wedding/quote.js");
+    if (pathname === "/book-now/pamphlet") {
+      const file = path.join(root, "book-now-pamphlet.html");
+      res.setHeader("content-type", "text/html; charset=utf-8");
+      fs.createReadStream(file).pipe(res);
+      return;
+    }
+    if ((pathname === "/api/wedding/quote" || pathname === "/api/wedding/checkout") && req.method === "POST") {
+      const handler = pathname.endsWith("/checkout")
+        ? (await import("../api/wedding/checkout.js")).default
+        : (await import("../api/wedding/quote.js")).default;
       const body = await readBody(req);
       req.body = body ? JSON.parse(body) : {};
       const fakeRes = {
@@ -93,7 +107,7 @@ const server = http.createServer(async (req, res) => {
           res.end(JSON.stringify(payload));
         },
       };
-      await quoteHandler(req, fakeRes);
+      await handler(req, fakeRes);
       return;
     }
 

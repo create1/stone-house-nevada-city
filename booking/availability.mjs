@@ -226,3 +226,9 @@ export function bookingApiAllowed(host) {
   if (name.endsWith(".vercel.app")) return true;
   return false;
 }
+
+export function availabilityApiAllowed(host) {
+  const name = String(host || "").split(":")[0].toLowerCase();
+  if (bookingApiAllowed(name)) return true;
+  return name === "stonehouse.io" || name === "www.stonehouse.io";
+}

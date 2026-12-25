@@ -463,7 +463,7 @@ export const WEDDING_PRICING_CONFIG = {
       minimum: 20,
       maximum: 150,
       default: 100,
-      step: 5,
+      step: 1,
       largeEventMessage: 'For weddings with more than 150 guests, please contact us for a custom quote.',
       largeEventContact: 'bookings@stonehouse.io',
       recommendations: {

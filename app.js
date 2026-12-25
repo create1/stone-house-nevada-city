@@ -732,6 +732,7 @@ document.querySelectorAll('a[href^="#"]').forEach((a) => {
     path.indexOf('facebook-wedding') !== -1 ||
     path.indexOf('facebook-events') !== -1 ||
     path.indexOf('inquire') !== -1 ||
+    path.indexOf('book-now') !== -1 ||
     path.indexOf('other-event-pricing') !== -1 ||
     path.indexOf('private-events') !== -1
   ) {

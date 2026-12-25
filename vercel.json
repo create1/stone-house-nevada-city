@@ -88,20 +88,17 @@
     },
     {
       "source": "/package-builder",
-      "has": [{ "type": "host", "value": "(www\\.)?stonehouse\\.io" }],
-      "destination": "/check-your-date",
+      "destination": "/book-now",
       "permanent": false
     },
     {
       "source": "/package-builder/",
-      "has": [{ "type": "host", "value": "(www\\.)?stonehouse\\.io" }],
-      "destination": "/check-your-date",
+      "destination": "/book-now",
       "permanent": false
     },
     {
       "source": "/package-builder/(.*)",
-      "has": [{ "type": "host", "value": "(www\\.)?stonehouse\\.io" }],
-      "destination": "/check-your-date",
+      "destination": "/book-now",
       "permanent": false
     },
     {
@@ -235,33 +232,38 @@
       "permanent": true
     },
     {
+      "source": "/inquire",
+      "destination": "/book-now",
+      "permanent": true
+    },
+    {
       "source": "/inquire.html",
-      "destination": "/inquire",
+      "destination": "/book-now",
       "permanent": true
     },
     {
       "source": "/inquire/",
-      "destination": "/inquire",
+      "destination": "/book-now",
       "permanent": true
     },
     {
       "source": "/book-a-tour",
-      "destination": "/inquire",
+      "destination": "/book-now",
       "permanent": true
     },
     {
       "source": "/book-a-tour/",
-      "destination": "/inquire",
+      "destination": "/book-now",
       "permanent": true
     },
     {
       "source": "/book-tour",
-      "destination": "/inquire",
+      "destination": "/book-now",
       "permanent": true
     },
     {
       "source": "/book-tour/",
-      "destination": "/inquire",
+      "destination": "/book-now",
       "permanent": true
     },
     {
@@ -925,8 +927,20 @@
       "destination": "/facebook-events.html"
     },
     {
-      "source": "/inquire",
-      "destination": "/inquire.html"
+      "source": "/book-now",
+      "destination": "/book-now.html"
+    },
+    {
+      "source": "/book-now/",
+      "destination": "/book-now.html"
+    },
+    {
+      "source": "/book-now/pamphlet",
+      "destination": "/book-now-pamphlet.html"
+    },
+    {
+      "source": "/book-now/pamphlet/",
+      "destination": "/book-now-pamphlet.html"
     },
     {
       "source": "/private-events",
