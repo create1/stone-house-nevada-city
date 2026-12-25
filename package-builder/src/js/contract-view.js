@@ -89,6 +89,6 @@ export function contractFacts(body) {
     time: value("Time"),
     guests: value("Guests"),
     total: value("Grand total"),
-    deposit: value("Deposit \\(50%\\)"),
+    deposit: value("Deposit \\(50% before tax\\)"),
   };
 }

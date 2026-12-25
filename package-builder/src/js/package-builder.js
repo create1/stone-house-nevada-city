@@ -108,8 +108,8 @@ function renderSummary() {
   document.getElementById("summary-date-dock").textContent = label;
   document.getElementById("summary-total-dock").textContent = totalLabel;
   document.getElementById("summary-deposit").textContent = quote
-    ? onHold() ? `Deposit ${money(quote.totals.grandTotal / 2)}, 50% of the total. Nothing is due until your date is confirmed.`
-    : `Deposit ${money(quote.totals.grandTotal / 2)}, 50% of the total. The date is not reserved until the deposit is paid.`
+    ? onHold() ? `Deposit ${money(quote.deposit)}, 50% of the quote before tax. Nothing is due until your date is confirmed.`
+    : `Deposit ${money(quote.deposit)}, 50% of the quote before tax. The date is not reserved until the deposit is paid.`
     : "";
   const lines = document.getElementById("quote-lines");
   if (!quote) {
@@ -317,7 +317,7 @@ function renderReview() {
     <div class="quote-line"><span>${eventLabel(quote)}</span></div>
     ${lineRows(quote)}
     <div class="quote-line is-total"><span>Estimated total</span><span>${money(quote.totals.grandTotal)}</span></div>
-    <div class="quote-line"><span>${onHold() ? "Deposit due once your date is confirmed" : "Deposit due after signing"}<small>50% of the total</small></span><span>${money(quote.totals.grandTotal / 2)}</span></div>`;
+    <div class="quote-line"><span>${onHold() ? "Deposit due once your date is confirmed" : "Deposit due after signing"}<small>50% of the quote before tax</small></span><span>${money(quote.deposit)}</span></div>`;
 }
 
 function toggle(items, value, max = Infinity) {

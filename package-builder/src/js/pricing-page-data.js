@@ -323,7 +323,7 @@ export function buildEstimate(cart) {
     beverages: { package: bar?.id || null, name: bar?.name || null, total: beverageTotal },
     serviceFee,
     salesTax,
-    deposit: roundMoney(venueCost * venue.depositRate),
+    deposit: roundMoney((sum(lines) + serviceFee) * venue.depositRate),
     totals: { grandTotal: roundMoney(sum(lines) + serviceFee + salesTax) },
   };
 }

@@ -52,12 +52,12 @@ export function buildRequestEmail({ cart, contact, quoteNumber, kind }) {
     quote.serviceFee ? row('22% service fee', money(quote.serviceFee), 'Food and beverage. Not a tip.') : '',
     quote.salesTax ? row('Sales tax 8.875%', money(quote.salesTax), 'Food, beverage, and the service fee.') : '',
     row('Estimated total', money(quote.totals.grandTotal)),
-    checkout ? row('Venue deposit', money(quote.deposit), '50% of the venue hire. The date is secured when the deposit is paid.') : '',
+    checkout ? row('Deposit', money(quote.deposit), '50% of the quote before sales tax. The date is secured when the deposit is paid.') : '',
   ].join('');
 
   const title = checkout ? `Checkout request — ${escapeHtml(contact.name)}` : `Quote request — ${escapeHtml(contact.name)}`;
   const intro = checkout
-    ? 'This checkout request does not reserve the date. Card payment is not connected yet. A 50% venue deposit secures the date once it is paid.'
+    ? 'This checkout request does not reserve the date. Card payment is not connected yet. A 50% deposit secures the date once it is paid.'
     : 'This quote request does not reserve the date.';
 
   return `<!DOCTYPE html>

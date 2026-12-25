@@ -4,7 +4,7 @@ import { buildEstimate } from "../package-builder/src/js/pricing-page-data.js";
 import { contractLines } from "./contract-db.mjs";
 import { buildVenueContract, CONTRACT_SALES_TAX_RATE, CONTRACT_SERVICE_FEE_RATE } from "./contract-document.mjs";
 
-test("the Venue Marketing contract uses its terms and a 50% deposit", () => {
+test("the Venue Marketing contract uses its terms and a 50% deposit before tax", () => {
   const built = buildVenueContract({
     eventName: "Ada Lovelace",
     clientName: "Ada Lovelace",
@@ -32,8 +32,8 @@ test("the Venue Marketing contract uses its terms and a 50% deposit", () => {
   assert.match(built.body, /TERMS AND CONDITIONS/);
   assert.match(built.body, /107 Sacramento St, Nevada City, CA 95959/);
   assert.match(built.body, /The date is not reserved until the deposit is received in full/);
-  assert.equal(built.depositCents, Math.round(built.grandCents / 2));
-  assert.match(built.body, /Deposit \(50%\):/);
+  assert.equal(built.depositCents, 396500);
+  assert.match(built.body, /Deposit \(50% before tax\): \$3,965\.00/);
 });
 
 test("the contract total matches the Book Now estimate", () => {
@@ -56,5 +56,6 @@ test("the contract total matches the Book Now estimate", () => {
       hotelTaxRate: 0,
     });
     assert.equal(built.grandCents, Math.round(quote.totals.grandTotal * 100));
+    assert.equal(built.depositCents, Math.round(quote.deposit * 100));
   }
 });

@@ -79,7 +79,7 @@ function rate(value) {
   return value;
 }
 
-/** Fills the Venue Marketing contract layout. The deposit is half the grand total. */
+/** Fills the Venue Marketing contract layout. The deposit is half the quote before sales and hotel tax. */
 export function buildVenueContract(input) {
   const priced = input.lines.filter((line) => line.quantity != null && line.unitPrice != null);
   const totals = quoteTotals(
@@ -97,7 +97,7 @@ export function buildVenueContract(input) {
     .reduce((sum, line) => sum + lineCents(line.quantity || 0, line.unitPrice || 0), 0);
   const hotelTax = Math.round(hotelBase * rate(input.hotelTaxRate) / 100);
   const grand = totals.totalCents + hotelTax;
-  const deposit = Math.round(grand / 2);
+  const deposit = Math.round((totals.subtotalCents + totals.serviceFeeCents) / 2);
   const groups = new Map();
   for (const line of input.lines) {
     const name = String(line.section || "").trim() || "Packages";
@@ -140,7 +140,7 @@ export function buildVenueContract(input) {
     `Sales tax ${rate(input.salesTaxRate)}%: ${dollars(totals.salesTaxCents)}`,
     rate(input.hotelTaxRate) ? `Hotel tax ${rate(input.hotelTaxRate)}%: ${dollars(hotelTax)}` : "",
     `Grand total: ${dollars(grand)}`,
-    `Deposit (50%): ${dollars(deposit)}`,
+    `Deposit (50% before tax): ${dollars(deposit)}`,
     `Estimated amount due: ${dollars(grand)}`,
     "",
     "WHAT YOU CAN CHANGE AFTER SIGNING",
