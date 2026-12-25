@@ -97,11 +97,6 @@
       "permanent": false
     },
     {
-      "source": "/package-builder/(.*)",
-      "destination": "/book-now",
-      "permanent": false
-    },
-    {
       "source": "/gold-country-venues",
       "destination": "/events",
       "permanent": true
