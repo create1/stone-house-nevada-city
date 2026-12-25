@@ -117,3 +117,15 @@ test("Stone House food catering has a $3,500 minimum", () => {
     assert.ok(!buildEstimate({ ...cart, catering }).lines.some((line) => line.name === "Food minimum adjustment"));
   }
 });
+
+test("hours beyond 12 are $1,000 each, with no service fee or tax", () => {
+  const price = (start, end) => buildEstimate({ venue: { date: "2027-03-01", start, end } });
+  assert.equal(price().hours.label, "11:00 AM – 11:00 PM");
+  assert.equal(price(12, 24).totals.grandTotal, price().totals.grandTotal);
+  const long = price(10, 24);
+  assert.equal(long.hours.label, "10:00 AM – 12:00 AM");
+  assert.equal(long.totals.grandTotal, price().totals.grandTotal + 2000);
+  assert.equal(long.deposit, price().deposit + 1000);
+  assert.equal(long.serviceFee + long.salesTax, 0);
+  assert.equal(price(6, 30).hours.label, "11:00 AM – 11:00 PM");
+});

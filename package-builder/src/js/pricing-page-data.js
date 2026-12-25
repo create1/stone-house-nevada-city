@@ -36,6 +36,8 @@ export const PRICING_PAGE = {
       image: "/assets/stone-house-nevada-city-penthouse-kitchen-suite.jpg",
     },
     saturdayMinimumGuests: 80,
+    // Whole hours on a 24-hour clock; 24 is midnight.
+    hours: { included: 12, extraRate: 1000, start: 11, end: 23, starts: [10, 11, 12, 13, 14], ends: [20, 21, 22, 23, 24] },
     depositRate: 0.5,
   },
   catering: {
@@ -234,6 +236,19 @@ function cateringProteins(catering) {
   return PRICING_PAGE.catering.proteins.filter((item) => wanted.includes(item.id)).slice(0, 2);
 }
 
+export function hourLabel(hour) {
+  const clock = hour % 12 || 12;
+  return `${clock}:00 ${hour % 24 < 12 ? "AM" : "PM"}`;
+}
+
+/** The chosen start and end, falling back to 11 AM to 11 PM, and the hours billed beyond 12. */
+export function rentalHours(venueCart) {
+  const { hours } = PRICING_PAGE.venue;
+  const start = hours.starts.includes(Number(venueCart?.start)) ? Number(venueCart.start) : hours.start;
+  const end = hours.ends.includes(Number(venueCart?.end)) ? Number(venueCart.end) : hours.end;
+  return { start, end, extra: Math.max(0, end - start - hours.included), label: `${hourLabel(start)} – ${hourLabel(end)}` };
+}
+
 /** How a booking can change after it is signed. This restates Sections 3, 3A, 3B, and 17 of the contract. */
 export const CHANGE_RULES = [
   ["Add guests", "You can raise your guest count until 14 days before your event. Your total goes up to match."],
@@ -260,6 +275,11 @@ export function buildEstimate(cart) {
   };
 
   const venueCost = add("Venue", venue.name, 1, venueRateForISO(date));
+  const hours = rentalHours(cart.venue);
+  if (hours.extra) {
+    add("Venue", "Additional hours", hours.extra, venue.hours.extraRate);
+    lines.at(-1).unit = "hour";
+  }
 
   const outside = cart?.catering?.menu === "outside";
   const cocktail = !outside && cart?.catering?.menu === "cocktail";
@@ -316,6 +336,7 @@ export function buildEstimate(cart) {
     guestCount,
     lines,
     venue: { cost: venueCost, name: venue.name },
+    hours,
     penthouse,
     catering: {
       menu: outside ? "outside" : cocktail ? "cocktail" : proteins.length ? "proteins" : null,

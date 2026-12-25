@@ -5,7 +5,7 @@ import { buildEstimate } from "./src/js/pricing-page-data.js";
 
 const cart = {
   guestCount: 120,
-  venue: { date: "2027-05-14" },
+  venue: { date: "2027-05-14", start: 10, end: 24 },
   catering: { menu: null, proteins: ["chicken", "fish"], style: "buffet", sides: [], appetizers: [], dessert: true },
   beverages: { package: null },
   addOns: { penthouse: true, floral: "classic", dj: true },

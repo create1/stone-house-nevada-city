@@ -267,10 +267,12 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
       }
     }
 
+    // A midnight end is saved as 11:59 PM so the event does not spill onto the next day's calendar.
+    const toMidnight = quote.hours.end === 24;
     const starts = await client.query(
-      `select ($1::date + time '11:00') at time zone 'America/Los_Angeles' as starts_at,
-              ($1::date + time '23:00') at time zone 'America/Los_Angeles' as ends_at`,
-      [date],
+      `select ($1::date + make_interval(hours => $2)) at time zone 'America/Los_Angeles' as starts_at,
+              ($1::date + make_interval(mins => $3)) at time zone 'America/Los_Angeles' as ends_at`,
+      [date, quote.hours.start, quote.hours.end * 60 - (toMidnight ? 1 : 0)],
     );
     const startsAt = starts.rows[0].starts_at;
     const endsAt = starts.rows[0].ends_at;
@@ -280,7 +282,7 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
       email,
       eventDate: date,
       startsAt: new Date(startsAt).toISOString(),
-      endsAt: new Date(endsAt).toISOString(),
+      endsAt: new Date(new Date(endsAt).getTime() + (toMidnight ? 60000 : 0)).toISOString(),
       venue: "Stone House",
       areas: "",
       eventType: "Wedding",
@@ -300,8 +302,10 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
     let inquiryId = existing?.inquiry_id;
     if (existing) {
       await client.query(
-        `update events set headcount = $2 where id = $1 and status = 'hold'`,
-        [eventId, guests || 0],
+        `update events
+            set headcount = $2, starts_at = $3, ends_at = case when ends_at is null then null else $4::timestamptz end
+          where id = $1 and status = 'hold'`,
+        [eventId, guests || 0, startsAt, endsAt],
       );
       await client.query(
         `update proposals

@@ -41,12 +41,14 @@ export function buildRequestEmail({ cart, contact, quoteNumber, kind, link }) {
     row('Name', escapeHtml(contact.name)),
     row('Email', escapeHtml(contact.email)),
     row('Event date', eventDate),
+    row('Rental time', quote.hours.label),
     row('Guest count', pricedPerGuest(quote) ? `${quote.guestCount} guests` : 'To be confirmed after booking'),
     isSaturday(cart?.venue?.date) ? row('Saturday minimum', `${PRICING_PAGE.venue.saturdayMinimumGuests} guests`) : '',
     ...quote.lines.map((line) => row(
       line.name,
       money(line.total),
-      line.quantity > 1 ? `${line.quantity} guests at ${money(line.unitPrice)} per guest` : '',
+      line.unit ? `${line.quantity} × ${money(line.unitPrice)} per ${line.unit}`
+        : line.quantity > 1 ? `${line.quantity} guests at ${money(line.unitPrice)} per guest` : '',
     )),
     quote.catering.name ? '' : row('Catering', 'None selected'),
     quote.catering.menu === 'outside'

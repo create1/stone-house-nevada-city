@@ -11,7 +11,7 @@ function choices(cart) {
   const addOns = cart?.addOns || {};
   return {
     guestCount: Number(cart?.guestCount) || 0,
-    venue: { date: text(cart?.venue?.date, 10) },
+    venue: { date: text(cart?.venue?.date, 10), start: Number(cart?.venue?.start) || 0, end: Number(cart?.venue?.end) || 0 },
     catering: {
       menu: text(catering.menu, 20) || null,
       proteins: list(catering.proteins),

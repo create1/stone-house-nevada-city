@@ -1,4 +1,4 @@
-import { CHANGE_RULES, PRICING_PAGE, buildEstimate, formatUSD, isSaturday, venueRateForISO } from "./pricing-page-data.js";
+import { CHANGE_RULES, PRICING_PAGE, buildEstimate, formatUSD, hourLabel, isSaturday, rentalHours, venueRateForISO } from "./pricing-page-data.js";
 import { readProposal } from "./proposal-link.js";
 import { openContractFromLink, openHoldFromLink, savedContractToken, showSigning } from "./signing.js";
 
@@ -13,6 +13,8 @@ const state = {
   dates: new Map(),
   selected: null,
   holdToken: "",
+  start: PRICING_PAGE.venue.hours.start,
+  end: PRICING_PAGE.venue.hours.end,
   guestCount: 100,
   ...emptyCatering(),
   beverage: null,
@@ -54,7 +56,7 @@ function isWeekday(item) {
 function cartPayload() {
   return {
     guestCount: state.guestCount,
-    venue: { date: state.selected?.date || null },
+    venue: { date: state.selected?.date || null, start: state.start, end: state.end },
     catering: {
       menu: state.menu,
       proteins: state.proteins,
@@ -75,9 +77,10 @@ function currentQuote() {
 
 function quoteLines(quote) {
   const lines = quote.lines.map((line) => [
-    line.section === "Venue" ? "Venue rental" : line.name,
+    line.name === PRICING_PAGE.venue.name ? "Venue rental" : line.name,
     line.total,
-    line.quantity > 1 ? `${line.quantity} guests at ${money(line.unitPrice)}` : "",
+    line.unit ? `${line.quantity} × ${money(line.unitPrice)} per ${line.unit}`
+      : line.quantity > 1 ? `${line.quantity} guests at ${money(line.unitPrice)}` : "",
   ]);
   if (quote.serviceFee) lines.push(["Service fee 22%", quote.serviceFee, "Food and beverage"]);
   if (quote.salesTax) lines.push(["Sales tax 8.875%", quote.salesTax, ""]);
@@ -119,6 +122,14 @@ function renderSummary() {
     return;
   }
   lines.innerHTML = lineRows(quote);
+}
+
+function renderHoursNote() {
+  const { extraRate } = PRICING_PAGE.venue.hours;
+  const { extra } = rentalHours(state);
+  document.getElementById("hours-note").textContent = `12 hours are included. Each extra hour is ${money(extraRate)}.${extra
+    ? ` Your times add ${extra} ${extra === 1 ? "hour" : "hours"}: ${money(extra * extraRate)}.`
+    : ""}`;
 }
 
 function renderSteps() {
@@ -316,7 +327,7 @@ function renderReview() {
     ? "Another party has a hold on this date. After you sign your contract, they have 24 hours to sign theirs. You pay nothing until your date is confirmed."
     : "Next, you sign your contract and pay the deposit. You can save your proposal instead.";
   document.getElementById("review-list").innerHTML = `
-    <div class="quote-line"><span>${eventLabel(quote)}${isSaturday(state.selected.date) ? `<small>Saturday minimum: ${PRICING_PAGE.venue.saturdayMinimumGuests} guests</small>` : ""}</span></div>
+    <div class="quote-line"><span>${eventLabel(quote)}<small>${quote.hours.label}</small>${isSaturday(state.selected.date) ? `<small>Saturday minimum: ${PRICING_PAGE.venue.saturdayMinimumGuests} guests</small>` : ""}</span></div>
     ${lineRows(quote)}
     <div class="quote-line is-total"><span>Estimated total</span><span>${money(quote.totals.grandTotal)}</span></div>
     <div class="quote-line"><span>${onHold() ? "Deposit due once your date is confirmed" : "Deposit due after signing"}<small>50% of the quote before tax</small></span><span>${money(quote.deposit)}</span></div>`;
@@ -384,6 +395,19 @@ document.getElementById("guest-count").addEventListener("input", (event) => {
 document.getElementById("guest-count-input").addEventListener("change", (event) => {
   setGuestCount(event.target.value);
 });
+
+for (const [name, choices] of [["start", PRICING_PAGE.venue.hours.starts], ["end", PRICING_PAGE.venue.hours.ends]]) {
+  const select = document.getElementById(`${name}-time`);
+  select.replaceChildren(...choices.map((hour) => new Option(hourLabel(hour), hour)));
+  select.value = state[name];
+  select.addEventListener("change", () => {
+    state[name] = Number(select.value);
+    closeContract();
+    renderHoursNote();
+    renderSummary();
+  });
+}
+renderHoursNote();
 
 document.getElementById("to-catering").addEventListener("click", () => showStep(2));
 document.getElementById("venue-only").addEventListener("click", () => {
@@ -537,10 +561,15 @@ async function startFromHold(hold) {
 }
 
 /** Puts a saved proposal's choices back, keeping only ones still offered. */
-function applyChoices({ guestCount, catering, beverages, addOns }) {
+function applyChoices({ guestCount, venue, catering, beverages, addOns }) {
   const offered = PRICING_PAGE.catering;
   const known = (items, id) => (items.some((item) => item.id === id) ? id : null);
+  const { start, end } = rentalHours(venue);
+  document.getElementById("start-time").value = start;
+  document.getElementById("end-time").value = end;
   Object.assign(state, {
+    start,
+    end,
     guestCount,
     menu: ["cocktail", "outside"].includes(catering.menu) ? catering.menu : null,
     proteins: catering.proteins.filter((id) => known(offered.proteins, id)).slice(0, 2),
@@ -560,6 +589,7 @@ async function startFromProposal({ cart, name, email }) {
   state.year = Number(date.slice(0, 4));
   state.month = Number(date.slice(5, 7)) - 1;
   applyChoices(cart);
+  renderHoursNote();
   await loadMonth();
   const item = state.dates.get(date);
   const form = document.getElementById("checkout-form");
