@@ -244,6 +244,7 @@ function photoCard(pick, item, price, unit, selected) {
       <span class="card-name">${item.name}</span>
       <span class="card-price">${price} <small>${unit}</small></span>
       ${item.description ? `<span class="card-text">${item.description}</span>` : ""}
+      ${item.examples ? `<span class="card-examples"><span class="card-examples-title">Example dishes</span>${item.examples.map((dish) => `<span class="card-example"><strong>${dish.name}</strong>${dish.text ? `<small>${dish.text}</small>` : ""}</span>`).join("")}</span>` : ""}
       ${item.includes ? `<span class="card-includes">${includes(item.includes)}</span>` : ""}
     </span>
   </button>`;
