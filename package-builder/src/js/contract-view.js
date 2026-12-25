@@ -6,7 +6,7 @@
 const TABLE_HEADER = "Qty  Description  Price  Total";
 const TERMS_START = "TERMS AND CONDITIONS";
 
-function escapeHtml(value) {
+export function escapeHtml(value) {
   return value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 }
 

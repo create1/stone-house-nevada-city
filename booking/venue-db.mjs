@@ -7,6 +7,7 @@ import {
   pacificToday,
   validateBooking,
 } from "./availability.mjs";
+import { loadPublicShows } from "./public-events.mjs";
 
 export const LOCK_KEY = 87236401;
 let pool;
@@ -80,12 +81,16 @@ export async function loadBlockingEvents(client, from, to, exceptEventId = null)
        )`,
     [from, to, exceptEventId == null ? null : String(exceptEventId)],
   );
-  return rows.map((row) => ({
-    status: row.status,
-    startDay: row.start_day || "",
-    endDay: row.end_day || "",
-    extraDates: row.extra_dates,
-  }));
+  const shows = (await loadPublicShows()).filter((show) => show.date >= from && show.date <= to);
+  return [
+    ...rows.map((row) => ({
+      status: row.status,
+      startDay: row.start_day || "",
+      endDay: row.end_day || "",
+      extraDates: row.extra_dates,
+    })),
+    ...shows.map((show) => ({ status: "confirmed", startDay: show.date, endDay: show.date, show: show.name })),
+  ];
 }
 
 export async function readAvailability({ from, to } = {}) {

@@ -7,6 +7,7 @@ import {
   CONTRACT_SERVICE_FEE_RATE,
 } from "./contract-document.mjs";
 import { holdByToken, loadLine, standing } from "./hold-line.mjs";
+import { publicShowOn } from "./public-events.mjs";
 import { getPool, LOCK_KEY } from "./venue-db.mjs";
 
 function fail(message, status = 400) {
@@ -94,6 +95,7 @@ export async function loadBookNowContract(token) {
   const place = depositPaid || row.event_status === "confirmed"
     ? { taken: false, ahead: [], deadline: "" }
     : standing(await loadLine(pool, row.event_day), row.event_id, row.lead_id);
+  if (!depositPaid && row.event_status !== "confirmed" && await publicShowOn(row.event_day)) place.taken = true;
   const dateOnHold = !place.taken && place.ahead.length > 0;
   const payable = signed && !depositPaid && !place.taken && !dateOnHold && row.invoice_token;
   return {
@@ -269,7 +271,7 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
       return { contract: await loadBookNowContract(existing.portal_token), started };
     }
     const line = await loadLine(client, date);
-    if (line.bookedBy) throw fail("That date is already booked.", 409);
+    if (line.bookedBy || await publicShowOn(date)) throw fail("That date is already booked.", 409);
     if (ownToken && existing?.portal_token !== ownToken) await releaseUnsignedHold(client, ownToken);
 
     let lead = null;

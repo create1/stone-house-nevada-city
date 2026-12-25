@@ -1,6 +1,7 @@
 import { CHANGE_RULES, PRICING_PAGE, buildEstimate, formatUSD, hourLabel, isSaturday, rentalHours, venueRateForISO } from "./pricing-page-data.js";
 import { readProposal } from "./proposal-link.js";
 import { openContractFromLink, openHoldFromLink, savedContractToken, showSigning } from "./signing.js";
+import { escapeHtml } from "./contract-view.js";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 // The add-ons page (data-step="4") is put away for now. Set to true to bring it back.
@@ -177,9 +178,14 @@ function renderCalendar() {
     const item = state.dates.get(iso) || { date: iso, state: "past", weekday: "" };
     const selectable = item.state === "available" || item.state === "hold" || item.state === "weekend";
     const selected = state.selected?.date === iso ? " is-selected" : "";
-    cells.push(`<button type="button" class="cal-day is-${item.state}${selected}" data-date="${iso}" ${selectable ? "" : "disabled"} aria-label="${item.weekday || ""} ${iso}, ${dayTag(item)}"><span class="num">${day}</span><span class="tag">${dayTag(item)}</span></button>`);
+    cells.push(`<button type="button" class="cal-day is-${item.state}${selected}" data-date="${iso}" ${selectable ? "" : "disabled"} aria-label="${item.weekday || ""} ${iso}, ${dayTag(item)}${item.event ? `, ${escapeHtml(item.event)}` : ""}"${item.event ? ` title="${escapeHtml(item.event)}"` : ""}><span class="num">${day}</span><span class="tag">${dayTag(item)}</span>${item.event ? `<span class="show">${escapeHtml(item.event)}</span>` : ""}</button>`);
   }
   grid.innerHTML = cells.join("");
+  // Day cells are too narrow on a phone for a show's name, so each is also listed in full.
+  const shows = [...state.dates.values()].filter((item) => item.event && item.state === "booked");
+  const list = document.getElementById("cal-shows");
+  list.innerHTML = shows.map((item) => `<li><strong>${dateLabel(item.date)}</strong> Booked: ${escapeHtml(item.event)}</li>`).join("");
+  list.hidden = !shows.length;
 }
 
 async function loadMonth() {

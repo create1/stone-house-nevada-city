@@ -6,6 +6,7 @@
 
 import { randomBytes } from "node:crypto";
 import { occupancyFromEvents } from "./availability.mjs";
+import { publicShowOn } from "./public-events.mjs";
 import {
   sendDateLost, sendDateWon, sendHoldDeadline, sendHoldEnded, sendHoldRules, sendPaid,
 } from "./contract-mail.mjs";
@@ -196,6 +197,8 @@ async function settle(date) {
  * Safe to call at any time. Returns the parties still ahead, for the bookings email.
  */
 export async function advanceDate(date, host) {
+  // A show has the building, so no hold on this date can win it. Bookings sorts these out by hand.
+  if (await publicShowOn(date)) return [];
   const { ended, winner, lost } = await settle(date);
   for (const party of ended) {
     await notifyOnce(party.eventId, "ended", party.email, () => sendHoldEnded({ ...party, date }));
