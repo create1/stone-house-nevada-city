@@ -5,6 +5,7 @@
 
 import { Resend } from 'resend';
 import { availabilityApiAllowed } from '../../booking/availability.mjs';
+import { senderAddress } from '../../booking/contract-mail.mjs';
 import { buildEstimate, formatUSD } from '../../package-builder/src/js/pricing-page-data.js';
 
 function formatEventDate(value) {
@@ -106,9 +107,7 @@ export async function handleWeddingRequest(req, res, kind) {
     const quoteNumber = `${kind === 'checkout' ? 'WC' : 'WQ'}-${Date.now().toString(36).toUpperCase()}`;
     const eventDate = formatEventDate(cart.venue.date);
     const resend = new Resend(process.env.RESEND_API_KEY);
-    const fromAddress = process.env.FROM_EMAIL
-      ? `Stone House Events <${process.env.FROM_EMAIL}>`
-      : 'Stone House Events <onboarding@resend.dev>';
+    const fromAddress = senderAddress();
     const adminEmails = process.env.ADMIN_EMAILS
       ? process.env.ADMIN_EMAILS.split(',').map((email) => email.trim())
       : ['bookings@stonehouse.io'];

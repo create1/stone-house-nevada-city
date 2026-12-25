@@ -25,11 +25,15 @@ function bookingsInbox() {
     : ["bookings@stonehouse.io"];
 }
 
+export function senderAddress() {
+  return process.env.RESEND_FROM_EMAIL || "Stone House <admin@stonehouse.io>";
+}
+
 async function send(message) {
-  if (!process.env.RESEND_API_KEY || !process.env.FROM_EMAIL) return false;
+  if (!process.env.RESEND_API_KEY) return false;
   try {
     const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
-      from: `Stone House Events <${process.env.FROM_EMAIL}>`,
+      from: senderAddress(),
       ...message,
     });
     if (error) console.error("Contract email failed:", error.message);
