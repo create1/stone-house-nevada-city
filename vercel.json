@@ -69,6 +69,42 @@
       "permanent": false
     },
     {
+      "source": "/book-date",
+      "has": [{ "type": "host", "value": "(www\\.)?stonehouse\\.io" }],
+      "destination": "/check-your-date",
+      "permanent": false
+    },
+    {
+      "source": "/book-date/",
+      "has": [{ "type": "host", "value": "(www\\.)?stonehouse\\.io" }],
+      "destination": "/check-your-date",
+      "permanent": false
+    },
+    {
+      "source": "/book-date.html",
+      "has": [{ "type": "host", "value": "(www\\.)?stonehouse\\.io" }],
+      "destination": "/check-your-date",
+      "permanent": false
+    },
+    {
+      "source": "/package-builder",
+      "has": [{ "type": "host", "value": "(www\\.)?stonehouse\\.io" }],
+      "destination": "/check-your-date",
+      "permanent": false
+    },
+    {
+      "source": "/package-builder/",
+      "has": [{ "type": "host", "value": "(www\\.)?stonehouse\\.io" }],
+      "destination": "/check-your-date",
+      "permanent": false
+    },
+    {
+      "source": "/package-builder/(.*)",
+      "has": [{ "type": "host", "value": "(www\\.)?stonehouse\\.io" }],
+      "destination": "/check-your-date",
+      "permanent": false
+    },
+    {
       "source": "/gold-country-venues",
       "destination": "/events",
       "permanent": true
@@ -995,6 +1031,18 @@
     {
       "source": "/check-your-date",
       "destination": "/check-your-date.html"
+    },
+    {
+      "source": "/book-date",
+      "destination": "/book-date.html"
+    },
+    {
+      "source": "/package-builder",
+      "destination": "/package-builder/index.html"
+    },
+    {
+      "source": "/package-builder/",
+      "destination": "/package-builder/index.html"
     },
     {
       "source": "/studio",

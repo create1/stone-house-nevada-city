@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Package Builder — Stone House</title>
+  <link rel="icon" type="image/png" href="/package-builder/src/images/branding/logo.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/package-builder/src/css/package-builder.css">
+</head>
+<body>
+<div class="top-bar">
+  <div class="top-bar-left">
+    <div class="top-bar-logo">Stone House</div>
+    <div class="top-bar-links">
+      <a href="/pricing"><i class="fas fa-tags"></i> Pricing Guide</a>
+      <a href="mailto:bookings@stonehouse.io"><i class="fas fa-envelope"></i> Contact</a>
+    </div>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Stone House · Nevada City, CA</div>
+    <h1 class="hero-title">Package Builder</h1>
+    <p class="hero-subtitle">Check your date first, see the venue price for that day, then add catering, bar service, and add-ons from the current pricing guide.</p>
+  </div>
+</div>
+
+<div class="page">
+  <div class="steps" id="steps"></div>
+
+  <section class="panel active" data-step="1">
+    <div class="section">
+      <div class="section-title"><div class="section-title-icon"><i class="fas fa-calendar-alt"></i></div>Check your date</div>
+      <p class="section-lead">Choose a date to see whether it is open and what the venue rental costs. Confirmed bookings are unavailable. Holds are shown separately.</p>
+      <div class="cal-nav">
+        <button type="button" class="nav-btn" id="prev-month">Previous</button>
+        <h2 id="month-label">Calendar</h2>
+        <button type="button" class="nav-btn" id="next-month">Next</button>
+      </div>
+      <div class="weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+      <div class="cal-grid" id="cal-grid" role="grid" aria-label="Availability calendar"></div>
+      <div class="legend">
+        <span>Open weekday</span>
+        <span>Weekend · $10,000</span>
+        <span>Hold</span>
+        <span>Booked</span>
+      </div>
+      <p class="status" id="cal-status" role="status">Loading dates…</p>
+      <div class="price-reveal" id="price-reveal" hidden>
+        <p id="selected-date-label"></p>
+        <div class="amount" id="venue-price"></div>
+        <p class="section-lead" id="venue-copy"></p>
+        <div class="hold-note" id="hold-note" hidden>This date has a hold. It is not a confirmed booking.</div>
+        <div class="guest-row">
+          <label for="guest-count">Guest count: <strong id="guest-count-label">100</strong></label>
+          <input id="guest-count" type="range" min="20" max="150" step="5" value="100">
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <span></span>
+      <button type="button" class="btn" id="to-catering" disabled>See catering options</button>
+    </div>
+  </section>
+
+  <section class="panel" data-step="2">
+    <div class="section">
+      <div class="section-title"><div class="section-title-icon"><i class="fas fa-utensils"></i></div>Catering</div>
+      <p class="section-lead" id="catering-lead"></p>
+      <div class="sub-h">Protein Selection (choose 1 or 2)</div>
+      <div class="photo-card-grid c4" id="protein-grid"></div>
+      <div class="catering-includes-note"><i class="fas fa-check-circle"></i><span id="catering-note"></span></div>
+      <div class="sub-h">Style of Service Upcharge</div>
+      <div class="sst-grid" id="style-grid"></div>
+      <div class="sub-h">Optional Catering Add-Ons</div>
+      <div class="ppa-list" id="catering-addons"></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn-secondary" data-back="1">Back</button>
+      <button type="button" class="btn" data-next="3">Continue to bar service</button>
+    </div>
+  </section>
+
+  <section class="panel" data-step="3">
+    <div class="section">
+      <div class="section-title"><div class="section-title-icon"><i class="fas fa-wine-glass"></i></div>Bar Service</div>
+      <p class="section-lead" id="bar-lead"></p>
+      <div class="photo-card-grid c3" id="bar-grid"></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn-secondary" data-back="2">Back</button>
+      <button type="button" class="btn" data-next="4">Continue to add-ons</button>
+    </div>
+  </section>
+
+  <section class="panel" data-step="4">
+    <div class="section">
+      <div class="section-title"><div class="section-title-icon"><i class="fas fa-leaf"></i></div>Floral Packages <span style="font-size:.65rem;font-weight:400;color:var(--gray-lt);letter-spacing:1px;margin-left:8px;" id="floral-tax"></span></div>
+      <p class="section-lead" id="floral-lead"></p>
+      <img class="floral-section-img" id="floral-image" alt="Wedding floral arrangements">
+      <div class="cards c4" id="floral-grid"></div>
+    </div>
+    <div class="section">
+      <div class="section-title"><div class="section-title-icon"><i class="fas fa-star"></i></div>Add-On Services <span style="font-size:.65rem;font-weight:400;color:var(--gray-lt);letter-spacing:1px;margin-left:8px;" id="addon-tax"></span></div>
+      <p class="section-lead" id="addon-lead"></p>
+      <div class="addon-grid" id="addon-grid"></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn-secondary" data-back="3">Back</button>
+      <button type="button" class="btn" data-next="5">Review quote</button>
+    </div>
+  </section>
+
+  <section class="panel" data-step="5">
+    <div class="section">
+      <div class="section-title"><div class="section-title-icon"><i class="fas fa-receipt"></i></div>Review and submit</div>
+      <p class="section-lead">Submitting sends this estimate to bookings. It does not reserve the date.</p>
+      <div class="review-list" id="review-list"></div>
+      <form class="form-grid" id="quote-form" style="margin-top:22px;">
+        <label>Name<input name="name" required minlength="2"></label>
+        <label>Email<input name="email" type="email" required></label>
+        <label>Phone<input name="phone" required></label>
+        <label>Message<textarea name="message" rows="3"></textarea></label>
+        <button type="submit" class="btn" id="submit-quote">Submit quote request</button>
+        <p class="status" id="quote-status" role="status"></p>
+      </form>
+      <div id="success" hidden>
+        <h2>Quote submitted</h2>
+        <p>Your quote reference: <strong id="quote-reference"></strong></p>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn-secondary" data-back="4">Back</button>
+    </div>
+  </section>
+
+  <div class="doc-footer">
+    <strong>Stone House</strong><br>
+    107 Sacramento Street · Nevada City, CA 95959<br>
+    <a href="mailto:bookings@stonehouse.io">bookings@stonehouse.io</a> · (530) 265-5050<br><br>
+    All pricing is subject to availability and final contract terms. Prices are estimates and may vary.
+  </div>
+</div>
+
+<div class="summary">
+  <span id="summary-date">Select a date</span>
+  <strong id="summary-total">$0</strong>
+</div>
+
+<script type="module" src="/package-builder/src/js/package-builder.js"></script>
+</body>
+</html>

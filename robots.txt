@@ -9,6 +9,8 @@ Disallow: /wedding-pamphlet
 Disallow: /w
 Disallow: /paypal-checkout
 Disallow: /checkout
+Disallow: /book-date
+Disallow: /package-builder
 Disallow: /order-confirmation
 
 # Asset HTML tools: crawlable but X-Robots-Tag noindex on Vercel (prefer headers over Disallow)
