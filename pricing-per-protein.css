@@ -261,6 +261,14 @@ body.page-wedding-pamphlet .pm-hero-inner {
   margin-top: 36px;
 }
 
+/* Wine columns use subgrid so two bottles line up. Each beer column lists four styles, so those rows have to stack. */
+.pp-beers .pm-wine-cols > div,
+.pp-beers .pm-wine-cols .pm-wines {
+  display: block;
+  grid-row: auto;
+  grid-template-rows: none;
+}
+
 .pp-spirit-table {
   width: 100%;
   margin-top: 18px;
