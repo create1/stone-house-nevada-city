@@ -390,8 +390,16 @@ grid.addEventListener("click", (event) => {
   const button = event.target.closest("[data-date]");
   if (!button || button.disabled) return;
   const item = state.dates.get(button.dataset.date);
-  if (item) selectDate(item);
+  if (!item) return;
+  selectDate(item);
+  track("date_picked", { picked_date: item.date, date_status: item.state === "hold" ? "hold" : "open" });
 });
+
+/** The Google tag that Tag Manager loads reads commands in this form; a plain object push would not reach Analytics. */
+function track(name, params) {
+  window.dataLayer = window.dataLayer || [];
+  (function gtag() { window.dataLayer.push(arguments); })("event", name, { ...params, send_to: "G-6H210CVEHL" });
+}
 
 function setGuestCount(value) {
   const max = state.proteins.length && !state.menu ? PRICING_PAGE.venue.seatedMaximumGuests : PRICING_PAGE.venue.maximumGuests;
