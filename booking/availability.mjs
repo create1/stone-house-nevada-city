@@ -226,3 +226,9 @@ export function bookingApiAllowed(host) {
   if (name.endsWith(".vercel.app")) return true;
   return false;
 }
+
+/** Open dates and quote requests are public on the live site. Booking writes are not. */
+export function quoteApiAllowed(host) {
+  const name = String(host || "").split(":")[0].toLowerCase();
+  return name === "stonehouse.io" || name === "www.stonehouse.io" || bookingApiAllowed(host);
+}
