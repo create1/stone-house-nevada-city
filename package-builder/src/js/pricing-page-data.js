@@ -190,7 +190,7 @@ export const PRICING_PAGE = {
     lead: "Preferred vendors. You may bring your own. These services are tax-exempt.",
     items: [
       { id: "photography", name: "Professional photography", price: 4500, includes: ["8 hours of coverage", "2 photographers", "500+ edited images"] },
-      { id: "weddingPlanner", name: "Event planning", price: 2500, includes: ["Day-of coordination", "Timeline creation", "Vendor management"] },
+      { id: "weddingPlanner", name: "Event planning", price: 2500, includes: ["Event planning", "Timeline creation", "Vendor management"] },
       { id: "dj", name: "DJ entertainment", price: 2500, includes: ["5 hours of service", "Professional sound system", "Dance floor lighting"] },
     ],
   },

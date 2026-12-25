@@ -465,8 +465,8 @@ const DETAIL_FIELDS = {
   catering: ["Catering plan", 80],
   bar: ["Bar plan", 80],
   menuNotes: ["Menu choices and allergies", 1500],
-  coordinator: ["Day-of coordinator", 160],
-  coordinatorContact: ["Coordinator phone or email", 160],
+  coordinator: ["Event planner", 160],
+  coordinatorContact: ["Planner phone or email", 160],
   vendors: ["Vendors", 1000],
   notes: ["Anything else", 1500],
 };
