@@ -80,7 +80,7 @@ function render() {
   $("sign-lead").textContent = leadFor(contract, phase);
 
   $("contract-facts").replaceChildren(...[
-    ["Date", facts.date], ["Time", facts.time], ["Guests", /^to be/i.test(facts.guests || "") ? "Add later" : facts.guests], ["Total", facts.total], ["Deposit", facts.deposit],
+    ["Date", facts.date], ["Time", facts.time], ["Guests", /^to be/i.test(facts.guests || "") ? (/Saturday/.test(facts.guests) ? "Add later (80 minimum)" : "Add later") : facts.guests], ["Total", facts.total], ["Deposit", facts.deposit],
   ].filter(([, value]) => value).map(([label, value]) => {
     const item = document.createElement("div");
     const term = document.createElement("dt");

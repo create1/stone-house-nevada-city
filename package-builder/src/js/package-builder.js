@@ -314,7 +314,7 @@ function renderReview() {
     ? "Another party has a hold on this date. After you sign your contract, they have 24 hours to sign theirs. You pay nothing until your date is confirmed."
     : "Next, you sign your contract and pay the deposit. You can request a quote instead.";
   document.getElementById("review-list").innerHTML = `
-    <div class="quote-line"><span>${eventLabel(quote)}</span></div>
+    <div class="quote-line"><span>${eventLabel(quote)}${isSaturday(state.selected.date) ? `<small>Saturday minimum: ${PRICING_PAGE.venue.saturdayMinimumGuests} guests</small>` : ""}</span></div>
     ${lineRows(quote)}
     <div class="quote-line is-total"><span>Estimated total</span><span>${money(quote.totals.grandTotal)}</span></div>
     <div class="quote-line"><span>${onHold() ? "Deposit due once your date is confirmed" : "Deposit due after signing"}<small>50% of the quote before tax</small></span><span>${money(quote.deposit)}</span></div>`;

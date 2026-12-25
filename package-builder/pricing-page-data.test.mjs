@@ -45,14 +45,14 @@ test("each protein uses the pricing-page rate", () => {
   const rates = { vegetarian: 59, chicken: 69, fish: 79, steak: 89 };
   for (const [protein, price] of Object.entries(rates)) {
     const quote = buildEstimate({
-      guestCount: 10,
+      guestCount: 100,
       venue: { date: "2027-02-01" },
       catering: { proteins: [protein], style: "buffet" },
       beverages: { package: null },
       addOns: { penthouse: false },
     });
     assert.equal(quote.catering.priceFrom, price);
-    assert.equal(quote.catering.total, price * 10);
+    assert.equal(quote.catering.total, price * 100);
   }
 });
 
@@ -103,4 +103,17 @@ test("florals and vendor services carry no fee or tax", () => {
   assert.equal(quote.serviceFee, 0);
   assert.equal(quote.salesTax, 0);
   assert.equal(quote.totals.grandTotal, 6500 + 2500 + 4500 + 2500 + 2500);
+});
+
+test("Stone House food catering has a $3,500 minimum", () => {
+  const cart = { guestCount: 20, venue: { date: "2027-02-01" }, beverages: { package: null }, addOns: {} };
+  const small = buildEstimate({ ...cart, catering: { proteins: ["chicken"] } });
+  assert.equal(small.catering.total, 3500);
+  assert.ok(small.lines.some((line) => line.name === "Food minimum adjustment"));
+  const large = buildEstimate({ ...cart, guestCount: 200, catering: { proteins: ["chicken"] } });
+  assert.ok(large.catering.total > 3500);
+  assert.ok(!large.lines.some((line) => line.name === "Food minimum adjustment"));
+  for (const catering of [{}, { menu: "outside" }]) {
+    assert.ok(!buildEstimate({ ...cart, catering }).lines.some((line) => line.name === "Food minimum adjustment"));
+  }
 });

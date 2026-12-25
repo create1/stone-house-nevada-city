@@ -7,7 +7,7 @@ import { Resend } from 'resend';
 import { availabilityApiAllowed } from '../../booking/availability.mjs';
 import { escapeHtml, senderAddress } from '../../booking/contract-mail.mjs';
 import { pricedPerGuest } from '../../booking/contract-db.mjs';
-import { buildEstimate, CHANGE_RULES, formatUSD } from '../../package-builder/src/js/pricing-page-data.js';
+import { buildEstimate, CHANGE_RULES, formatUSD, isSaturday, PRICING_PAGE } from '../../package-builder/src/js/pricing-page-data.js';
 
 function formatEventDate(value) {
   const iso = String(value || '').slice(0, 10);
@@ -40,6 +40,7 @@ export function buildRequestEmail({ cart, contact, quoteNumber, kind }) {
     row('Email', escapeHtml(contact.email)),
     row('Event date', eventDate),
     row('Guest count', pricedPerGuest(quote) ? `${quote.guestCount} guests` : 'To be confirmed after booking'),
+    isSaturday(cart?.venue?.date) ? row('Saturday minimum', `${PRICING_PAGE.venue.saturdayMinimumGuests} guests`) : '',
     ...quote.lines.map((line) => row(
       line.name,
       money(line.total),

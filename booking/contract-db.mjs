@@ -292,7 +292,9 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
       venue: "Stone House",
       areas: "",
       eventType: "Wedding",
-      guests: guests === null ? "To be confirmed after booking" : String(guests),
+      guests: guests !== null ? String(guests) : isSaturday(date)
+        ? `To be confirmed after booking (Saturday minimum ${PRICING_PAGE.venue.saturdayMinimumGuests})`
+        : "To be confirmed after booking",
       lines,
       serviceFeeRate: CONTRACT_SERVICE_FEE_RATE,
       salesTaxRate: CONTRACT_SALES_TAX_RATE,
@@ -474,7 +476,7 @@ const DETAIL_FIELDS = {
 };
 
 /** Keeps the known fields the client filled in, and the plain-text version staff read. */
-export function cleanDetails(input) {
+export function cleanDetails(input, date) {
   const details = {};
   for (const [key, [, limit]] of Object.entries(DETAIL_FIELDS)) {
     const value = String(input?.[key] ?? "").replace(/\r/g, "").trim().slice(0, limit);
@@ -484,6 +486,10 @@ export function cleanDetails(input) {
   if (details.guestCount && !(/^\d+$/.test(details.guestCount) && Number(details.guestCount) >= 1 && Number(details.guestCount) <= 300)) {
     throw fail("Guest count must be from 1 to 300.");
   }
+  const minimum = PRICING_PAGE.venue.saturdayMinimumGuests;
+  if (details.guestCount && date && isSaturday(date) && Number(details.guestCount) < minimum) {
+    throw fail(`Saturday needs at least ${minimum} guests.`);
+  }
   const summary = Object.entries(details).map(([key, value]) => `${DETAIL_FIELDS[key][0]}: ${value}`).join("\n");
   return { details, summary };
 }
@@ -491,7 +497,7 @@ export function cleanDetails(input) {
 export async function saveBookNowDetails(token, input) {
   const contract = await loadBookNowContract(token);
   if (!contract.depositPaid) throw fail("You can fill this in once your deposit is paid.", 409);
-  const { details, summary } = cleanDetails(input);
+  const { details, summary } = cleanDetails(input, contract.date);
   const saved = await getPool().query(
     `select booking_save_details($1, $2::jsonb, $3) as ok`,
     [token, JSON.stringify(details), `Book Now details from the client:\n${summary}`],

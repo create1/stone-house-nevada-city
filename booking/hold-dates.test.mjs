@@ -62,6 +62,8 @@ test("a booked date is taken for everyone else", () => {
 test("event details keep known fields only and need a phone number", () => {
   assert.throws(() => cleanDetails({ guestCount: "90" }), /phone/);
   assert.throws(() => cleanDetails({ phone: "5305550100", guestCount: "301" }), /Guest count/);
+  assert.throws(() => cleanDetails({ phone: "5305550100", guestCount: "79" }, "2027-03-06"), /Saturday needs at least 80/);
+  assert.equal(cleanDetails({ phone: "5305550100", guestCount: "79" }, "2027-03-01").details.guestCount, "79");
   const { details, summary } = cleanDetails({ phone: "530-555-0100", guestCount: "90", notes: " Hi ", admin: "yes" });
   assert.deepEqual(details, { phone: "530-555-0100", guestCount: "90", notes: "Hi" });
   assert.match(summary, /^Phone: 530-555-0100\nGuest count: 90\nAnything else: Hi$/);
