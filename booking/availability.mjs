@@ -229,11 +229,9 @@ export function bookingApiAllowed(host) {
   const name = String(host || "").split(":")[0].toLowerCase();
   if (name === "localhost" || name === "127.0.0.1") return true;
   if (name.endsWith(".vercel.app")) return true;
-  return false;
+  return name === "stonehouse.io" || name === "www.stonehouse.io";
 }
 
 export function availabilityApiAllowed(host) {
-  const name = String(host || "").split(":")[0].toLowerCase();
-  if (bookingApiAllowed(name)) return true;
-  return name === "stonehouse.io" || name === "www.stonehouse.io";
+  return bookingApiAllowed(host);
 }
