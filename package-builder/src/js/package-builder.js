@@ -213,6 +213,9 @@ function selectDate(item) {
   closeContract();
   if (!isWeekday(item) && state.menu === "outside") Object.assign(state, emptyCatering());
   document.getElementById("price-reveal").hidden = false;
+  document.getElementById("outside-note").textContent = isWeekday(item)
+    ? "Want your own food caterer? Pay a $1,000 outside catering fee to bring them in. No kitchen use."
+    : "Bringing in your own food caterer for a $1,000 fee is available on weekday dates only.";
   document.getElementById("selected-date-label").textContent = dateLabel(item.date);
   document.getElementById("venue-price").textContent = money(venueRateForISO(item.date));
   document.getElementById("hold-note").hidden = item.state !== "hold";
