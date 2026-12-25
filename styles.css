@@ -3667,3 +3667,5 @@ body:has(.lead-stage) {
 #nav .nav-link { font-size: 0.68rem; letter-spacing: 0.08em; }
 #nav .nav-wm { letter-spacing: 0.14em; }
 @media (min-width: 761px) { body.page-home .hero-copy .hero-h1 { font-size: clamp(2.1rem, 3.4vw, 3rem); } }
+
+.hero-brand { text-transform: uppercase; letter-spacing: 0.06em; }
