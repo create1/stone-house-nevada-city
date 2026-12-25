@@ -279,6 +279,7 @@ function choice(pick, label, selected, disabled) {
 }
 
 function renderCatering() {
+  setGuestCount(state.guestCount);
   const { catering } = PRICING_PAGE;
   document.getElementById("catering-lead").textContent = catering.lead;
   draw("protein-grid", catering.proteins.map((protein) => (
@@ -390,7 +391,10 @@ grid.addEventListener("click", (event) => {
 });
 
 function setGuestCount(value) {
-  const next = Math.min(300, Math.max(minimumGuests(), Math.round(Number(value) || 0)));
+  const max = state.proteins.length && !state.menu ? PRICING_PAGE.venue.seatedMaximumGuests : PRICING_PAGE.venue.maximumGuests;
+  document.getElementById("guest-count").max = String(max);
+  document.getElementById("guest-count-input").max = String(max);
+  const next = Math.min(max, Math.max(minimumGuests(), Math.round(Number(value) || 0)));
   state.guestCount = next;
   document.getElementById("guest-count").value = String(next);
   document.getElementById("guest-count-input").value = String(next);
