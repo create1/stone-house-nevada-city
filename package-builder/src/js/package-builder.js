@@ -119,13 +119,22 @@ function renderSummary() {
     ? onHold() ? `Deposit ${money(quote.deposit)}, 50% of the quote before tax. Nothing is due until your date is confirmed.`
     : `Deposit ${money(quote.deposit)}, 50% of the quote before tax. The date is not reserved until the deposit is paid.`
     : "";
-  document.querySelectorAll("button[data-save]").forEach((button) => { button.disabled = !quote; });
+  document.querySelectorAll("button[data-save], button[data-hold]").forEach((button) => { button.disabled = !quote; });
+  renderHoldStep(quote ? 2 : 1);
   const lines = document.getElementById("quote-lines");
   if (!quote) {
     lines.innerHTML = `<p class="quote-empty">Choose a date to see the venue price and running total.</p>`;
     return;
   }
   lines.innerHTML = lineRows(quote);
+}
+
+function renderHoldStep(current) {
+  document.querySelectorAll("#hold-steps li").forEach((item, index) => {
+    if (index + 1 === current) item.setAttribute("aria-current", "step");
+    else item.removeAttribute("aria-current");
+    item.classList.toggle("is-done", index + 1 < current);
+  });
 }
 
 function renderHoursNote() {
@@ -505,7 +514,20 @@ document.getElementById("checkout-form").addEventListener("submit", async (event
 const saveDialog = document.getElementById("save-dialog");
 const saveForm = document.getElementById("save-form");
 
-function openSave() {
+const SAVE_COPY = {
+  save: { title: "Save your <em>proposal</em>", lead: "We email you a private link that opens your proposal again. Saving does not reserve the date.", submit: "Save Proposal", next: "Want us to hold this date?" },
+  hold: { title: "Hold your <em>date</em>", lead: "Send us your draft, then schedule a call. Your date is held only after we confirm it on that call.", submit: "Send my draft", next: "Last step: schedule your call." },
+};
+let saveIntent = "save";
+
+function openSave(intent) {
+  saveIntent = intent;
+  const copy = SAVE_COPY[intent];
+  document.getElementById("save-title").innerHTML = copy.title;
+  document.getElementById("save-lead").textContent = copy.lead;
+  document.getElementById("submit-save").textContent = copy.submit;
+  document.getElementById("hold-next").hidden = true;
+  document.getElementById("hold-next-title").textContent = copy.next;
   const known = contactFrom(document.getElementById("checkout-form"));
   for (const [key, value] of Object.entries(known)) {
     if (value) saveForm.elements[key].value = value;
@@ -518,7 +540,8 @@ function openSave() {
   saveDialog.showModal();
 }
 
-document.querySelectorAll("button[data-save]").forEach((button) => button.addEventListener("click", openSave));
+document.querySelectorAll("button[data-save]").forEach((button) => button.addEventListener("click", () => openSave("save")));
+document.querySelectorAll("button[data-hold]").forEach((button) => button.addEventListener("click", () => openSave("hold")));
 document.getElementById("save-close").addEventListener("click", () => saveDialog.close());
 
 saveForm.addEventListener("submit", async (event) => {
@@ -526,14 +549,16 @@ saveForm.addEventListener("submit", async (event) => {
   const status = document.getElementById("save-status");
   const button = document.getElementById("submit-save");
   button.disabled = true;
-  setStatus(status, "Saving…");
+  setStatus(status, saveIntent === "hold" ? "Sending…" : "Saving…");
   try {
     const contact = contactFrom(saveForm);
-    const data = await postBooking("/api/wedding/quote", { cart: cartPayload(), contact });
+    const data = await postBooking("/api/wedding/quote", { cart: cartPayload(), contact, intent: saveIntent });
     document.getElementById("save-fields").hidden = true;
     button.hidden = true;
     document.getElementById("save-close").textContent = "Close";
     setStatus(status, data.message);
+    document.getElementById("hold-next").hidden = false;
+    renderHoldStep(3);
   } catch (error) {
     button.disabled = false;
     setStatus(status, error.message, true);

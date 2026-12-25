@@ -33,6 +33,8 @@ function row(label, value, sub) {
   </tr>`;
 }
 
+const SCHEDULE_CALL_URL = 'https://www.stonehouse.io/call';
+
 export function buildRequestEmail({ cart, contact, quoteNumber, kind, link }) {
   const quote = buildEstimate(cart);
   const eventDate = formatEventDate(cart?.venue?.date);
@@ -62,10 +64,13 @@ export function buildRequestEmail({ cart, contact, quoteNumber, kind, link }) {
     checkout ? row('Deposit', money(quote.deposit), '50% of the quote before sales tax. The date is secured when the deposit is paid.') : '',
   ].join('');
 
-  const title = checkout ? `Checkout request — ${escapeHtml(contact.name)}` : `Saved proposal — ${escapeHtml(contact.name)}`;
+  const hold = kind === 'hold';
+  const title = `${checkout ? 'Checkout request' : hold ? 'Hold request' : 'Saved proposal'} — ${escapeHtml(contact.name)}`;
   const intro = checkout
     ? 'This checkout request does not reserve the date. Card payment is not connected yet. A 50% deposit secures the date once it is paid.'
-    : 'Saving a proposal does not reserve the date.';
+    : hold
+      ? 'This date is not held yet. A hold is confirmed on a call, after this draft is sent.'
+      : 'Saving a proposal does not reserve the date.';
 
   return `<!DOCTYPE html>
 <html><body style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;padding:20px;color:#333;background:#f5f5f5;">
@@ -76,7 +81,9 @@ export function buildRequestEmail({ cart, contact, quoteNumber, kind, link }) {
   <div style="background:#fff;border:1px solid #ddd;border-top:none;padding:28px;border-radius:0 0 8px 8px;">
     <p>${intro}</p>
     ${link ? `<p><a href="${escapeHtml(link)}" style="display:inline-block;background:#8a6a2c;color:#fff;padding:12px 20px;text-decoration:none">Open your proposal</a></p>
-    <p>This link is private to you, so please don’t forward it.</p>` : ''}
+    <p>This link is private to you, so please don’t forward it.</p>
+    <p><strong>Want us to hold this date?</strong> Schedule a call. The date is not held until we confirm it on the call.</p>
+    <p><a href="${SCHEDULE_CALL_URL}" style="display:inline-block;background:#1a1714;color:#fff;padding:12px 20px;text-decoration:none">Schedule my call</a></p>` : ''}
     <table width="100%" cellpadding="0" cellspacing="0">${rows}</table>
     <h2 style="font-size:1.05rem;margin:28px 0 8px;">What you can change after you book</h2>
     <ul style="padding-left:18px;line-height:1.55;">${CHANGE_RULES.map(([title, rule]) => `<li style="margin-bottom:6px;"><strong>${title}:</strong> ${rule}</li>`).join('')}</ul>
@@ -98,7 +105,8 @@ export async function handleWeddingRequest(req, res, kind) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
-    const { cart, contact } = req.body || {};
+    const { cart, contact, intent } = req.body || {};
+    const emailKind = kind === 'quote' && intent === 'hold' ? 'hold' : kind;
     if (!cart?.venue?.date || !contact?.name || !contact?.email) {
       return res.status(400).json({ error: 'Missing required fields' });
     }
@@ -121,10 +129,12 @@ export async function handleWeddingRequest(req, res, kind) {
     const adminEmails = process.env.ADMIN_EMAILS
       ? process.env.ADMIN_EMAILS.split(',').map((email) => email.trim())
       : ['bookings@stonehouse.io'];
-    const html = buildRequestEmail({ cart, contact, quoteNumber, kind });
+    const html = buildRequestEmail({ cart, contact, quoteNumber, kind: emailKind });
     const subject = kind === 'checkout'
       ? `Checkout request: ${contact.name} — ${money(quote.deposit)} deposit — ${eventDate}`
-      : `Proposal saved: ${contact.name} — ${money(quote.totals.grandTotal)} — ${eventDate}`;
+      : emailKind === 'hold'
+        ? `Hold request (awaiting call): ${contact.name} — ${money(quote.totals.grandTotal)} — ${eventDate}`
+        : `Proposal saved: ${contact.name} — ${money(quote.totals.grandTotal)} — ${eventDate}`;
 
     const adminResult = await resend.emails.send({
       from: fromAddress,
@@ -145,8 +155,10 @@ export async function handleWeddingRequest(req, res, kind) {
       reply_to: adminEmails[0],
       subject: kind === 'checkout'
         ? `Your Stone House checkout request ${quoteNumber}`
-        : `Your saved Stone House proposal for ${eventDate}`,
-      html: buildRequestEmail({ cart, contact, quoteNumber, kind, link }),
+        : emailKind === 'hold'
+          ? `Schedule your call to hold ${eventDate}`
+          : `Your saved Stone House proposal for ${eventDate}`,
+      html: buildRequestEmail({ cart, contact, quoteNumber, kind: emailKind, link }),
     });
     if (clientResult.error) {
       console.error('Customer email error:', clientResult.error.message);
@@ -160,7 +172,9 @@ export async function handleWeddingRequest(req, res, kind) {
       reserved: false,
       message: kind === 'checkout'
         ? 'Checkout request received. The date is not reserved until the deposit is paid.'
-        : `Proposal saved. We emailed a link to ${contact.email}.`,
+        : emailKind === 'hold'
+          ? `Draft sent. We emailed a copy to ${contact.email}.`
+          : `Proposal saved. We emailed a link to ${contact.email}.`,
     });
   } catch (error) {
     console.error('Wedding request error:', error.message, error);

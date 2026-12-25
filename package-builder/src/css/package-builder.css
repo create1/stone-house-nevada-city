@@ -87,6 +87,26 @@ body.page-book-now footer .footer-bottom { border-top-color: rgba(154, 125, 66, 
 .step-head { text-shadow: 0 1px 14px rgba(0, 0, 0, 0.75); }
 .step-head h1 { font-weight: 300; font-size: clamp(2.5rem, 1.9rem + 2vw, 3.6rem); line-height: 1; }
 .step-head .nowrap { white-space: nowrap; }
+.bn-hold { margin: 0 0 16px; padding: 16px 18px; background: rgba(20, 17, 14, 0.92); border: 1px solid #c9a86a; color: #f1ece4; }
+.bn-hold { scroll-margin-top: calc(var(--nav-h) + 12px); }
+.bn-hold h2 { font-size: 1.6rem; color: #c9a86a; }
+.bn-hold > p { margin: 4px 0 12px; line-height: 1.55; font-size: 0.94rem; }
+.bn-hold ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; counter-reset: hold; }
+.bn-hold li { counter-increment: hold; padding-top: 8px; border-top: 2px solid rgba(208, 204, 198, 0.3); font-size: 0.86rem; line-height: 1.45; }
+.bn-hold li strong { display: block; }
+.bn-hold li strong::before { content: counter(hold) ". "; }
+.bn-hold li.is-done { border-top-color: #c9a86a; }
+.bn-hold li[aria-current] { border-top-color: #c9a86a; }
+.bn-hold li[aria-current] strong { color: #c9a86a; }
+.hold-next strong { display: block; }
+.hold-next { padding: 14px; border: 1px solid #c9a86a; line-height: 1.55; }
+.hold-next .btn { margin-top: 10px; width: 100%; }
+.save-dialog [hidden] { display: none !important; }
+.summary-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+.summary-actions .btn { padding: 8px 14px !important; }
+@media (max-width: 760px) { .bn-hold ol { grid-template-columns: 1fr; gap: 8px; } .bn-hold li span { display: none; } }
+.bn-contact { margin: 0 0 18px; line-height: 1.8; color: #f1ece4; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.75); }
+.bn-contact a { color: #c9a86a; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .step-head p { margin-top: 8px; font-size: 1.02rem; line-height: 1.55; color: #f1ece4; }
 .box { background: rgba(20, 17, 14, 0.9); border: 1px solid var(--line); padding: 24px; }
 
@@ -248,7 +268,7 @@ body.page-book-now footer .footer-bottom { border-top-color: rgba(154, 125, 66, 
 .review-list .is-total { font-weight: 500; color: var(--gll); }
 
 /* Signing: the contract on its own, without the booking steps around it */
-.is-signing :is(.steps, .panel.active, .quote-panel, .summary) { display: none; }
+.is-signing :is(.bn-hold, .bn-contact, .steps, .panel.active, .quote-panel, .summary) { display: none; }
 .is-signing .builder-layout { grid-template-columns: minmax(0, 860px); justify-content: center; }
 .signing { display: grid; gap: 20px; }
 .signing > * { min-width: 0; }

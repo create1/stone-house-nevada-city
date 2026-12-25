@@ -80,6 +80,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 </div>
 <div class="page bn-page">
   <ol class="steps" id="steps"></ol>
+  <section class="bn-hold" id="hold-your-date" aria-labelledby="hold-title">
+    <h2 id="hold-title">Hold Your Date</h2>
+    <p>A hold takes a drafted proposal and a call with us. Your date is not held until we confirm it on that call.</p>
+    <ol id="hold-steps">
+      <li aria-current="step"><strong>Draft your proposal</strong><span>Pick a date. Catering and bar are optional.</span></li>
+      <li><strong>Send it with your info</strong><span>Press Hold Your Date and add your name and email.</span></li>
+      <li><strong>Schedule your call</strong><span>We go over your draft and confirm the hold.</span></li>
+    </ol>
+  </section>
+  <p class="bn-contact">Rather talk first? <a href="tel:+15302655050">Call (530) 265-5050</a> or <a href="/tour" target="_blank" rel="noopener">book a tour</a>.</p>
   <div class="builder-layout">
     <div class="builder-main">
 
@@ -119,11 +129,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           </div>
           <div class="actions">
             <button type="button" class="btn btn-secondary" id="to-catering" disabled>Add Catering</button>
+            <button type="button" class="btn btn-secondary" data-hold disabled>Hold Your Date</button>
             <button type="button" class="btn" id="venue-only" disabled>Book the venue now</button>
           </div>
         </div>
         <div class="box booking-note">
           <p><strong>Book the venue now.</strong> All we need is your name, your email, your signature, and the deposit. Guest count, catering, and everything else can come later.</p>
+          <p><strong>Hold Your Date.</strong> Not ready to sign? Send us your draft, then schedule a call. We confirm the hold on the call.</p>
         </div>
         <div class="box spread">
           <img src="/assets/images/wedding-pamphlet/room-showroom-1280w.jpg" alt="Wedding guests cheering on the Showroom dance floor" loading="lazy">
@@ -269,6 +281,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <p class="fine">We email your contract, and any news about a hold on your date.</p>
             <div class="action-pair">
               <button type="submit" class="btn" id="submit-checkout">Continue to contract</button>
+              <button type="button" class="btn btn-secondary" data-hold>Hold Your Date</button>
               <button type="button" class="btn btn-secondary" data-save>Save Proposal</button>
             </div>
             <p class="status" id="checkout-status" role="status"></p>
@@ -380,19 +393,25 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <strong id="summary-total" aria-live="polite">$0</strong>
       </div>
       <p class="quote-deposit" id="summary-deposit"></p>
-      <button type="button" class="btn quote-save" data-save disabled>Save Proposal</button>
+      <button type="button" class="btn quote-save" data-hold disabled>Hold Your Date</button>
+      <p class="quote-deposit">Send this draft, then schedule a call to confirm the hold.</p>
+      <button type="button" class="btn btn-secondary quote-save" data-save disabled>Save Proposal</button>
     </aside>
   </div>
 </div>
   <dialog class="save-dialog" id="save-dialog" aria-labelledby="save-title">
     <form id="save-form" class="form-grid">
       <h2 id="save-title">Save your <em>proposal</em></h2>
-      <p class="fine">We email you a private link that opens your proposal again. Saving does not reserve the date.</p>
+      <p class="fine" id="save-lead">We email you a private link that opens your proposal again. Saving does not reserve the date.</p>
       <div class="save-fields" id="save-fields">
         <label>Name<input name="name" required minlength="2" maxlength="120" autocomplete="name"></label>
         <label>Email<input name="email" type="email" required maxlength="200" autocomplete="email"></label>
       </div>
       <p class="status" id="save-status" role="status"></p>
+      <div class="hold-next" id="hold-next" hidden>
+        <p><strong id="hold-next-title">Last step: schedule your call.</strong> Your date is not held until we confirm it on the call. Use the same email when you book.</p>
+        <a class="btn" href="/call" target="_blank" rel="noopener">Schedule my call</a>
+      </div>
       <div class="action-pair">
         <button type="submit" class="btn" id="submit-save">Save Proposal</button>
         <button type="button" class="btn btn-secondary" id="save-close">Cancel</button>
@@ -404,7 +423,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <div class="summary">
   <span id="summary-date-dock">Select a date</span>
   <strong id="summary-total-dock">$0</strong>
-  <button type="button" class="btn" data-save disabled>Save Proposal</button>
+  <div class="summary-actions">
+    <button type="button" class="btn" data-hold disabled>Hold Your Date</button>
+    <button type="button" class="btn btn-secondary" data-save disabled>Save Proposal</button>
+  </div>
 </div>
 
 <div class="footer-quote sh-pattern sh-pattern--dense">
