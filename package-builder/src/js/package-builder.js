@@ -3,7 +3,10 @@ import { readProposal } from "./proposal-link.js";
 import { openContractFromLink, openHoldFromLink, savedContractToken, showSigning } from "./signing.js";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const STEP_LABELS = ["Check date", "Catering", "Bar service", "Add-ons", "Checkout"];
+// The add-ons page (data-step="4") is put away for now. Set to true to bring it back.
+const ADD_ONS_OPEN = false;
+const STEPS = [[1, "Check date"], [2, "Catering"], [3, "Bar service"], [4, "Add-ons"], [5, "Checkout"]]
+  .filter(([step]) => ADD_ONS_OPEN || step !== 4);
 
 const state = {
   step: 1,
@@ -133,10 +136,9 @@ function renderHoursNote() {
 }
 
 function renderSteps() {
-  document.getElementById("steps").innerHTML = STEP_LABELS.map((label, index) => {
-    const step = index + 1;
+  document.getElementById("steps").innerHTML = STEPS.map(([step, label], index) => {
     const cls = step === state.step ? "active" : step < state.step ? "done" : "";
-    return `<li class="step-pill ${cls}"${step === state.step ? ' aria-current="step"' : ""}>${step}<span class="step-name">. ${label}</span></li>`;
+    return `<li class="step-pill ${cls}"${step === state.step ? ' aria-current="step"' : ""}>${index + 1}<span class="step-name">. ${label}</span></li>`;
   }).join("");
 }
 
@@ -409,6 +411,13 @@ for (const [name, choices] of [["start", PRICING_PAGE.venue.hours.starts], ["end
 }
 renderHoursNote();
 
+if (!ADD_ONS_OPEN) {
+  const afterBar = document.querySelector('.panel[data-step="3"] [data-next]');
+  afterBar.dataset.next = "5";
+  afterBar.textContent = "Review and checkout";
+  document.querySelector('.panel[data-step="5"] [data-back]').dataset.back = "3";
+}
+
 document.getElementById("to-catering").addEventListener("click", () => showStep(2));
 document.getElementById("venue-only").addEventListener("click", () => {
   closeContract();
@@ -578,9 +587,9 @@ function applyChoices({ guestCount, venue, catering, beverages, addOns }) {
     appetizers: catering.appetizers.filter((name) => offered.appetizers.options.includes(name)),
     dessert: catering.dessert,
     beverage: known(PRICING_PAGE.beverages.packages, beverages.package),
-    penthouse: addOns.penthouse === true,
-    floral: known(PRICING_PAGE.florals.packages, addOns.floral),
-    services: Object.fromEntries(PRICING_PAGE.services.items.filter((item) => addOns[item.id] === true).map((item) => [item.id, true])),
+    penthouse: ADD_ONS_OPEN && addOns.penthouse === true,
+    floral: ADD_ONS_OPEN ? known(PRICING_PAGE.florals.packages, addOns.floral) : null,
+    services: Object.fromEntries(PRICING_PAGE.services.items.filter((item) => ADD_ONS_OPEN && addOns[item.id] === true).map((item) => [item.id, true])),
   });
 }
 
