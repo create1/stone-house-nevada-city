@@ -119,7 +119,7 @@ function renderSummary() {
     ? onHold() ? `Deposit ${money(quote.deposit)}, 50% of the quote before tax. Nothing is due until your date is confirmed.`
     : `Deposit ${money(quote.deposit)}, 50% of the quote before tax. The date is not reserved until the deposit is paid.`
     : "";
-  document.querySelectorAll("button[data-save]").forEach((button) => { button.disabled = !quote; });
+  document.querySelectorAll("button[data-save], button[data-hold]").forEach((button) => { button.disabled = !quote; });
   const lines = document.getElementById("quote-lines");
   if (!quote) {
     lines.innerHTML = `<p class="quote-empty">Choose a date to see the venue price and running total.</p>`;
@@ -527,6 +527,21 @@ function openSave() {
 }
 
 document.querySelectorAll("button[data-save]").forEach((button) => button.addEventListener("click", openSave));
+
+/** The hold is placed by the checkout form, so this goes there first and submits once the client is on it. */
+function holdDate() {
+  const form = document.getElementById("checkout-form");
+  if (state.step === 5) {
+    form.requestSubmit();
+    return;
+  }
+  showStep(5);
+  const empty = [...form.querySelectorAll("input")].find((input) => !input.value.trim());
+  (empty || document.getElementById("submit-checkout")).focus({ preventScroll: true });
+  form.scrollIntoView({ block: "center" });
+}
+
+document.querySelectorAll("button[data-hold]").forEach((button) => button.addEventListener("click", holdDate));
 document.getElementById("save-close").addEventListener("click", () => saveDialog.close());
 
 saveForm.addEventListener("submit", async (event) => {
