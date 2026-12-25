@@ -52,26 +52,26 @@ export function priceForDate(iso) {
   const index = weekdayIndex(iso);
   if (index >= 1 && index <= 4) {
     return {
-      amount: 6000,
-      regularAmount: 6000,
+      amount: 6500,
+      regularAmount: 6500,
       special: false,
       label: "Weekday price",
     };
   }
-  if (index === 5) {
+  if (index === 5 || index === 0) {
     return {
-      amount: 6500,
-      regularAmount: 6500,
+      amount: 8500,
+      regularAmount: 8500,
       special: false,
-      label: "Friday price",
+      label: index === 5 ? "Friday price" : "Sunday price",
     };
   }
-  if (index === 0 || index === 6) {
+  if (index === 6) {
     return {
       amount: 10000,
       regularAmount: 10000,
       special: false,
-      label: "Weekend price",
+      label: "Saturday price",
     };
   }
   return null;

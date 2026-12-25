@@ -45,9 +45,9 @@ export const WEDDING_PRICING_CONFIG = {
         capacity: 300,
         includes: 'Lounge, Great Hall, Show Room, Courtyard, Cavern & Parlour',
         pricing: {
-          offPeak:  { monThu: 6000, friday: 6500, saturday: 10000, sunday: 10000 },
-          shoulder: { monThu: 6000, friday: 6500, saturday: 10000, sunday: 10000 },
-          peak:     { monThu: 6000, friday: 6500, saturday: 10000, sunday: 10000 }
+          offPeak:  { monThu: 6500, friday: 8500, saturday: 10000, sunday: 8500 },
+          shoulder: { monThu: 6500, friday: 8500, saturday: 10000, sunday: 8500 },
+          peak:     { monThu: 6500, friday: 8500, saturday: 10000, sunday: 8500 }
         }
       }
     }
@@ -115,7 +115,7 @@ export const WEDDING_PRICING_CONFIG = {
         price: 1000,
         isFlat: true,
         description: 'Approved vendors only',
-        note: 'Bring your own approved caterer. $1,000 fee includes kitchen access and coordination.',
+        note: 'Weekday option. $1,000 outside catering fee. No kitchen use is allowed. Plates and table settings are included only with Stone House catering. Rental options are available.',
         image: null
       }
     ],

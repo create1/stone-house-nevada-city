@@ -11,28 +11,33 @@ import {
 
 const today = "2026-12-24";
 
-test("Monday through Thursday use the $6,000 weekday price", () => {
+test("Monday through Thursday use the $6,500 weekday price", () => {
   assert.deepEqual(priceForDate("2027-01-04"), {
-    amount: 6000,
-    regularAmount: 6000,
-    special: false,
-    label: "Weekday price",
-  });
-  assert.equal(priceForDate("2027-01-07").amount, 6000);
-});
-
-test("Friday uses the regular $6,500 price", () => {
-  assert.deepEqual(priceForDate("2027-01-08"), {
     amount: 6500,
     regularAmount: 6500,
     special: false,
+    label: "Weekday price",
+  });
+  assert.equal(priceForDate("2027-01-07").amount, 6500);
+});
+
+test("Friday and Sunday use the $8,500 price", () => {
+  assert.deepEqual(priceForDate("2027-01-08"), {
+    amount: 8500,
+    regularAmount: 8500,
+    special: false,
     label: "Friday price",
+  });
+  assert.deepEqual(priceForDate("2027-01-10"), {
+    amount: 8500,
+    regularAmount: 8500,
+    special: false,
+    label: "Sunday price",
   });
 });
 
-test("weekends use the $10,000 venue price", () => {
+test("Saturday uses the $10,000 venue price", () => {
   assert.equal(priceForDate("2027-01-09").amount, 10000);
-  assert.equal(priceForDate("2027-01-10").amount, 10000);
 });
 
 test("confirmed dates are booked and holds stay separate", () => {
@@ -79,6 +84,7 @@ test("the feed marks booked, hold, weekend, and available dates without event de
   assert.equal(feed.dates[4].state, "weekend");
   assert.equal(feed.dates[4].price, 10000);
   assert.equal(feed.dates[5].state, "weekend");
+  assert.equal(feed.dates[5].price, 8500);
   assert.equal(JSON.stringify(feed).includes("contact"), false);
 });
 
@@ -129,6 +135,6 @@ test("a valid Thursday booking keeps the weekday price", () => {
     { blockedDates: new Set(), todayISO: today },
   );
   assert.equal(result.ok, true);
-  assert.equal(result.booking.price, 6000);
-  assert.equal(result.booking.regularPrice, 6000);
+  assert.equal(result.booking.price, 6500);
+  assert.equal(result.booking.regularPrice, 6500);
 });
