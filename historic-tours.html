@@ -14,7 +14,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Historic Cavern Tours &amp; Tastings — Stone House Nevada City</title>
-<meta name="description" content="A one-hour history tour of the 1857 Stone House brewery and its hillside cave in Nevada City, with a flight of wine or beer. $50 per person, up to 20 guests.">
+<meta name="description" content="A one-hour history tour of the 1857 Stone House brewery and its hillside cave in Nevada City, with a flight of wine or beer. $45 per person, up to 30 guests.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
@@ -26,7 +26,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="canonical" href="https://www.stonehouse.io/historic-tours">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Historic Cavern Tours &amp; Tastings — Stone House">
-<meta property="og:description" content="A one-hour history tour of the 1857 Stone House brewery and its hillside cave in Nevada City, with a flight of wine or beer. $50 per person, up to 20 guests.">
+<meta property="og:description" content="A one-hour history tour of the 1857 Stone House brewery and its hillside cave in Nevada City, with a flight of wine or beer. $45 per person, up to 30 guests.">
 <meta property="og:url" content="https://www.stonehouse.io/historic-tours">
 <meta property="og:site_name" content="Stone House Nevada City">
 <meta name="ga4-id" content="G-6H210CVEHL">
@@ -94,11 +94,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <h1>Taste history <em>in the Cavern</em></h1>
       <p>One hour inside a Gold Rush brewery and its hillside cave, with a flight of wine or beer.</p>
       <ul class="tour-facts">
-        <li><strong>$50</strong> per person</li>
+        <li><strong>$45</strong> per person</li>
         <li><strong>1 hour</strong></li>
-        <li><strong>Up to 20</strong> guests</li>
+        <li><strong>Up to 30</strong> guests</li>
         <li><strong>21+</strong></li>
       </ul>
+      <a class="btn-gold tour-cta" href="#book">Choose a date</a>
     </div>
   </header>
 
@@ -120,11 +121,57 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </ol>
   </section>
 
-  <section class="tour-book">
-    <h2>$50 per person, tasting included</h2>
-    <p>Dates and times will be announced. Bring ID; every guest must be 21 or older.</p>
-    <button class="btn-gold" type="button" disabled>Tickets coming soon</button>
-    <p class="tour-private">Want it for your own group? Call <a href="tel:+15302655050">(530) 265-5050</a>.</p>
+  <section class="tour-book" id="book" aria-labelledby="book-title">
+    <p class="tour-preview">Preview: nothing is booked, charged or emailed.</p>
+    <h2 id="book-title">Book your tasting</h2>
+    <p>$45 per person, flight included. Every guest must be 21 or older.</p>
+    <ol class="bk-steps">
+      <li aria-current="step">1. Date</li><li>2. Guests</li><li>3. Details</li><li>4. Payment</li>
+    </ol>
+    <div class="bk-layout">
+      <form class="bk-form" id="bk-form" novalidate>
+        <fieldset data-step="0">
+          <legend>Pick a date and time</legend>
+          <div class="bk-dates" id="bk-dates"></div>
+          <p class="bk-note">Sample schedule: Fridays at 4 PM and Sundays at 2 PM.</p>
+        </fieldset>
+        <fieldset data-step="1" hidden>
+          <legend>Who is coming?</legend>
+          <label>Wine flights<input type="number" name="wine" min="0" max="30" value="2" inputmode="numeric"></label>
+          <label>Beer flights<input type="number" name="beer" min="0" max="30" value="0" inputmode="numeric"></label>
+          <p class="bk-note">One flight per guest, up to 30 guests.</p>
+        </fieldset>
+        <fieldset data-step="2" hidden>
+          <legend>Your details</legend>
+          <label>Full name<input name="name" autocomplete="name" required></label>
+          <label>Email<input type="email" name="email" autocomplete="email" required></label>
+          <label>Mobile phone<input type="tel" name="phone" autocomplete="tel" required></label>
+          <label class="bk-check"><input type="checkbox" name="age" required><span>Everyone in my group is 21 or older and will bring ID.</span></label>
+        </fieldset>
+        <fieldset data-step="3" hidden>
+          <legend>Review and pay</legend>
+          <dl id="bk-review"></dl>
+          <p class="bk-note">The finished page will send you to Stripe to pay by card. Draft policy: full refund up to 48 hours before your tour.</p>
+        </fieldset>
+        <p class="bk-error" id="bk-error" role="alert"></p>
+        <div class="bk-actions">
+          <button type="button" class="bk-back" id="bk-back" hidden>Back</button>
+          <button type="submit" class="btn-gold" id="bk-next">Continue</button>
+        </div>
+      </form>
+      <div class="bk-done" id="bk-done" tabindex="-1" hidden>
+        <h3>That is the whole booking</h3>
+        <p>This is a preview, so no seats were reserved, no card was charged and no email was sent.</p>
+        <button type="button" class="bk-back" id="bk-again">Start over</button>
+      </div>
+      <aside class="bk-summary" aria-live="polite">
+        <h3>Your tasting</h3>
+        <p id="bk-when">No date chosen</p>
+        <p id="bk-who">2 guests</p>
+        <p class="bk-total" id="bk-total">$90</p>
+      </aside>
+    </div>
+    <p class="tour-private">Want a private group or another day? Call <a href="tel:+15302655050">(530) 265-5050</a>.</p>
   </section>
 </main>
 <div class="footer-quote sh-pattern sh-pattern--dense">
@@ -178,5 +225,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </footer>
 
 <script src="app.js"></script>
+<script src="tours-booking.js"></script>
 </body>
 </html>
