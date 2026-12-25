@@ -353,11 +353,18 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
       );
       await client.query(`insert into person_emails (person_id, email) values ($1, $2)`, [person.rows[0].id, email]);
       if (!lead) {
-        const contactRow = await client.query(
-          `insert into client_profiles (display_name, first_name, last_name, email, role, kind)
-           values ($1, $2, $3, $4, 'client', 'client') returning id`,
-          [name, names.first, names.last, email],
+        // Command Center allows one active client profile per email, so a returning client keeps theirs.
+        let contactRow = await client.query(
+          `select id from client_profiles where archived_at is null and lower(email) = lower($1) limit 1`,
+          [email],
         );
+        if (!contactRow.rows[0]) {
+          contactRow = await client.query(
+            `insert into client_profiles (display_name, first_name, last_name, email, role, kind)
+             values ($1, $2, $3, $4, 'client', 'client') returning id`,
+            [name, names.first, names.last, email],
+          );
+        }
         const added = await client.query(
           `insert into lead_profiles (
              name, email, event_date, event_type, guest_count, stage, lead_source,
