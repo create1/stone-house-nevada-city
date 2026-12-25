@@ -115,3 +115,8 @@ input, textarea, select {
   .cal-nav, .cal-card a { display: grid; }
   .cal-card img { width: 100%; height: 180px; }
 }
+
+/* Brand kit: sage fills buttons and selections; gold stays on rules and accents. */
+.cal-skip,
+.cal-button,
+button { background: #a9b393; border-color: #a9b393; color: #1a1714; }

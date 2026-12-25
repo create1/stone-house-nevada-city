@@ -449,3 +449,6 @@ body.page-inquire footer .footer-bottom {
     background-position: center 30%;
   }
 }
+
+/* Brand kit: sage fills buttons and selections; gold stays on rules and accents. */
+body.page-inquire #nav .nav-cta:hover { background: #bcc5a8; border-color: #bcc5a8; color: #1a1714; }

@@ -423,3 +423,13 @@ body.page-book-now footer .footer-bottom { border-top-color: rgba(154, 125, 66, 
 /* Montserrat is much wider than the fonts it replaces in this preview. */
 .page-book-now .step-head h1 { font-size: clamp(1.75rem, 1.1rem + 2vw, 2.7rem); line-height: 1.12; }
 @media (max-width: 760px) { .page-book-now .cal-nav h2 { font-size: 1.05rem !important; white-space: nowrap; } }
+
+/* Brand kit: sage fills buttons and selections; gold stays on rules and accents. */
+.step-pill.active,
+.page-book-now .btn:not(.btn-secondary),
+.cal-day.is-selected,
+.photo-card-badge,
+.choice.selected,
+.sign-steps .active { background: #a9b393; border-color: #a9b393; color: #1a1714; }
+.page-book-now .btn:not(.btn-secondary):hover:not(:disabled) { background: #bcc5a8; border-color: #bcc5a8; }
+@media (max-width: 440px) { .summary { gap: 8px; padding: 10px 12px; font-size: 0.8rem; } .summary strong { font-size: 1.2rem; } .page-book-now .summary .btn { padding: 11px 12px; } }

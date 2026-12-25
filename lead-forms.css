@@ -491,3 +491,7 @@
     transition: none;
   }
 }
+
+/* Brand kit: sage fills buttons and selections; gold stays on rules and accents. */
+.lf-submit,
+.lf-pop-btn.is-primary { background: #a9b393; border-color: #a9b393; color: #1a1714; }

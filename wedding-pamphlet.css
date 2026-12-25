@@ -1452,3 +1452,6 @@ body.page-wedding-pamphlet #btt:focus-visible {
     border: 1px solid rgba(26, 23, 20, 0.18);
   }
 }
+
+/* Brand kit: sage fills buttons and selections; gold stays on rules and accents. */
+.pm-price-card .btn-gold { background: #a9b393; border-color: #a9b393; color: #1a1714; }

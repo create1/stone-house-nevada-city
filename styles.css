@@ -3669,3 +3669,25 @@ body:has(.lead-stage) {
 @media (min-width: 761px) { body.page-home .hero-copy .hero-h1 { font-size: clamp(2.1rem, 3.4vw, 3rem); } }
 
 .hero-brand { text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* Brand kit: sage fills buttons and selections; gold stays on rules and accents. */
+.nav-cta,
+.mob-cta-btn,
+.btn-gold,
+.dc-btn,
+.pkg-toggle-btn.active,
+.price-badge,
+.price-card.feat .price-cta,
+.oh-btn,
+#float-cta,
+.split-copy .btn-gold,
+.split-band--cream .split-copy .btn-gold,
+body.page-home .btn-gold,
+body.page-home .oh-btn { background: #a9b393; border-color: #a9b393; color: #1a1714; }
+.nav-cta:hover,
+.mob-cta-btn:hover,
+.btn-gold:hover,
+.dc-btn:hover,
+.price-cta:hover,
+.oh-btn:hover,
+#float-cta:hover { background: #bcc5a8; border-color: #bcc5a8; color: #1a1714; }
