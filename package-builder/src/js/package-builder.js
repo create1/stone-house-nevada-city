@@ -210,7 +210,7 @@ function photoCard(pick, item, price, unit, selected) {
     <span class="photo-card-body">
       <span class="card-name">${item.name}</span>
       <span class="card-price">${price} <small>${unit}</small></span>
-      <span class="card-text">${item.description}</span>
+      ${item.description ? `<span class="card-text">${item.description}</span>` : ""}
       ${item.includes ? includes(item.includes) : ""}
     </span>
   </button>`;
@@ -248,7 +248,7 @@ function renderCatering() {
   const { catering } = PRICING_PAGE;
   document.getElementById("catering-lead").textContent = catering.lead;
   draw("protein-grid", catering.proteins.map((protein) => (
-    photoCard(`protein:${protein.id}`, { ...protein, includes: null }, protein.priceLabel, "per guest", state.proteins.includes(protein.id))
+    photoCard(`protein:${protein.id}`, { ...protein, description: "" }, protein.priceLabel, "per guest", state.proteins.includes(protein.id))
   )).join(""));
   const hasProtein = state.proteins.length > 0;
   draw("style-grid", catering.styles.map((style) => optionCard(

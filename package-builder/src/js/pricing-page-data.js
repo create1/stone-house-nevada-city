@@ -5,6 +5,16 @@
  * pamphlet. Those keep the package builder's own prices.
  */
 
+/** Comes with every protein, on top of the entrée. */
+const DINNER_INCLUDES = [
+  "Three passed hors d’oeuvres",
+  "First-course salad",
+  "Two sides",
+  "Table setting: china, stemware, and silverware",
+  "Napkins",
+  "Coffee, hot tea, iced tea, and lavender lemonade",
+];
+
 export const PRICING_PAGE = {
   source: "pricing-per-protein.html",
   venue: {
@@ -40,7 +50,7 @@ export const PRICING_PAGE = {
         pricePerPerson: 59,
         priceLabel: "$59",
         description: "Seasonal vegetarian entrée.",
-        includes: ["China, stemware, and silverware", "Seasonal vegetarian entrée"],
+        includes: ["Seasonal vegetarian entrée", ...DINNER_INCLUDES],
         image: "/assets/images/per-protein/vegan.jpg",
       },
       {
@@ -49,7 +59,7 @@ export const PRICING_PAGE = {
         pricePerPerson: 69,
         priceLabel: "$69",
         description: "Chicken entrée.",
-        includes: ["China, stemware, and silverware", "Chicken entrée"],
+        includes: ["Chicken entrée", "Seasonal vegetarian entrée for vegetarian guests", ...DINNER_INCLUDES],
         image: "/assets/images/per-protein/chicken.jpg",
       },
       {
@@ -58,7 +68,7 @@ export const PRICING_PAGE = {
         pricePerPerson: 79,
         priceLabel: "$79",
         description: "Fish entrée.",
-        includes: ["China, stemware, and silverware", "Fish entrée"],
+        includes: ["Fish entrée", "Seasonal vegetarian entrée for vegetarian guests", ...DINNER_INCLUDES],
         image: "/assets/images/per-protein/fish.jpg",
       },
       {
@@ -67,7 +77,7 @@ export const PRICING_PAGE = {
         pricePerPerson: 89,
         priceLabel: "$89",
         description: "Steak entrée.",
-        includes: ["China, stemware, and silverware", "Steak entrée"],
+        includes: ["Steak entrée", "Seasonal vegetarian entrée for vegetarian guests", ...DINNER_INCLUDES],
         image: "/assets/images/per-protein/steak.jpg",
       },
     ],
@@ -95,7 +105,7 @@ export const PRICING_PAGE = {
         upcharge: 10,
         priceLabel: "+$10 per guest",
         usesHighestProtein: true,
-        description: "Three passed hors d’oeuvres, one first course, two entrées, and a seasonal vegetarian entrée. With two proteins, the higher price applies to every guest.",
+        description: "Three passed hors d’oeuvres, one first course, two entrées, and a seasonal vegetarian entrée. Each entrée is served with its accompaniments in place of the two sides. With two proteins, the higher price applies to every guest.",
         dishes: ["Filet of beef, potato Gruyère gratin, and red wine sauce", "Seared seabass with roasted cauliflower, tomato, olive, and garlic"],
       },
     ],
