@@ -74,7 +74,7 @@ export const PRICING_PAGE = {
         image: "/assets/images/per-protein/chicken.jpg",
         examples: [
           { name: "Za’atar chicken", text: "With roasted garlic jus" },
-          { name: "Plated: Za’atar chicken", text: "With farro, butternut squash, and wild mushrooms" },
+          { name: "Roasted chicken", text: "With lemon thyme garlic jus, farro, butternut squash, and wild mushrooms" },
         ],
       },
       {
@@ -87,7 +87,7 @@ export const PRICING_PAGE = {
         image: "/assets/images/per-protein/fish.jpg",
         examples: [
           { name: "Roasted salmon", text: "With lemon chive butter" },
-          { name: "Plated: Seared seabass", text: "With roasted cauliflower, tomato, olive, and garlic" },
+          { name: "Seared seabass", text: "With roasted cauliflower, tomato, olive, and garlic" },
         ],
       },
       {
@@ -101,7 +101,7 @@ export const PRICING_PAGE = {
         examples: [
           { name: "Flat iron steak", text: "With grilled peppers and chimichurri" },
           { name: "Beef short ribs", text: "With gremolata" },
-          { name: "Plated: Filet of beef", text: "With potato Gruyère gratin and red wine sauce" },
+          { name: "Filet of beef", text: "With potato Gruyère gratin and red wine sauce" },
         ],
       },
     ],
