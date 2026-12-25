@@ -139,7 +139,7 @@ export default async function handler(req, res) {
 
     const fromAddress = process.env.FROM_EMAIL
       ? `Stone House Events <${process.env.FROM_EMAIL}>`
-      : 'Stone House Events <onboarding@resend.dev>';
+      : process.env.RESEND_FROM_EMAIL || 'Stone House <admin@stonehouse.io>';
 
     const adminEmails = process.env.ADMIN_EMAILS
       ? process.env.ADMIN_EMAILS.split(',').map(e => e.trim())
