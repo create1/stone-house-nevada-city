@@ -1,4 +1,5 @@
 import { contractFacts, contractHTML } from "./contract-view.js";
+import { trackBookNow } from "./book-now-tracking.js";
 
 const TOKEN_KEY = "stonehouse-contract";
 const TITLES = {
@@ -12,6 +13,7 @@ const $ = (id) => document.getElementById(id);
 const form = $("sign-form");
 let current = null;
 let openedFromLink = false;
+const trackedPhases = new Set();
 
 export function savedContractToken() {
   try {
@@ -64,9 +66,28 @@ function status(message, isError = false) {
   $("sign-status").classList.toggle("is-error", isError);
 }
 
+function trackPhase(contract, phase) {
+  const key = `${contract.contractToken}:${phase}`;
+  if (trackedPhases.has(key)) return;
+  trackedPhases.add(key);
+  const facts = contractFacts(contract.contractBody);
+  const params = {
+    contract_phase: phase,
+    event_date: contract.date,
+    deposit: contract.deposit,
+    date_on_hold: contract.dateOnHold ? "yes" : "no",
+    contract_total: facts.total,
+  };
+  if (phase === "sign") trackBookNow("book_now_contract", params);
+  if (phase === "signed") trackBookNow("book_now_sign", params);
+  if (phase === "paid") trackBookNow("book_now_deposit_paid", params);
+  if (phase === "taken") trackBookNow("book_now_date_taken", params);
+}
+
 function render() {
   const contract = current;
   const phase = phaseOf(contract);
+  trackPhase(contract, phase);
   const facts = contractFacts(contract.contractBody);
   const doc = contractHTML(contract.contractBody);
   const isSigned = contract.contractStatus === "signed";
@@ -124,6 +145,11 @@ function render() {
   if (contract.paymentPortalUrl) {
     pay.href = contract.paymentPortalUrl;
     pay.textContent = `Pay the ${facts.deposit} deposit`;
+    pay.onclick = () => trackBookNow("book_now_deposit_click", {
+      event_date: contract.date,
+      deposit: contract.deposit,
+      currency: "USD",
+    });
   }
   renderDetails();
 }

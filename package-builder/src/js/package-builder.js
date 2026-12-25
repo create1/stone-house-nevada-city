@@ -2,6 +2,7 @@ import { CHANGE_RULES, PRICING_PAGE, buildEstimate, formatUSD, hourLabel, isSatu
 import { readProposal } from "./proposal-link.js";
 import { openContractFromLink, openHoldFromLink, savedContractToken, showSigning } from "./signing.js";
 import { escapeHtml } from "./contract-view.js";
+import { choiceParams, quoteParams, trackBookNow, trackBookNowLead } from "./book-now-tracking.js";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 // The add-ons page (data-step="4") is put away for now. Set to true to bring it back.
@@ -144,6 +145,7 @@ function renderSteps() {
 }
 
 function showStep(step) {
+  const previous = state.step;
   state.step = step;
   document.querySelectorAll(".panel").forEach((panel) => {
     panel.classList.toggle("active", Number(panel.dataset.step) === step);
@@ -156,6 +158,12 @@ function showStep(step) {
   renderSteps();
   if (step === 2) renderCatering();
   if (step === 5) renderReview();
+  if (step !== previous) {
+    const label = STEPS.find(([number]) => number === step)?.[1] || String(step);
+    trackBookNow("book_now_step", { step_name: label, step_number: step, ...choiceParams(state), ...quoteParams(currentQuote()) });
+    if (previous === 2) trackBookNow("book_now_catering", choiceParams(state));
+    if (previous === 3) trackBookNow("book_now_bar", choiceParams(state));
+  }
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
@@ -224,6 +232,12 @@ function selectDate(item) {
   document.getElementById("venue-only").disabled = false;
   renderCalendar();
   setGuestCount(state.guestCount);
+  trackBookNow("book_now_date", {
+    event_date: item.date,
+    weekday: item.weekday,
+    date_state: item.state,
+    venue_price: venueRateForISO(item.date),
+  });
 }
 
 /** Rebuilds a group of buttons and keeps keyboard focus on the one just pressed. */
@@ -421,6 +435,7 @@ for (const [name, choices] of [["start", PRICING_PAGE.venue.hours.starts], ["end
     closeContract();
     renderHoursNote();
     renderSummary();
+    trackBookNow("book_now_hours", { start_hour: state.start, end_hour: state.end, event_date: state.selected?.date });
   });
 }
 renderHoursNote();
@@ -432,19 +447,24 @@ if (!ADD_ONS_OPEN) {
   document.querySelector('.panel[data-step="5"] [data-back]').dataset.back = "3";
 }
 
-document.getElementById("to-catering").addEventListener("click", () => showStep(2));
+document.getElementById("to-catering").addEventListener("click", () => {
+  trackBookNow("book_now_path", { booking_path: "catering", event_date: state.selected?.date });
+  showStep(2);
+});
 document.getElementById("venue-only").addEventListener("click", () => {
   closeContract();
   Object.assign(state, emptyCatering(), emptyAddOns(), { beverage: null });
   renderBar();
   renderAddOns();
   renderSummary();
+  trackBookNow("book_now_path", { booking_path: "venue_only", event_date: state.selected?.date });
   showStep(5);
 });
 document.getElementById("skip-catering").addEventListener("click", () => {
   closeContract();
   Object.assign(state, emptyCatering());
   renderSummary();
+  trackBookNow("book_now_path", { booking_path: "skip_catering", event_date: state.selected?.date });
   showStep(3);
 });
 document.querySelectorAll("[data-next]").forEach((button) => {
@@ -461,6 +481,7 @@ document.getElementById("prev-month").addEventListener("click", async () => {
   if (target < todayMonth) return;
   state.year = previous.getUTCFullYear();
   state.month = previous.getUTCMonth();
+  trackBookNow("book_now_month", { calendar_month: `${state.year}-${String(state.month + 1).padStart(2, "0")}` });
   try { await loadMonth(); } catch (error) { setStatus(calStatus, error.message, true); }
 });
 
@@ -468,6 +489,7 @@ document.getElementById("next-month").addEventListener("click", async () => {
   const next = new Date(Date.UTC(state.year, state.month + 1, 1));
   state.year = next.getUTCFullYear();
   state.month = next.getUTCMonth();
+  trackBookNow("book_now_month", { calendar_month: `${state.year}-${String(state.month + 1).padStart(2, "0")}` });
   try { await loadMonth(); } catch (error) { setStatus(calStatus, error.message, true); }
 });
 
@@ -497,13 +519,26 @@ document.getElementById("checkout-form").addEventListener("submit", async (event
   const status = document.getElementById("checkout-status");
   setStatus(status, "Opening the contract…");
   try {
+    const contact = contactFrom(form);
     const data = await postBooking("/api/wedding/checkout", {
       contractToken: savedContractToken(),
       holdToken: state.holdToken,
       cart: cartPayload(),
-      contact: contactFrom(form),
+      contact,
     });
     setStatus(status, data.message || "");
+    trackBookNow("book_now_checkout", {
+      checkout_result: data.existing ? "existing_contract" : "contract_opened",
+      ...choiceParams(state),
+      ...quoteParams(currentQuote(), { event_date: state.selected?.date }),
+    });
+    trackBookNowLead(form, {
+      formType: "book_now_checkout",
+      source: "Book Now checkout",
+      email: contact.email,
+      quote: currentQuote(),
+      eventDate: state.selected?.date,
+    });
     if (!data.existing) showSigning(data);
   } catch (error) {
     setStatus(status, error.message, true);
@@ -538,6 +573,14 @@ saveForm.addEventListener("submit", async (event) => {
   try {
     const contact = contactFrom(saveForm);
     const data = await postBooking("/api/wedding/quote", { cart: cartPayload(), contact });
+    trackBookNow("book_now_save", { ...choiceParams(state), ...quoteParams(currentQuote(), { event_date: state.selected?.date }) });
+    trackBookNowLead(saveForm, {
+      formType: "book_now_save",
+      source: "Book Now proposal",
+      email: contact.email,
+      quote: currentQuote(),
+      eventDate: state.selected?.date,
+    });
     document.getElementById("save-fields").hidden = true;
     button.hidden = true;
     document.getElementById("save-close").textContent = "Close";
@@ -648,4 +691,5 @@ async function start() {
   if (hold) await startFromHold(hold);
 }
 
+trackBookNow("book_now_view", { page_path: location.pathname });
 loadMonth().catch((error) => setStatus(calStatus, error.message, true)).then(start).catch((error) => setStatus(calStatus, error.message, true));
