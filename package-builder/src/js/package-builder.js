@@ -195,6 +195,8 @@ async function loadMonth() {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || "Could not load dates.");
   state.today = data.today;
+  state.cardHolds = Boolean(data.cardHolds);
+  if (state.cardHolds) document.getElementById("hold-rule").innerHTML = "<strong>Dates on hold:</strong> You can still book a date that has a hold. Sign your contract and reserve the deposit on your card. The party with the hold then has 24 hours to sign and pay. If they don’t, the date is yours. Your card is held, not charged, until your date is confirmed.";
   state.dates = new Map((data.dates || []).map((item) => [item.date, item]));
   renderCalendar();
   setStatus(calStatus, "");
@@ -332,7 +334,9 @@ function renderReview() {
   const quote = currentQuote();
   if (!quote) return;
   document.getElementById("checkout-lead").textContent = onHold()
-    ? "Another party has a hold on this date. After you sign your contract, they have 24 hours to sign theirs. You pay nothing until your date is confirmed."
+    ? state.cardHolds
+      ? "Another party has a hold on this date. After you sign and reserve your card, they have 24 hours to sign and pay. You are not charged unless the date is yours."
+      : "Another party has a hold on this date. After you sign your contract, they have 24 hours to sign theirs. You pay nothing until your date is confirmed."
     : "Next, you sign your contract and pay the deposit. You can save your proposal instead.";
   document.getElementById("review-list").innerHTML = `
     <div class="quote-line"><span>${eventLabel(quote)}<small>${quote.hours.label}</small>${isSaturday(state.selected.date) ? `<small>Saturday minimum: ${PRICING_PAGE.venue.saturdayMinimumGuests} guests</small>` : ""}</span></div>

@@ -6,9 +6,10 @@
 
 import { randomBytes } from "node:crypto";
 import { occupancyFromEvents } from "./availability.mjs";
+import { cardHolds, decideCard, settleCards } from "./card-holds.mjs";
 import { publicShowOn } from "./public-events.mjs";
 import {
-  sendDateLost, sendDateWon, sendHoldDeadline, sendHoldEnded, sendHoldRules, sendPaid,
+  sendCardFailed, sendDateLost, sendDateWon, sendHoldDeadline, sendHoldEnded, sendHoldRules, sendPaid,
 } from "./contract-mail.mjs";
 import { getPool, LOCK_KEY } from "./venue-db.mjs";
 
@@ -48,7 +49,10 @@ export function lineFor(rows, date) {
     party.bookNow &&= row.book_now;
     party.onlyThisDay &&= row.start_day === date;
     if (row.contract_status === "signed") {
-      party.signed ||= { eventId: row.id, contractToken: row.contract_token, at: row.signed_at, bookNow: row.book_now };
+      party.signed ||= {
+        eventId: row.id, contractToken: row.contract_token, at: row.signed_at, bookNow: row.book_now,
+        paid: Boolean(row.paid), card: row.card_state || "",
+      };
     } else {
       party.contractToken ||= row.contract_token || "";
     }
@@ -59,6 +63,15 @@ export function lineFor(rows, date) {
 }
 
 export async function loadLine(client, date) {
+  const money = cardHolds()
+    ? `left join lateral (
+         select i.status = 'paid' as paid, h.state as card_state
+           from contracts k
+           join invoices i on i.proposal_id = k.estimate_id and i.kind = 'deposit' and i.status <> 'void'
+           left join booking_card_holds h on h.invoice_id = i.id
+          where k.event_id = e.id order by i.id desc limit 1
+       ) m on true`
+    : "";
   const { rows } = await client.query(
     `select e.id::text as id, e.status, e.lead_id::text as lead_id, e.extra_dates,
             to_char(e.starts_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD') as start_day,
@@ -67,7 +80,7 @@ export async function loadLine(client, date) {
             coalesce(nullif(btrim(lp.email), ''), nullif(btrim(cp.email), ''), '') as email,
             coalesce(nullif(btrim(lp.name), ''), nullif(btrim(cp.display_name), ''), '') as name,
             c.status as contract_status, c.signed_at, c.portal_token as contract_token,
-            n.sent_at, n.deadline
+            n.sent_at, n.deadline${money ? ", m.paid, m.card_state" : ""}
        from events e
        left join lead_profiles lp on lp.id = e.lead_id
        left join client_profiles cp on cp.id = e.client_id
@@ -75,6 +88,7 @@ export async function loadLine(client, date) {
          select status, signed_at, portal_token from contracts where event_id = e.id order by id desc limit 1
        ) c on true
        left join booking_hold_notices n on n.event_id = e.id and n.kind = 'deadline'
+       ${money}
       where e.archived_at is null
         and e.status in ('hold', 'confirmed')
         and (
@@ -102,6 +116,12 @@ export function standing(line, eventId, leadId = null) {
     ahead: waiting,
     deadline: known && last ? new Date(last).toISOString() : "",
   };
+}
+
+/** A signature behind someone else counts once the money is in or reserved, when card holds are on. */
+export function committed(party) {
+  if (!party.signed) return false;
+  return !cardHolds() || party.signed.paid || ["reserved", "capture", "captured"].includes(party.signed.card);
 }
 
 /** Whether the site may email this party and end their hold by itself. Otherwise bookings does it. */
@@ -158,16 +178,17 @@ async function settle(date) {
     const queue = [...line.parties];
     while (!line.bookedBy && queue.length && !winner) {
       const first = queue[0];
-      if (first.signed) {
+      const challenged = queue.slice(1).some(committed);
+      if (first.signed && !(cardHolds() && challenged && !committed(first))) {
         if (!first.signed.bookNow) break;
         const { rows } = await client.query(`select booking_confirm_hold($1) as ok`, [first.signed.eventId]);
         if (!rows[0].ok) break;
         winner = queue.shift();
       } else {
-        const challenged = queue.some((party) => party.signed);
         if (!challenged || !expired(first) || !canRunClock(first)) break;
         for (const id of first.eventIds) {
-          const { rows } = await client.query(`select booking_release_hold($1) as ok`, [id]);
+          const release = first.signed?.eventId === id ? "booking_release_unpaid_hold" : "booking_release_hold";
+          const { rows } = await client.query(`select ${release}($1) as ok`, [id]);
           if (!rows[0].ok) throw new Error(`Hold ${id} could not be ended.`);
         }
         ended.push(queue.shift());
@@ -200,12 +221,19 @@ export async function advanceDate(date, host) {
   // A show has the building, so no hold on this date can win it. Bookings sorts these out by hand.
   if (await publicShowOn(date)) return [];
   const { ended, winner, lost } = await settle(date);
+  if (cardHolds()) {
+    if (winner) await decideCard(winner.signed.eventId, "capture");
+    for (const party of [...lost, ...ended].filter((item) => item.signed)) await decideCard(party.signed.eventId, "release");
+    await settleCards(async (row) => {
+      await notifyOnce(row.eventId, "paid", "bookings", () => sendCardFailed({ eventId: row.eventId, date }));
+    });
+  }
   for (const party of ended) {
     await notifyOnce(party.eventId, "ended", party.email, () => sendHoldEnded({ ...party, date }));
   }
   if (winner) {
     await notifyOnce(winner.signed.eventId, "won", winner.email, () => (
-      sendDateWon({ ...winner, date, afterHold: ended.length > 0, url: contractUrl(host, winner.signed.contractToken) })
+      sendDateWon({ ...winner, date, afterHold: ended.length > 0, charged: winner.signed.card === "reserved", paid: Boolean(winner.signed.paid), url: contractUrl(host, winner.signed.contractToken) })
     ));
   }
   for (const party of lost) {
@@ -213,7 +241,7 @@ export async function advanceDate(date, host) {
   }
 
   const { bookedBy, parties } = await loadLine(getPool(), date);
-  const signedAt = parties.findIndex((party) => party.signed?.bookNow);
+  const signedAt = parties.findIndex((party) => party.signed?.bookNow && committed(party));
   if (bookedBy || signedAt < 1) return [];
   const ahead = [];
   for (const party of parties.slice(0, signedAt)) {

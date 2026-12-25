@@ -6,7 +6,8 @@ import {
   CONTRACT_SALES_TAX_RATE,
   CONTRACT_SERVICE_FEE_RATE,
 } from "./contract-document.mjs";
-import { holdByToken, loadLine, standing } from "./hold-line.mjs";
+import { holdByToken, loadLine, standing, committed } from "./hold-line.mjs";
+import { cardHolds, dropWanted, portalOrigin, wantCard } from "./card-holds.mjs";
 import { publicShowOn } from "./public-events.mjs";
 import { getPool, LOCK_KEY } from "./venue-db.mjs";
 
@@ -61,10 +62,6 @@ export function pricedPerGuest(quote) {
   return quote.lines.some((line) => line.foodAndBeverage);
 }
 
-function portalOrigin() {
-  return (process.env.CRM_PORTAL_ORIGIN || "https://crm.stonehouse.io").replace(/\/$/, "");
-}
-
 export function paymentPortalUrl(token) {
   return `${portalOrigin()}/portal/${token}`;
 }
@@ -77,7 +74,7 @@ export async function loadBookNowContract(token) {
     `select c.event_id, c.status, c.body, c.portal_token, c.signed_at, c.signed_by_name,
             to_char(c.event_date, 'YYYY-MM-DD') as event_day, e.status as event_status, e.lead_id,
             lp.email, lp.name, i.total as deposit, i.status as invoice_status, i.portal_token as invoice_token,
-            d.details
+            i.id as invoice_id, d.details
        from contracts c
        join events e on e.id = c.event_id and e.archived_at is null and e.status <> 'cancelled'
        left join lead_profiles lp on lp.id = e.lead_id
@@ -92,12 +89,21 @@ export async function loadBookNowContract(token) {
   if (!row) throw fail("Contract not found. If you had a hold on this date, it has ended.", 404);
   const signed = row.status === "signed";
   const depositPaid = row.invoice_status === "paid";
-  const place = depositPaid || row.event_status === "confirmed"
-    ? { taken: false, ahead: [], deadline: "" }
-    : standing(await loadLine(pool, row.event_day), row.event_id, row.lead_id);
+  const line = depositPaid || row.event_status === "confirmed" ? null : await loadLine(pool, row.event_day);
+  const place = line ? standing(line, row.event_id, row.lead_id) : { taken: false, ahead: [], deadline: "" };
   if (!depositPaid && row.event_status !== "confirmed" && await publicShowOn(row.event_day)) place.taken = true;
   const dateOnHold = !place.taken && place.ahead.length > 0;
-  const payable = signed && !depositPaid && !place.taken && !dateOnHold && row.invoice_token;
+  const card = cardHolds() && row.invoice_id
+    ? (await pool.query(`select state from booking_card_holds where invoice_id = $1`, [row.invoice_id])).rows[0]?.state || ""
+    : "";
+  const cardReserved = !depositPaid && (card === "reserved" || card === "capture");
+  const reserveCard = cardHolds() && dateOnHold && !cardReserved;
+  // Someone behind has their card reserved, so signing alone no longer keeps the date.
+  const own = line?.parties.findIndex((party) => party.eventIds.includes(String(row.event_id))) ?? -1;
+  const mustPay = cardHolds() && !dateOnHold && !depositPaid && own >= 0
+    && line.parties.slice(own + 1).some((party) => party.leadId !== String(row.lead_id) && committed(party));
+  const payDeadline = mustPay ? line.parties[own].deadline?.toISOString() || "" : "";
+  const payable = signed && !depositPaid && !place.taken && !cardReserved && (!dateOnHold || reserveCard) && row.invoice_token;
   return {
     contractToken: row.portal_token,
     contractBody: row.body,
@@ -114,13 +120,19 @@ export async function loadBookNowContract(token) {
     details: depositPaid ? row.details || {} : null,
     dateTaken: place.taken,
     dateOnHold,
+    cardHolds: cardHolds(),
+    cardReserved,
+    reserveCard,
+    mustPay,
+    payDeadline,
+    invoiceId: row.invoice_id ? String(row.invoice_id) : "",
     holdDeadline: signed && dateOnHold ? place.deadline : "",
     paymentPortalUrl: payable ? paymentPortalUrl(row.invoice_token) : "",
   };
 }
 
 /** What the browser may see. */
-export function publicContract({ email, name, eventId, eventStatus, ...contract }) {
+export function publicContract({ email, name, eventId, eventStatus, invoiceId, ...contract }) {
   return contract;
 }
 
@@ -160,7 +172,7 @@ export async function signBookNowContract(token, { signatureName, agreed } = {})
   if (agreed !== true) throw fail("Check the box to agree to the contract.");
   if (!/\S+\s+\S+/.test(name)) throw fail("Type your first and last name to sign.");
 
-  if (contract.dateOnHold) await signWhileWaiting(contract, name);
+  if (contract.dateOnHold || contract.mustPay) await signWhileWaiting(contract, name);
   else await signInCommandCenter(token, name);
   return loadBookNowContract(token);
 }
@@ -520,4 +532,11 @@ export async function saveBookNowDetails(token, input) {
   );
   if (!saved.rows[0]?.ok) throw fail("Your details could not be saved. Email bookings@stonehouse.io.", 409);
   return { contract: await loadBookNowContract(token), summary };
+}
+
+/** Keeps the reserve-or-charge choice for this deposit current before the client is sent to pay. */
+export async function prepareCard(contract, returnUrl) {
+  if (!cardHolds() || !contract.invoiceId || contract.depositPaid) return;
+  if (contract.reserveCard) await wantCard(contract.invoiceId, contract.eventId, returnUrl);
+  else if (!contract.cardReserved) await dropWanted(contract.invoiceId);
 }
