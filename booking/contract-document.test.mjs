@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { buildEstimate } from "../package-builder/src/js/pricing-page-data.js";
+import { contractLines } from "./contract-db.mjs";
 import { buildVenueContract, CONTRACT_SALES_TAX_RATE, CONTRACT_SERVICE_FEE_RATE } from "./contract-document.mjs";
 
 test("the Venue Marketing contract uses its terms and a 50% deposit", () => {
@@ -32,4 +34,27 @@ test("the Venue Marketing contract uses its terms and a 50% deposit", () => {
   assert.match(built.body, /The date is not reserved until the deposit is received in full/);
   assert.equal(built.depositCents, Math.round(built.grandCents / 2));
   assert.match(built.body, /Deposit \(50%\):/);
+});
+
+test("the contract total matches the Book Now estimate", () => {
+  const carts = [
+    { catering: {}, addOns: {} },
+    { catering: { menu: "outside" }, addOns: { penthouse: true, floral: "classic" } },
+    { catering: { proteins: ["chicken", "steak"], style: "plated", sides: ["Rice Pilaf"], dessert: true }, beverages: { package: "premium" }, addOns: { dj: true } },
+  ];
+  for (const cart of carts) {
+    const quote = buildEstimate({ guestCount: 95, venue: { date: "2027-03-01" }, beverages: {}, ...cart });
+    const built = buildVenueContract({
+      eventName: "Ada Lovelace",
+      clientName: "Ada Lovelace",
+      eventDate: "2027-03-01",
+      venue: "Stone House",
+      eventType: "Wedding",
+      lines: contractLines(quote),
+      serviceFeeRate: CONTRACT_SERVICE_FEE_RATE,
+      salesTaxRate: CONTRACT_SALES_TAX_RATE,
+      hotelTaxRate: 0,
+    });
+    assert.equal(built.grandCents, Math.round(quote.totals.grandTotal * 100));
+  }
 });

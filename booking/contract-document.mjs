@@ -17,7 +17,7 @@ function percentOrZero(value) {
   return value;
 }
 
-/** Same totals as Venue Marketing quoteTotals when line flags are omitted. */
+/** Venue Marketing quoteTotals. A line is charged the fee and tax unless its flag is false. */
 export function quoteTotals(lines, serviceFeePercent, salesTaxPercent) {
   const feeRate = percentOrZero(serviceFeePercent);
   const taxRate = percentOrZero(salesTaxPercent);
@@ -82,7 +82,12 @@ function rate(value) {
 export function buildVenueContract(input) {
   const priced = input.lines.filter((line) => line.quantity != null && line.unitPrice != null);
   const totals = quoteTotals(
-    priced.map((line) => ({ quantity: line.quantity || 0, unitPrice: line.unitPrice || 0 })),
+    priced.map((line) => ({
+      quantity: line.quantity || 0,
+      unitPrice: line.unitPrice || 0,
+      serviceFee: line.serviceFee,
+      taxable: line.taxable,
+    })),
     rate(input.serviceFeeRate),
     rate(input.salesTaxRate),
   );

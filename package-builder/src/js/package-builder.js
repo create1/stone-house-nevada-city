@@ -11,12 +11,18 @@ const state = {
   dates: new Map(),
   selected: null,
   guestCount: 100,
-  protein: null,
-  style: null,
-  menu: null,
+  ...emptyCatering(),
   beverage: null,
-  penthouse: false,
+  ...emptyAddOns(),
 };
+
+function emptyCatering() {
+  return { menu: null, proteins: [], style: "familyStyle", sides: [], appetizers: [], dessert: false };
+}
+
+function emptyAddOns() {
+  return { penthouse: false, floral: null, services: {} };
+}
 
 const grid = document.getElementById("cal-grid");
 const monthLabel = document.getElementById("month-label");
@@ -46,9 +52,16 @@ function cartPayload() {
   return {
     guestCount: state.guestCount,
     venue: { date: state.selected?.date || null },
-    catering: { protein: state.protein, style: state.style, menu: state.menu },
+    catering: {
+      menu: state.menu,
+      proteins: state.proteins,
+      style: state.style,
+      sides: state.sides,
+      appetizers: state.appetizers,
+      dessert: state.dessert,
+    },
     beverages: { package: state.beverage },
-    addOns: { penthouse: state.penthouse },
+    addOns: { penthouse: state.penthouse, floral: state.floral, ...state.services },
   };
 }
 
@@ -58,48 +71,50 @@ function currentQuote() {
 }
 
 function quoteLines(quote) {
-  const lines = [["Venue rental", quote.venue.cost]];
-  if (quote.catering.total) {
-    const label = quote.catering.menu === "outside"
-      ? "Outside catering"
-      : `${quote.catering.name} · ${money(quote.catering.priceFrom)}/guest`;
-    lines.push([label, quote.catering.total]);
-  }
-  if (quote.beverages.total) lines.push([quote.beverages.name, quote.beverages.total]);
-  if (quote.penthouse) lines.push(["Penthouse overnight", quote.penthouse]);
-  if (quote.serviceFee) lines.push(["Service fee 22%", quote.serviceFee]);
-  if (quote.salesTax) lines.push(["Sales tax", quote.salesTax]);
+  const lines = quote.lines.map((line) => [
+    line.section === "Venue" ? "Venue rental" : line.name,
+    line.total,
+    line.quantity > 1 ? `${line.quantity} guests at ${money(line.unitPrice)}` : "",
+  ]);
+  if (quote.serviceFee) lines.push(["Service fee 22%", quote.serviceFee, "Food and beverage"]);
+  if (quote.salesTax) lines.push(["Sales tax 8.875%", quote.salesTax, ""]);
   return lines;
+}
+
+function lineRows(quote) {
+  return quoteLines(quote).map(([label, amount, note]) => (
+    `<div class="quote-line"><span>${label}${note ? `<small>${note}</small>` : ""}</span><span>${money(amount)}</span></div>`
+  )).join("");
+}
+
+function dateLabel(iso) {
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 }
 
 function renderSummary() {
   const quote = currentQuote();
-  const dateLabel = state.selected
-    ? `${state.selected.weekday}, ${state.selected.date} · ${state.guestCount} guests`
-    : "Select a date";
+  const label = state.selected ? `${dateLabel(state.selected.date)} · ${state.guestCount} guests` : "Select a date";
   const totalLabel = quote ? money(quote.totals.grandTotal) : "$0";
-  document.getElementById("summary-date").textContent = dateLabel;
+  document.getElementById("summary-date").textContent = label;
   document.getElementById("summary-total").textContent = totalLabel;
-  document.getElementById("summary-date-dock").textContent = dateLabel;
+  document.getElementById("summary-date-dock").textContent = label;
   document.getElementById("summary-total-dock").textContent = totalLabel;
   document.getElementById("summary-deposit").textContent = quote
-    ? "The contract deposit is 50% of the contract total. The date is not reserved until that deposit is paid."
+    ? `Deposit ${money(quote.totals.grandTotal / 2)}, 50% of the total. The date is not reserved until the deposit is paid.`
     : "";
   const lines = document.getElementById("quote-lines");
   if (!quote) {
     lines.innerHTML = `<p class="quote-empty">Choose a date to see the venue price and running total.</p>`;
     return;
   }
-  lines.innerHTML = quoteLines(quote).map(([label, amount]) => (
-    `<div class="quote-line"><span>${label}</span><span>${money(amount)}</span></div>`
-  )).join("");
+  lines.innerHTML = lineRows(quote);
 }
 
 function renderSteps() {
   document.getElementById("steps").innerHTML = STEP_LABELS.map((label, index) => {
     const step = index + 1;
     const cls = step === state.step ? "active" : step < state.step ? "done" : "";
-    return `<span class="step-pill ${cls}">${step}<span class="step-name">. ${label}</span></span>`;
+    return `<li class="step-pill ${cls}"${step === state.step ? ' aria-current="step"' : ""}>${step}<span class="step-name">. ${label}</span></li>`;
   }).join("");
 }
 
@@ -108,11 +123,15 @@ function showStep(step) {
   document.querySelectorAll(".panel").forEach((panel) => {
     panel.classList.toggle("active", Number(panel.dataset.step) === step);
   });
+  document.querySelectorAll(".bn-photo").forEach((photo) => {
+    const on = Number(photo.dataset.photo) === step;
+    photo.classList.toggle("is-on", on);
+    if (on) photo.classList.add("is-loaded");
+  });
   renderSteps();
   if (step === 2) renderCatering();
-  if (step === 3) renderBar();
   if (step === 5) renderReview();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 function dayTag(item) {
@@ -157,11 +176,11 @@ function saturdayBlocked() {
 
 function selectDate(item) {
   state.selected = item;
-  if (!isWeekday(item) && state.menu === "outside") state.menu = null;
+  closeContract();
+  if (!isWeekday(item) && state.menu === "outside") Object.assign(state, emptyCatering());
   document.getElementById("price-reveal").hidden = false;
-  document.getElementById("selected-date-label").textContent = `${item.weekday}, ${item.date}`;
+  document.getElementById("selected-date-label").textContent = dateLabel(item.date);
   document.getElementById("venue-price").textContent = money(venueRateForISO(item.date));
-  document.getElementById("venue-copy").textContent = "Venue rental only. Plates and table settings are included only if you use our catering. Rental options are available.";
   document.getElementById("hold-note").hidden = item.state !== "hold";
   document.getElementById("saturday-note").hidden = !saturdayBlocked();
   const blocked = saturdayBlocked();
@@ -171,69 +190,160 @@ function selectDate(item) {
   renderSummary();
 }
 
+/** Rebuilds a group of buttons and keeps keyboard focus on the one just pressed. */
+function draw(id, html) {
+  const node = document.getElementById(id);
+  const active = node.contains(document.activeElement) ? document.activeElement.closest("[data-pick]") : null;
+  const pick = active?.dataset.pick;
+  node.innerHTML = html;
+  if (pick) [...node.querySelectorAll("[data-pick]")].find((item) => item.dataset.pick === pick)?.focus();
+}
+
+function pickAttributes(pick, selected, disabled = false) {
+  return `type="button" data-pick="${pick.replace(/&/g, "&amp;")}" aria-pressed="${selected}"${disabled ? " disabled" : ""}`;
+}
+
+function photoCard(pick, item, price, unit, selected) {
+  return `<button class="photo-card${selected ? " selected" : ""}" ${pickAttributes(pick, selected)}>
+    ${item.badge ? `<span class="photo-card-badge">${item.badge}</span>` : ""}
+    <img src="${item.image}" alt="">
+    <span class="photo-card-body">
+      <span class="card-name">${item.name}</span>
+      <span class="card-price">${price} <small>${unit}</small></span>
+      <span class="card-text">${item.description}</span>
+      ${item.includes ? includes(item.includes) : ""}
+    </span>
+  </button>`;
+}
+
+function optionCard(pick, name, price, selected, body) {
+  return `<button class="option-card${selected ? " selected" : ""}" ${pickAttributes(pick, selected)}>
+    <span class="card-name">${name}</span>
+    <span class="card-price">${price}</span>
+    ${body}
+  </button>`;
+}
+
+function includes(items) {
+  return items.map((text) => `<span class="card-include">${text}</span>`).join("");
+}
+
+function whole(amount) {
+  return `$${amount.toLocaleString("en-US")}`;
+}
+
+function optionRow(title, price, copy, buttons) {
+  return `<div class="ppa-row">
+    <div class="ppa-head"><h3>${title}</h3><span class="ppa-price">${price}</span></div>
+    ${copy ? `<p class="fine">${copy}</p>` : ""}
+    <div class="choice-row">${buttons}</div>
+  </div>`;
+}
+
+function choice(pick, label, selected, disabled) {
+  return `<button class="choice${selected ? " selected" : ""}" ${pickAttributes(pick, selected, disabled)}>${label}</button>`;
+}
+
 function renderCatering() {
-  document.getElementById("catering-lead").textContent = PRICING_PAGE.catering.lead;
-  const outsideNote = document.getElementById("outside-catering-note");
-  outsideNote.textContent = isWeekday(state.selected)
-    ? "On this weekday, you can bring an outside caterer for a $1,000 outside catering fee. No kitchen use is allowed. Plates and table settings are included only if you use our catering. Rental options are available."
-    : "The $1,000 outside catering fee is for weekday dates. No kitchen use is allowed. Plates and table settings are included only if you use our catering. Rental options are available.";
-  document.getElementById("menu-grid").innerHTML = PRICING_PAGE.catering.proteins.map((protein) => `
-    <button type="button" class="photo-card${state.protein === protein.id && state.menu !== "outside" && state.menu !== "cocktail" ? " selected" : ""}" data-protein="${protein.id}">
-      <img src="${protein.image}" alt="${protein.name}">
-      <div class="photo-card-body">
-        <div class="photo-card-name">${protein.name}</div>
-        <div class="photo-card-price">${protein.priceLabel}<span>per guest</span></div>
-        <div class="photo-card-sub">${protein.description}</div>
-        <ul class="photo-card-includes">${protein.includes.map((item) => `<li>${item}</li>`).join("")}</ul>
-      </div>
-    </button>
-  `).join("");
-  const styleRow = document.getElementById("style-row");
-  if (styleRow) {
-    styleRow.innerHTML = PRICING_PAGE.catering.styles.map((style) => (
-      `<button type="button" class="choice${state.style === style.id ? " selected" : ""}" data-style="${style.id}">${style.name}</button>`
-    )).join("");
-  }
-  const cocktail = document.getElementById("cocktail-choice");
-  if (cocktail) cocktail.classList.toggle("selected", state.menu === "cocktail");
-  const outsideRow = document.getElementById("outside-row");
-  outsideRow.hidden = !isWeekday(state.selected);
-  document.getElementById("outside-choice").classList.toggle("selected", state.menu === "outside");
+  const { catering } = PRICING_PAGE;
+  document.getElementById("catering-lead").textContent = catering.lead;
+  draw("protein-grid", catering.proteins.map((protein) => (
+    photoCard(`protein:${protein.id}`, { ...protein, includes: null }, protein.priceLabel, "per guest", state.proteins.includes(protein.id))
+  )).join(""));
+  const hasProtein = state.proteins.length > 0;
+  draw("style-grid", catering.styles.map((style) => optionCard(
+    `style:${style.id}`,
+    style.name,
+    style.priceLabel,
+    !state.menu && state.style === style.id,
+    `<span class="card-text">${style.description}</span>${includes(style.dishes)}`,
+  )).join(""));
+
+  const { sides, appetizers, dessert } = catering;
+  draw("catering-addons", `<h2>Optional catering add-ons</h2>
+    ${hasProtein ? "" : `<p class="fine">Choose a protein first to add these.</p>`}
+    ${optionRow(sides.name, `${whole(sides.pricePerPerson)} <small>${sides.unitLabel}</small>`, "", sides.options.map((name) => choice(`side:${name}`, name, state.sides.includes(name), !hasProtein)).join(""))}
+    ${optionRow(appetizers.name, `${whole(appetizers.pricePerPerson)} <small>${appetizers.unitLabel}</small>`, "", appetizers.options.map((name) => choice(`appetizer:${name}`, name, state.appetizers.includes(name), !hasProtein)).join(""))}
+    ${optionRow(dessert.name, `${whole(dessert.pricePerPerson)} <small>${dessert.unitLabel}</small>`, dessert.description, choice("dessert:yes", "Add dessert course", state.dessert, !hasProtein))}`);
+
+  const { cocktail, outsideCatering } = catering;
+  const weekday = isWeekday(state.selected);
+  draw("catering-other", `<h2>Other ways to serve</h2>
+    ${optionRow(cocktail.name, `${cocktail.priceLabel} <small>per guest</small>`, cocktail.description, choice("menu:cocktail", "Choose the cocktail party", state.menu === "cocktail"))}
+    ${optionRow(outsideCatering.name, outsideCatering.priceLabel, weekday
+      ? "On this weekday, you can bring an outside caterer for a $1,000 outside catering fee. No kitchen use is allowed. Plates and table settings are included only if you use our catering. Rental options are available."
+      : "The $1,000 outside catering fee is for weekday dates only.", weekday ? choice("menu:outside", "Pay the $1,000 outside catering fee", state.menu === "outside") : "")}`);
 }
 
 function renderBar() {
   document.getElementById("bar-lead").textContent = PRICING_PAGE.beverages.lead;
-  document.getElementById("bar-grid").innerHTML = PRICING_PAGE.beverages.packages.map((pkg) => `
-    <button type="button" class="photo-card${state.beverage === pkg.id ? " selected" : ""}" data-bar="${pkg.id}">
-      ${pkg.badge ? `<div class="photo-card-badge">${pkg.badge}</div>` : ""}
-      <img src="${pkg.image}" alt="${pkg.name}">
-      <div class="photo-card-body">
-        <div class="photo-card-name">${pkg.name}</div>
-        <div class="photo-card-price">${money(pkg.pricePerPerson)}<span>/guest</span></div>
-        <div class="photo-card-sub">${pkg.description}</div>
-        <ul class="photo-card-includes">${pkg.includes.map((item) => `<li>${item}</li>`).join("")}</ul>
-      </div>
-    </button>
-  `).join("");
+  draw("bar-grid", PRICING_PAGE.beverages.packages.map((pkg) => (
+    photoCard(`bar:${pkg.id}`, pkg, whole(pkg.pricePerPerson), "per guest", state.beverage === pkg.id)
+  )).join(""));
+}
+
+function renderAddOns() {
+  const { florals, services, venue } = PRICING_PAGE;
+  draw("penthouse-slot", photoCard("penthouse:yes", venue.penthouse, whole(venue.penthouse.price), "overnight", state.penthouse));
+  document.getElementById("floral-lead").textContent = florals.lead;
+  draw("floral-grid", florals.packages.map((pkg) => (
+    optionCard(`floral:${pkg.id}`, pkg.name, whole(pkg.price), state.floral === pkg.id, includes(pkg.includes))
+  )).join(""));
+  document.getElementById("service-lead").textContent = services.lead;
+  draw("service-grid", services.items.map((service) => (
+    optionCard(`service:${service.id}`, service.name, whole(service.price), Boolean(state.services[service.id]), includes(service.includes))
+  )).join(""));
 }
 
 function renderReview() {
   const quote = currentQuote();
   if (!quote) return;
-  const lines = [
-    `${state.selected.weekday}, ${state.selected.date}`,
-    `${state.guestCount} guests`,
-    `Venue ${money(quote.venue.cost)}`,
-  ];
-  if (quote.catering.total) lines.push(`${quote.catering.name} ${money(quote.catering.total)}${quote.catering.priceFrom ? ` · ${money(quote.catering.priceFrom)}/guest` : ""}`);
-  if (quote.beverages.total) lines.push(`${quote.beverages.name} ${money(quote.beverages.total)}`);
-  if (quote.penthouse) lines.push(`Penthouse overnight ${money(quote.penthouse)}`);
-  if (quote.serviceFee) lines.push(`Service fee ${money(quote.serviceFee)}`);
-  if (quote.salesTax) lines.push(`Sales tax ${money(quote.salesTax)}`);
-  lines.push(`Estimated total ${money(quote.totals.grandTotal)}`);
-  lines.push("Contract deposit: 50% of the contract total, due after signing");
-  document.getElementById("review-list").innerHTML = lines.map((line) => `<div>${line}</div>`).join("");
+  document.getElementById("review-list").innerHTML = `
+    <div class="quote-line"><span>${dateLabel(state.selected.date)}</span><span>${state.guestCount} guests</span></div>
+    ${lineRows(quote)}
+    <div class="quote-line is-total"><span>Estimated total</span><span>${money(quote.totals.grandTotal)}</span></div>
+    <div class="quote-line"><span>Deposit due after signing<small>50% of the total</small></span><span>${money(quote.totals.grandTotal / 2)}</span></div>`;
 }
+
+function toggle(items, value, max = Infinity) {
+  if (items.includes(value)) return items.filter((item) => item !== value);
+  return [...(items.length >= max ? items.slice(1) : items), value];
+}
+
+const PICKS = {
+  protein(id) {
+    state.menu = null;
+    state.proteins = toggle(state.proteins, id, 2);
+    if (!state.proteins.length) Object.assign(state, { sides: [], appetizers: [], dessert: false });
+  },
+  style(id) {
+    state.menu = null;
+    state.style = id;
+  },
+  side(name) { state.sides = toggle(state.sides, name); },
+  appetizer(name) { state.appetizers = toggle(state.appetizers, name); },
+  dessert() { state.dessert = !state.dessert; },
+  menu(id) {
+    const next = state.menu === id ? null : id;
+    Object.assign(state, emptyCatering(), { menu: next });
+  },
+  bar(id) { state.beverage = state.beverage === id ? null : id; },
+  penthouse() { state.penthouse = !state.penthouse; },
+  floral(id) { state.floral = state.floral === id ? null : id; },
+  service(id) { state.services = { ...state.services, [id]: !state.services[id] }; },
+};
+
+document.querySelector(".builder-main").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-pick]");
+  if (!button) return;
+  const [kind, value] = button.dataset.pick.split(/:(.*)/s);
+  PICKS[kind](value);
+  closeContract();
+  if (state.step === 2) renderCatering();
+  if (state.step === 3) renderBar();
+  if (state.step === 4) renderAddOns();
+  renderSummary();
+});
 
 grid.addEventListener("click", (event) => {
   const button = event.target.closest("[data-date]");
@@ -259,67 +369,18 @@ document.getElementById("guest-count-input").addEventListener("input", (event) =
   setGuestCount(event.target.value);
 });
 
-document.getElementById("menu-grid").addEventListener("click", (event) => {
-  const card = event.target.closest("[data-protein]");
-  if (!card) return;
-  state.protein = state.protein === card.dataset.protein ? null : card.dataset.protein;
-  state.menu = null;
-  if (state.protein && !state.style) state.style = "familyStyle";
-  renderCatering();
-  renderSummary();
-});
-
-document.getElementById("style-row")?.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-style]");
-  if (!button) return;
-  state.style = button.dataset.style;
-  if (state.menu === "cocktail" || state.menu === "outside") state.menu = null;
-  renderCatering();
-  renderSummary();
-});
-
-document.getElementById("cocktail-choice")?.addEventListener("click", () => {
-  state.menu = state.menu === "cocktail" ? null : "cocktail";
-  if (state.menu === "cocktail") state.protein = null;
-  renderCatering();
-  renderSummary();
-});
-
-document.getElementById("outside-choice").addEventListener("click", () => {
-  state.menu = state.menu === "outside" ? null : "outside";
-  if (state.menu === "outside") state.protein = null;
-  renderCatering();
-  renderSummary();
-});
-
-document.getElementById("bar-grid").addEventListener("click", (event) => {
-  const card = event.target.closest("[data-bar]");
-  if (!card) return;
-  state.beverage = state.beverage === card.dataset.bar ? null : card.dataset.bar;
-  renderBar();
-  renderSummary();
-});
-
-document.getElementById("penthouse-card").addEventListener("click", () => {
-  state.penthouse = !state.penthouse;
-  document.getElementById("penthouse-card").classList.toggle("selected", state.penthouse);
-  renderSummary();
-});
-
 document.getElementById("to-catering").addEventListener("click", () => showStep(2));
 document.getElementById("venue-only").addEventListener("click", () => {
-  state.menu = null;
-  state.protein = null;
-  state.style = null;
-  state.beverage = null;
-  state.penthouse = false;
-  document.getElementById("penthouse-card").classList.remove("selected");
+  closeContract();
+  Object.assign(state, emptyCatering(), emptyAddOns(), { beverage: null });
+  renderBar();
+  renderAddOns();
+  renderSummary();
   showStep(5);
 });
 document.getElementById("skip-catering").addEventListener("click", () => {
-  state.menu = null;
-  state.protein = null;
-  state.style = null;
+  closeContract();
+  Object.assign(state, emptyCatering());
   renderSummary();
   showStep(3);
 });
@@ -357,16 +418,27 @@ function showPayment(url) {
   panel.hidden = false;
 }
 
+/** An open contract no longer matches once the date, guests, or choices change. */
+function closeContract() {
+  contractToken = "";
+  document.getElementById("contract-panel").hidden = true;
+  document.getElementById("payment-panel").hidden = true;
+  document.getElementById("checkout-form").hidden = false;
+  document.getElementById("success").hidden = true;
+}
+
 function showContract(data) {
   contractToken = data.contractToken || "";
   document.getElementById("checkout-form").hidden = true;
-  document.getElementById("contract-panel").hidden = false;
+  const panel = document.getElementById("contract-panel");
+  panel.hidden = false;
   document.getElementById("contract-body").textContent = data.contractBody || "";
   document.getElementById("contract-deposit").textContent = data.deposit
     ? `Deposit due after signing: ${money(data.deposit)}`
     : "";
   document.getElementById("sign-form").hidden = data.contractStatus === "signed";
   if (data.paymentPortalUrl) showPayment(data.paymentPortalUrl);
+  panel.scrollIntoView({ block: "start" });
 }
 
 document.getElementById("checkout-form").addEventListener("submit", async (event) => {
@@ -443,5 +515,6 @@ state.month = Number(pacific.slice(5, 7)) - 1;
 renderSteps();
 renderCatering();
 renderBar();
+renderAddOns();
 renderSummary();
 loadMonth().catch((error) => setStatus(calStatus, error.message, true));

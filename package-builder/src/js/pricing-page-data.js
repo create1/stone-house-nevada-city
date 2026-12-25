@@ -1,7 +1,8 @@
 /**
  * Wedding package builder catalog.
  * Venue, bar, fees, photos, and inclusions follow the wedding pricing pamphlet.
- * Catering prices are the per-protein rates from the pricing page.
+ * Sides, passed appetizers, dessert, florals, and vendor services are not priced in the
+ * pamphlet. Those keep the package builder's own prices.
  */
 
 export const PRICING_PAGE = {
@@ -29,7 +30,7 @@ export const PRICING_PAGE = {
   },
   catering: {
     lead:
-      "Choose a protein. Prices are per guest, before tax and the 22% service fee. Family style, buffet, and plated are the service styles on the pricing page.",
+      "Choose one or two proteins. With two, the price per guest is the average of both. Prices are before tax and the 22% service fee.",
     includesNote:
       "Family style, buffet, and plated include china, stemware, and silverware. Those are included only with Stone House catering.",
     proteins: [
@@ -74,26 +75,55 @@ export const PRICING_PAGE = {
       {
         id: "familyStyle",
         name: "Family style",
-        description: "Shared platters. Three passed hors d’oeuvres, one first course, two entrées, a seasonal vegetarian entrée, and two sides.",
+        upcharge: 0,
+        priceLabel: "Included",
+        description: "Three passed hors d’oeuvres, one first course, two entrées, a seasonal vegetarian entrée, and two sides.",
+        dishes: ["Za’atar chicken with roasted garlic jus", "Beef short ribs with gremolata"],
       },
       {
         id: "buffet",
         name: "Buffet",
-        description: "Self-serve stations. Three passed hors d’oeuvres, one first course, two entrées, a seasonal vegetarian entrée, and two sides.",
+        upcharge: 0,
+        priceLabel: "Included",
+        description: "Three passed hors d’oeuvres, one first course, two entrées, a seasonal vegetarian entrée, and two sides.",
+        dishes: ["Flat iron steak with grilled peppers and chimichurri", "Roasted salmon with lemon chive butter"],
       },
       {
+        // The pamphlet's plated range is $10 above family style and buffet ($79–$99 against $69–$89).
         id: "plated",
         name: "Plated",
-        description: "Table service. Three passed hors d’oeuvres, one first course, two entrées, and a seasonal vegetarian entrée.",
+        upcharge: 10,
+        priceLabel: "+$10 per guest",
+        usesHighestProtein: true,
+        description: "Three passed hors d’oeuvres, one first course, two entrées, and a seasonal vegetarian entrée. With two proteins, the higher price applies to every guest.",
+        dishes: ["Filet of beef, potato Gruyère gratin, and red wine sauce", "Seared seabass with roasted cauliflower, tomato, olive, and garlic"],
       },
     ],
+    sides: {
+      name: "Additional side dishes",
+      pricePerPerson: 6,
+      unitLabel: "per guest, per side",
+      options: ["Garlic Mashed Potatoes", "Truffle Mac & Cheese", "Roasted Vegetables", "Rice Pilaf", "Grilled Asparagus"],
+    },
+    appetizers: {
+      name: "Additional passed appetizers",
+      pricePerPerson: 5,
+      unitLabel: "per guest, per appetizer",
+      options: ["Bruschetta", "Shrimp Cocktail", "Caprese Skewers", "Mini Sliders", "Stuffed Mushrooms", "Spring Rolls"],
+    },
+    dessert: {
+      name: "Dessert course",
+      pricePerPerson: 10,
+      unitLabel: "per guest",
+      description: "Cake cutting service, plated dessert, or dessert bar. Final selection is confirmed during planning.",
+    },
     cocktail: {
       id: "cocktail",
       name: "Cocktail party",
       priceFrom: 39,
       priceTo: 69,
       priceLabel: "$39–$69",
-      description: "The reception on the pricing page. Passed hors d’oeuvres. Three are $39 per guest for each hour. Five are $49. The estimate uses the starting price.",
+      description: "The reception. Passed hors d’oeuvres. Three are $39 per guest for each hour. Five are $49. The estimate uses the $39 starting price for one hour.",
       image: "/assets/catering/stone-house-family-style-mediterranean-catering-table.jpg",
     },
     outsideCatering: {
@@ -134,6 +164,23 @@ export const PRICING_PAGE = {
       },
     ],
   },
+  florals: {
+    lead: "Floral packages through our preferred vendor. Custom requests are available. Florals are tax-exempt.",
+    packages: [
+      { id: "intimate", name: "Intimate", price: 1500, includes: ["Bridal bouquet", "4 bridesmaid bouquets", "5 boutonnieres", "Centerpieces for 10 tables"] },
+      { id: "classic", name: "Classic", price: 2500, includes: ["Everything in Intimate", "Ceremony arch flowers", "Cocktail arrangements", "Centerpieces for 15 tables"] },
+      { id: "elegant", name: "Elegant", price: 5000, includes: ["Everything in Classic", "Premium flower varieties", "Large ceremony installations", "Centerpieces for 25 tables"] },
+      { id: "luxury", name: "Luxury", price: 10000, includes: ["Everything in Elegant", "Premium imported flowers", "Room transformations", "Ceiling installations"] },
+    ],
+  },
+  services: {
+    lead: "Preferred vendors. You may bring your own. These services are tax-exempt.",
+    items: [
+      { id: "photography", name: "Professional photography", price: 4500, includes: ["8 hours of coverage", "2 photographers", "500+ edited images"] },
+      { id: "weddingPlanner", name: "Event planning", price: 2500, includes: ["Day-of coordination", "Timeline creation", "Vendor management"] },
+      { id: "dj", name: "DJ entertainment", price: 2500, includes: ["5 hours of service", "Professional sound system", "Dance floor lighting"] },
+    ],
+  },
   fees: {
     serviceFeeRate: 0.22,
     serviceFeeLabel: "Service Fee — 22%",
@@ -166,58 +213,99 @@ function roundMoney(amount) {
   return Math.round((Number(amount) || 0) * 100) / 100;
 }
 
+function chosen(options, picked) {
+  const wanted = new Set(Array.isArray(picked) ? picked : []);
+  return options.filter((option) => wanted.has(option));
+}
+
+function cateringProteins(catering) {
+  const wanted = Array.isArray(catering?.proteins) ? catering.proteins : [catering?.protein];
+  return PRICING_PAGE.catering.proteins.filter((item) => wanted.includes(item.id)).slice(0, 2);
+}
+
+/**
+ * Prices a cart. `lines` is the itemized list behind the running total, the quote email,
+ * and the contract. Food and drink carry the service fee and sales tax. Venue, penthouse,
+ * outside catering, florals, and vendor services do not.
+ */
 export function buildEstimate(cart) {
   const date = cart?.venue?.date;
   if (!date) return null;
+  const { venue, catering, beverages, florals, services, fees } = PRICING_PAGE;
   const guestCount = Number(cart.guestCount) || 0;
-  const venueCost = venueRateForISO(date);
-  const penthouse = cart?.addOns?.penthouse ? PRICING_PAGE.venue.penthouse.price : 0;
-  const outside = cart?.catering?.menu === "outside" || cart?.catering?.protein === "outside";
-  const cocktail = !outside && (cart?.catering?.menu === "cocktail" || cart?.catering?.style === "cocktail");
-  const protein = PRICING_PAGE.catering.proteins.find((item) => item.id === cart?.catering?.protein) || null;
-  const style = PRICING_PAGE.catering.styles.find((item) => item.id === cart?.catering?.style) || null;
-  const cateringCost = outside
-    ? PRICING_PAGE.catering.outsideCatering.price
-    : cocktail
-      ? PRICING_PAGE.catering.cocktail.priceFrom * guestCount
-      : protein
-        ? protein.pricePerPerson * guestCount
-        : 0;
-  const bar = PRICING_PAGE.beverages.packages.find((item) => item.id === cart?.beverages?.package) || null;
-  const beverageCost = bar ? bar.pricePerPerson * guestCount : 0;
-  const foodAndBeverage = (outside ? 0 : cateringCost) + beverageCost;
-  const serviceFee = roundMoney(foodAndBeverage * PRICING_PAGE.fees.serviceFeeRate);
-  const salesTax = roundMoney((foodAndBeverage + serviceFee) * PRICING_PAGE.fees.salesTaxRate);
-  const grandTotal = roundMoney(venueCost + penthouse + cateringCost + beverageCost + serviceFee + salesTax);
-  const deposit = roundMoney(venueCost * PRICING_PAGE.venue.depositRate);
-  const cateringName = outside
-    ? PRICING_PAGE.catering.outsideCatering.name
-    : cocktail
-      ? PRICING_PAGE.catering.cocktail.name
-      : protein
-        ? `${protein.name}${style ? ` · ${style.name}` : ""}`
-        : null;
+  const lines = [];
+  const add = (section, name, quantity, unitPrice, foodAndBeverage = false) => {
+    const line = { section, name, quantity, unitPrice, total: roundMoney(quantity * unitPrice), foodAndBeverage };
+    lines.push(line);
+    return line.total;
+  };
+
+  const venueCost = add("Venue", venue.name, 1, venueRateForISO(date));
+
+  const outside = cart?.catering?.menu === "outside";
+  const cocktail = !outside && cart?.catering?.menu === "cocktail";
+  const proteins = outside || cocktail ? [] : cateringProteins(cart?.catering);
+  const style = catering.styles.find((item) => item.id === cart?.catering?.style) || catering.styles[0];
+  let cateringName = null;
+  let pricePerGuest = null;
+  let cateringTotal = 0;
+  if (outside) {
+    cateringName = catering.outsideCatering.name;
+    cateringTotal = add("Catering", cateringName, 1, catering.outsideCatering.price);
+  } else if (cocktail) {
+    cateringName = catering.cocktail.name;
+    pricePerGuest = catering.cocktail.priceFrom;
+    cateringTotal = add("Catering", cateringName, guestCount, pricePerGuest, true);
+  } else if (proteins.length) {
+    const prices = proteins.map((item) => item.pricePerPerson);
+    const base = style.usesHighestProtein
+      ? Math.max(...prices)
+      : prices.reduce((sum, price) => sum + price, 0) / prices.length;
+    cateringName = `${proteins.map((item) => item.name).join(" and ")} · ${style.name}`;
+    pricePerGuest = base + style.upcharge;
+    cateringTotal = add("Catering", cateringName, guestCount, pricePerGuest, true);
+    for (const side of chosen(catering.sides.options, cart.catering.sides)) {
+      cateringTotal += add("Catering", `Side: ${side}`, guestCount, catering.sides.pricePerPerson, true);
+    }
+    for (const appetizer of chosen(catering.appetizers.options, cart.catering.appetizers)) {
+      cateringTotal += add("Catering", `Appetizer: ${appetizer}`, guestCount, catering.appetizers.pricePerPerson, true);
+    }
+    if (cart.catering.dessert === true) {
+      cateringTotal += add("Catering", catering.dessert.name, guestCount, catering.dessert.pricePerPerson, true);
+    }
+  }
+
+  const bar = beverages.packages.find((item) => item.id === cart?.beverages?.package) || null;
+  const beverageTotal = bar ? add("Beverage", bar.name, guestCount, bar.pricePerPerson, true) : 0;
+
+  const penthouse = cart?.addOns?.penthouse ? add("Add-ons", venue.penthouse.name, 1, venue.penthouse.price) : 0;
+  const floral = florals.packages.find((item) => item.id === cart?.addOns?.floral);
+  if (floral) add("Add-ons", `Florals: ${floral.name}`, 1, floral.price);
+  for (const service of services.items) {
+    if (cart?.addOns?.[service.id] === true) add("Add-ons", service.name, 1, service.price);
+  }
+
+  const sum = (list) => roundMoney(list.reduce((total, line) => total + line.total, 0));
+  const foodAndBeverage = sum(lines.filter((line) => line.foodAndBeverage));
+  const serviceFee = roundMoney(foodAndBeverage * fees.serviceFeeRate);
+  const salesTax = roundMoney((foodAndBeverage + serviceFee) * fees.salesTaxRate);
   return {
     guestCount,
-    venue: { cost: venueCost, name: PRICING_PAGE.venue.name },
+    lines,
+    venue: { cost: venueCost, name: venue.name },
     penthouse,
     catering: {
-      menu: outside ? "outside" : cocktail ? "cocktail" : protein?.id || null,
-      protein: outside || cocktail ? null : protein?.id || null,
-      style: outside || cocktail ? (cocktail ? "cocktail" : null) : style?.id || null,
+      menu: outside ? "outside" : cocktail ? "cocktail" : proteins.length ? "proteins" : null,
+      proteins: proteins.map((item) => item.id),
+      style: proteins.length ? style.id : null,
       name: cateringName,
-      range: cocktail ? PRICING_PAGE.catering.cocktail.priceLabel : protein?.priceLabel || null,
-      priceFrom: cocktail ? PRICING_PAGE.catering.cocktail.priceFrom : protein?.pricePerPerson || null,
-      total: cateringCost,
+      priceFrom: pricePerGuest,
+      total: roundMoney(cateringTotal),
     },
-    beverages: {
-      package: bar?.id || null,
-      name: bar?.name || null,
-      total: beverageCost,
-    },
+    beverages: { package: bar?.id || null, name: bar?.name || null, total: beverageTotal },
     serviceFee,
     salesTax,
-    deposit,
-    totals: { grandTotal },
+    deposit: roundMoney(venueCost * venue.depositRate),
+    totals: { grandTotal: roundMoney(sum(lines) + serviceFee + salesTax) },
   };
 }

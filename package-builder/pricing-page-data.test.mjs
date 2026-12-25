@@ -47,7 +47,7 @@ test("each protein uses the pricing-page rate", () => {
     const quote = buildEstimate({
       guestCount: 10,
       venue: { date: "2027-02-01" },
-      catering: { protein, style: "plated" },
+      catering: { proteins: [protein], style: "buffet" },
       beverages: { package: null },
       addOns: { penthouse: false },
     });
@@ -68,4 +68,39 @@ test("weekday outside catering stays a flat $1,000 with no service fee or tax", 
   assert.equal(quote.serviceFee, 0);
   assert.equal(quote.salesTax, 0);
   assert.equal(quote.totals.grandTotal, 7500);
+});
+
+function priceFor(catering) {
+  return buildEstimate({ guestCount: 100, venue: { date: "2027-02-01" }, catering, beverages: {}, addOns: {} });
+}
+
+test("two proteins average, and plated uses the higher price plus $10", () => {
+  assert.equal(priceFor({ proteins: ["chicken", "steak"], style: "familyStyle" }).catering.priceFrom, 79);
+  assert.equal(priceFor({ proteins: ["chicken", "steak"], style: "plated" }).catering.priceFrom, 99);
+});
+
+test("a third protein and unknown options are ignored", () => {
+  const quote = priceFor({ proteins: ["vegetarian", "chicken", "steak"], style: "buffet", sides: ["Lobster"] });
+  assert.deepEqual(quote.catering.proteins, ["vegetarian", "chicken"]);
+  assert.equal(quote.catering.total, 6400);
+});
+
+test("catering extras are per guest and need a protein", () => {
+  const extras = { sides: ["Rice Pilaf", "Grilled Asparagus"], appetizers: ["Bruschetta"], dessert: true };
+  assert.equal(priceFor({ proteins: ["chicken"], style: "buffet", ...extras }).catering.total, 6900 + 1200 + 500 + 1000);
+  assert.equal(priceFor({ proteins: [], ...extras }).catering.total, 0);
+  assert.equal(priceFor({ menu: "outside", ...extras }).catering.total, 1000);
+});
+
+test("florals and vendor services carry no fee or tax", () => {
+  const quote = buildEstimate({
+    guestCount: 100,
+    venue: { date: "2027-02-01" },
+    catering: {},
+    beverages: {},
+    addOns: { floral: "classic", photography: true, weddingPlanner: true, dj: true },
+  });
+  assert.equal(quote.serviceFee, 0);
+  assert.equal(quote.salesTax, 0);
+  assert.equal(quote.totals.grandTotal, 6500 + 2500 + 4500 + 2500 + 2500);
 });

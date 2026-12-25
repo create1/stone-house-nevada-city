@@ -33,11 +33,6 @@ export function buildRequestEmail({ cart, contact, quoteNumber, kind }) {
   const quote = buildEstimate(cart);
   const eventDate = formatEventDate(cart?.venue?.date);
   const checkout = kind === 'checkout';
-  const cateringNote = quote.catering.menu === 'outside'
-    ? 'Weekday outside catering fee. No kitchen use is allowed. Plates and table settings are included only with Stone House catering. Rental options are available.'
-    : quote.catering.priceFrom
-      ? `${money(quote.catering.priceFrom)} per guest, before tax and the 22% service fee.`
-      : 'No Stone House catering selected.';
   const rows = [
     row('Name', contact.name),
     row('Email', contact.email),
@@ -45,10 +40,15 @@ export function buildRequestEmail({ cart, contact, quoteNumber, kind }) {
     contact.message ? row('Message', contact.message) : '',
     row('Event date', eventDate),
     row('Guest count', `${quote.guestCount} guests`),
-    row('Venue rental', money(quote.venue.cost), '12-hour full building. Venue rental is not taxed.'),
-    quote.penthouse ? row('Penthouse overnight', money(quote.penthouse), '24-hour rental, on top of the venue price.') : '',
-    row(quote.catering.name || 'Catering', money(quote.catering.total), cateringNote),
-    quote.beverages.name ? row(quote.beverages.name, money(quote.beverages.total), 'Four hours of service.') : '',
+    ...quote.lines.map((line) => row(
+      line.name,
+      money(line.total),
+      line.quantity > 1 ? `${line.quantity} guests at ${money(line.unitPrice)} per guest` : '',
+    )),
+    quote.catering.name ? '' : row('Catering', 'None selected'),
+    quote.catering.menu === 'outside'
+      ? row('Outside catering terms', '', 'No kitchen use is allowed. Plates and table settings are included only with Stone House catering. Rental options are available.')
+      : '',
     quote.serviceFee ? row('22% service fee', money(quote.serviceFee), 'Food and beverage. Not a tip.') : '',
     quote.salesTax ? row('Sales tax 8.875%', money(quote.salesTax), 'Food, beverage, and the service fee.') : '',
     row('Estimated total', money(quote.totals.grandTotal)),

@@ -71,26 +71,33 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 </div>
 
 <main>
-<div class="page">
+<div class="bn-photos" id="photos" aria-hidden="true">
+  <div class="bn-photo is-on" data-photo="1"></div>
+  <div class="bn-photo" data-photo="2"></div>
+  <div class="bn-photo" data-photo="3"></div>
+  <div class="bn-photo" data-photo="4"></div>
+  <div class="bn-photo" data-photo="5"></div>
+</div>
+<div class="page bn-page">
+  <ol class="steps" id="steps"></ol>
   <div class="builder-layout">
     <div class="builder-main">
-      <div class="steps" id="steps"></div>
 
       <section class="panel active" data-step="1">
-        <div class="section">
-          <h1>Check your date</h1>
-          <p class="section-lead">You can book the venue now and add catering later if you want.</p>
+        <header class="step-head">
+          <h1>Check your <em>date</em></h1>
+          <p>You can book the venue now and add catering later if you want.</p>
+        </header>
+        <div class="box">
           <div class="cal-nav">
             <button type="button" class="nav-btn" id="prev-month">Previous</button>
-            <h3 id="month-label">Calendar</h3>
+            <h2 id="month-label">Calendar</h2>
             <button type="button" class="nav-btn" id="next-month">Next</button>
           </div>
           <div class="weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
-          <div class="cal-grid" id="cal-grid" role="grid" aria-label="Availability calendar"></div>
+          <div class="cal-grid" id="cal-grid" role="group" aria-label="Availability calendar"></div>
           <div class="legend">
-            <span class="key">Open weekday · $6,500</span>
-            <span class="key">Friday &amp; Sunday · $8,500</span>
-            <span class="key">Saturday · $10,000</span>
+            <span class="key">Open</span>
             <span class="key key-hold">Hold</span>
             <span class="key key-booked">Booked</span>
           </div>
@@ -98,8 +105,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <div class="price-reveal" id="price-reveal" hidden>
             <p id="selected-date-label"></p>
             <div class="amount" id="venue-price"></div>
-            <p class="section-lead" id="venue-copy"></p>
-            <div class="hold-note" id="hold-note" hidden>This date has a hold. It is not a confirmed booking.</div>
+            <p class="fine">Venue rental · 12-hour full building. Plates and table settings are included only if you use our catering. Rental options are available.</p>
+            <p class="hold-note" id="hold-note" hidden>This date has a hold. It is not a confirmed booking.</p>
             <p class="hold-note" id="saturday-note" hidden>Saturday bookings are for at least 80 adult guests.</p>
             <div class="guest-row">
               <label for="guest-count">Guest count: <strong id="guest-count-label">100</strong></label>
@@ -107,57 +114,53 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
               <input id="guest-count-input" type="number" min="20" max="300" step="1" value="100" aria-label="Guest count">
             </div>
           </div>
-        </div>
-        <div class="actions">
-          <span></span>
-          <div class="action-pair">
+          <div class="actions">
             <button type="button" class="btn btn-secondary" id="venue-only" disabled>Book the venue only</button>
-            <button type="button" class="btn" id="to-catering" disabled>See catering</button>
+            <button type="button" class="btn" id="to-catering" disabled>See catering options</button>
           </div>
         </div>
-        <div class="booking-note">
+        <div class="box booking-note">
           <p><strong>Book the venue now.</strong> You can add Stone House catering later if you want. You do not have to choose catering to continue.</p>
           <p><strong>Weekday outside catering is $1,000.</strong> On Monday through Friday, you can bring in an outside caterer for a $1,000 outside catering fee.</p>
           <p>No kitchen use is allowed. Plates and table settings are included only if you use our catering. Rental options are available.</p>
         </div>
-        <p class="section-lead">Venue rental is a 12-hour full building. Monday–Thursday $6,500. Friday and Sunday $8,500. Saturday $10,000. Confirmed bookings are unavailable. Holds are shown separately. <a href="/book-now/pamphlet">See the pricing pamphlet</a>.</p>
+        <div class="box spread">
+          <img src="/assets/images/wedding-pamphlet/room-showroom-1280w.jpg" alt="Wedding guests cheering on the Showroom dance floor" loading="lazy">
+          <div>
+            <h2>What’s <em>included</em></h2>
+            <ul class="checks">
+              <li>12-hour full building rental</li>
+              <li>All 7 spaces</li>
+              <li>On-site venue manager for the event</li>
+              <li>Tables and chairs</li>
+              <li>Stage and wooden dance floor</li>
+              <li>Screen and microphone</li>
+              <li>Meyer Sound line-array sound system</li>
+              <li>Full GrandMA lighting system</li>
+              <li>Audiovisual technician for the full day</li>
+            </ul>
+            <p class="fine">The penthouse is a $1,000 overnight fee for a 24-hour rental, on top of the venue price. <a href="/book-now/pamphlet">See the pricing pamphlet</a></p>
+          </div>
+        </div>
       </section>
 
       <section class="panel" data-step="2">
-        <div class="section">
-          <h2>Catering</h2>
-          <p class="section-lead" id="catering-lead"></p>
-          <div class="booking-note">
-            <p>Catering is optional. You can book the venue now and choose catering later.</p>
-            <p id="outside-catering-note">On weekdays, outside catering is available for a $1,000 fee. No kitchen use is allowed. Plates and table settings are included only with our catering. Rental options are available.</p>
-          </div>
-          <div class="photo-card-grid" id="menu-grid"></div>
-          <div class="ppa-row">
-            <div class="ppa-label">Service style</div>
-            <div class="ppa-sub">Family style, buffet, and plated are the dinner styles on the pricing page. The protein price stays the same.</div>
-            <div class="choice-row" id="style-row"></div>
-          </div>
-          <div class="ppa-row">
-            <div class="ppa-head">
-              <div>
-                <div class="ppa-label">Cocktail party</div>
-                <div class="ppa-sub">The reception on the pricing page. $39–$69 per guest. The estimate uses the $39 starting price.</div>
-              </div>
-              <div class="ppa-price">$39–$69</div>
-            </div>
-            <div class="choice-row"><button type="button" class="choice" id="cocktail-choice">Choose the cocktail party</button></div>
-          </div>
-          <div class="ppa-row" id="outside-row" hidden>
-            <div class="ppa-head">
-              <div>
-                <div class="ppa-label">Outside Catering</div>
-                <div class="ppa-sub">Weekday option. $1,000 outside catering fee. No kitchen use. Plates and table settings are not included. Rental options are available.</div>
-              </div>
-              <div class="ppa-price">$1,000 flat</div>
-            </div>
-            <div class="choice-row"><button type="button" class="choice" id="outside-choice">Pay the $1,000 outside catering fee</button></div>
-          </div>
+        <header class="step-head">
+          <h1>Catering <em>menus</em></h1>
+          <p>Catering is optional. You can book the venue now and choose catering later.</p>
+        </header>
+        <div class="box">
+          <h2>Choose one or two proteins</h2>
+          <p class="fine" id="catering-lead"></p>
+          <div class="photo-card-grid" id="protein-grid"></div>
         </div>
+        <div class="box">
+          <h2>Style of service</h2>
+          <div class="option-grid" id="style-grid"></div>
+          <p class="fine">Family style, buffet, and plated include china, stemware, and silverware, plus coffee, hot tea, iced tea, and lavender lemonade.</p>
+        </div>
+        <div class="box" id="catering-addons"></div>
+        <div class="box" id="catering-other"></div>
         <div class="actions">
           <button type="button" class="btn btn-secondary" data-back="1">Back</button>
           <div class="action-pair">
@@ -168,10 +171,47 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </section>
 
       <section class="panel" data-step="3">
-        <div class="section">
-          <h2>Bar service</h2>
-          <p class="section-lead" id="bar-lead"></p>
-          <div class="photo-card-grid" id="bar-grid"></div>
+        <header class="step-head">
+          <h1>Beverage <em>packages</em></h1>
+          <p id="bar-lead"></p>
+        </header>
+        <div class="box">
+          <div class="photo-card-grid c3" id="bar-grid"></div>
+          <p class="fine">Additional bar hours are $10 per guest for Beer &amp; Wine, $12 for Premium Bar, and $14 for Top Shelf. A tableside sparkling toast is $6 per guest. Ask bookings to add either one.</p>
+        </div>
+        <div class="box folds">
+          <details>
+            <summary>The spirits we pour</summary>
+            <table>
+              <thead><tr><th scope="col">Spirit</th><th scope="col">Premium Bar</th><th scope="col">Top Shelf</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Vodka</th><td>Tito’s</td><td>Ketel One</td></tr>
+                <tr><th scope="row">Gin</th><td>Tanqueray</td><td>Hendrick’s · St. George Terroir</td></tr>
+                <tr><th scope="row">Tequila</th><td>Espolòn Blanco</td><td>Don Julio Blanco</td></tr>
+                <tr><th scope="row">Mezcal</th><td>Del Maguey Vida</td><td>Del Maguey Chichicapa</td></tr>
+                <tr><th scope="row">Bourbon</th><td>Buffalo Trace</td><td>Woodford Reserve</td></tr>
+                <tr><th scope="row">Rye</th><td>Rittenhouse</td><td>Michter’s Rye</td></tr>
+                <tr><th scope="row">Scotch</th><td>Monkey Shoulder</td><td>The Glenlivet 12</td></tr>
+                <tr><th scope="row">Irish whiskey</th><td>Jameson</td><td>Redbreast 12</td></tr>
+                <tr><th scope="row">Rum</th><td>Planteray 3 Stars</td><td>Diplomático Reserva Exclusiva</td></tr>
+                <tr><th scope="row">Cognac</th><td>—</td><td>Rémy Martin VSOP</td></tr>
+              </tbody>
+            </table>
+            <p class="fine">Labels may change with availability, and we always pour an equal or better bottle.</p>
+          </details>
+          <details>
+            <summary>The beers</summary>
+            <p><strong>On draft:</strong> pilsner, IPA, hazy, and pale ale from local breweries.</p>
+            <p><strong>In cans:</strong> lager, light lager, wheat, and amber.</p>
+            <p class="fine">The same list is poured with every package. Brands rotate with what the local breweries have.</p>
+          </details>
+          <details>
+            <summary>The wines</summary>
+            <p><strong>Sparkling:</strong> Fidora Prosecco, Italy.</p>
+            <p><strong>White:</strong> Nals Margreid ‘Stein’ Sauvignon Blanc, Alto Adige. Left Coast Chardonnay, Willamette Valley.</p>
+            <p><strong>Red:</strong> Folktale Pinot Noir, Santa Lucia Highlands. Eco Terreno Cabernet Sauvignon, Alexander Valley.</p>
+            <p class="fine">These are poured with the Beer &amp; Wine package.</p>
+          </details>
         </div>
         <div class="actions">
           <button type="button" class="btn btn-secondary" data-back="2">Back</button>
@@ -180,33 +220,43 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </section>
 
       <section class="panel" data-step="4">
-        <div class="section">
-          <h2>Add-ons</h2>
-          <p class="section-lead">The penthouse overnight is the add-on listed on the wedding pamphlet.</p>
-          <button type="button" class="photo-card penthouse-card" id="penthouse-card">
-            <img src="/assets/stone-house-nevada-city-penthouse-kitchen-suite.jpg" alt="The Penthouse suite at Stone House">
-            <div class="photo-card-body">
-              <div class="photo-card-name">Penthouse overnight</div>
-              <div class="photo-card-price">$1,000</div>
-              <div class="photo-card-sub">A $1,000 overnight fee for a 24-hour rental, on top of the venue price.</div>
-            </div>
-          </button>
+        <header class="step-head">
+          <h1>Finishing <em>touches</em></h1>
+          <p>Every add-on is optional.</p>
+        </header>
+        <div class="box">
+          <h2>Penthouse</h2>
+          <div id="penthouse-slot"></div>
+        </div>
+        <div class="box">
+          <h2>Florals</h2>
+          <p class="fine" id="floral-lead"></p>
+          <div class="option-grid c4" id="floral-grid"></div>
+        </div>
+        <div class="box">
+          <h2>Vendor services</h2>
+          <p class="fine" id="service-lead"></p>
+          <div class="option-grid" id="service-grid"></div>
+          <p class="fine">A wedding coordinator is required. For a full-priced Saturday booking, we provide one as a current special.</p>
         </div>
         <div class="actions">
           <button type="button" class="btn btn-secondary" data-back="3">Back</button>
-          <button type="button" class="btn" data-next="5">Review</button>
+          <button type="button" class="btn" data-next="5">Review and checkout</button>
         </div>
       </section>
 
       <section class="panel" data-step="5">
-        <div class="section">
-          <h2>Checkout</h2>
-          <p class="section-lead">Checkout opens the Stone House contract. Type your name to sign it, then pay the deposit on the payment portal. The date is not reserved until the deposit is received. You can request a quote instead.</p>
+        <header class="step-head">
+          <h1>Review and <em>checkout</em></h1>
+          <p>Checkout opens the Stone House contract to sign, then the deposit payment. You can request a quote instead.</p>
+        </header>
+        <div class="box">
+          <h2>Your event</h2>
           <div class="review-list" id="review-list"></div>
           <form class="form-grid" id="checkout-form">
-            <label>Name<input name="name" required minlength="2"></label>
-            <label>Email<input name="email" type="email" required></label>
-            <label>Phone<input name="phone" required></label>
+            <label>Name<input name="name" required minlength="2" autocomplete="name"></label>
+            <label>Email<input name="email" type="email" required autocomplete="email"></label>
+            <label>Phone<input name="phone" type="tel" required autocomplete="tel"></label>
             <label>Message<textarea name="message" rows="3"></textarea></label>
             <div class="action-pair">
               <button type="submit" class="btn" id="submit-checkout" data-kind="checkout">Checkout</button>
@@ -215,26 +265,45 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <p class="status" id="checkout-status" role="status"></p>
           </form>
           <div id="success" hidden>
-            <h3 id="success-title">Request received</h3>
+            <h2 id="success-title">Request received</h2>
             <p id="success-copy"></p>
             <p>Reference: <strong id="quote-reference"></strong></p>
           </div>
-          <div id="contract-panel" hidden>
-            <h3>Event contract</h3>
-            <p class="section-lead">This is the Stone House contract from Command Center. Read it, then type your name to sign. Signing opens the deposit payment portal.</p>
-            <pre class="contract-body" id="contract-body"></pre>
-            <p class="quote-deposit" id="contract-deposit"></p>
-            <form class="form-grid" id="sign-form">
-              <label>Type your full name to sign<input name="signatureName" required minlength="2" autocomplete="name"></label>
-              <button type="submit" class="btn" id="submit-sign">Sign contract</button>
-              <p class="status" id="sign-status" role="status"></p>
-            </form>
-            <div id="payment-panel" hidden>
-              <h3>Payment portal</h3>
-              <p id="payment-copy">The deposit is due on the payment portal. Card and bank payment use Stripe test mode. A live card is not charged.</p>
-              <p><a class="btn" id="payment-link" href="https://crm.stonehouse.io" target="_blank" rel="noopener">Open the payment portal</a></p>
-            </div>
+        </div>
+        <div class="box" id="contract-panel" hidden>
+          <h2>Event contract</h2>
+          <p class="fine">Read the contract, then type your name to sign. Signing opens the deposit payment portal.</p>
+          <pre class="contract-body" id="contract-body" tabindex="0" aria-label="Event contract"></pre>
+          <p id="contract-deposit"></p>
+          <form class="form-grid" id="sign-form">
+            <label>Type your full name to sign<input name="signatureName" required minlength="2" autocomplete="name"></label>
+            <button type="submit" class="btn" id="submit-sign">Sign contract</button>
+            <p class="status" id="sign-status" role="status"></p>
+          </form>
+          <div id="payment-panel" hidden>
+            <h2>Payment portal</h2>
+            <p id="payment-copy">The deposit is due on the payment portal. Card and bank payment use Stripe test mode. A live card is not charged.</p>
+            <p><a class="btn" id="payment-link" href="https://crm.stonehouse.io" target="_blank" rel="noopener">Open the payment portal</a></p>
           </div>
+        </div>
+        <div class="box folds">
+          <details>
+            <summary>Service fee and tax</summary>
+            <p>Menu and bar prices are before tax and the 22% food-and-beverage service fee. The fee covers staffing and operations. It is not a tip. Food, beverage, and that service fee are taxed. Venue rental is not taxed. Nevada County sales tax is about 8.875%.</p>
+          </details>
+          <details>
+            <summary>Guest count and children</summary>
+            <p>Saturday bookings are for at least 80 adult guests. The guaranteed count is confirmed in writing 14 days before the wedding. After that, the count can only go up.</p>
+            <p>Ages 0–2 are free. A kids portion is available for 50% of the adult price. Children still count toward capacity.</p>
+          </details>
+          <details>
+            <summary>What you bring</summary>
+            <p>Outside spirits and draught beer are not permitted. Wine corkage can be arranged. One-day liability insurance of at least $1 million, including host liquor, is due 30 days before the event. Courtyard music ends at 10:00 p.m.</p>
+          </details>
+          <details>
+            <summary>If it rains</summary>
+            <p>If it rains, we will move the ceremony to the showroom as the backup indoor location.</p>
+          </details>
         </div>
         <div class="actions">
           <button type="button" class="btn btn-secondary" data-back="4">Back</button>
@@ -242,7 +311,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </section>
     </div>
 
-    <aside class="quote-panel" id="quote-panel" aria-live="polite">
+    <aside class="quote-panel" id="quote-panel">
       <p class="quote-kicker">Your estimate</p>
       <p class="quote-date" id="summary-date">Select a date</p>
       <div class="quote-lines" id="quote-lines">
@@ -250,7 +319,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </div>
       <div class="quote-total">
         <span>Estimated total</span>
-        <strong id="summary-total">$0</strong>
+        <strong id="summary-total" aria-live="polite">$0</strong>
       </div>
       <p class="quote-deposit" id="summary-deposit"></p>
     </aside>

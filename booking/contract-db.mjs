@@ -24,55 +24,17 @@ function weekdayIndex(iso) {
   return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
 }
 
-function contractLines(cart, quote) {
-  const lines = [{
-    section: "Venue",
-    name: PRICING_PAGE.venue.name,
-    description: PRICING_PAGE.venue.name,
-    quantity: 1,
-    unitPrice: quote.venue.cost,
-    taxable: false,
-    serviceFee: false,
+export function contractLines(quote) {
+  return quote.lines.map((line) => ({
+    section: line.section,
+    name: line.name,
+    description: line.name,
+    quantity: line.quantity,
+    unitPrice: line.unitPrice,
+    taxable: line.foodAndBeverage,
+    serviceFee: line.foodAndBeverage,
     hotelTax: false,
-  }];
-  if (quote.catering.total) {
-    lines.push({
-      section: "Catering",
-      name: quote.catering.name,
-      description: quote.catering.name,
-      quantity: quote.catering.menu === "outside" ? 1 : quote.guestCount,
-      unitPrice: quote.catering.menu === "outside" ? quote.catering.total : quote.catering.priceFrom,
-      taxable: quote.catering.menu !== "outside",
-      serviceFee: quote.catering.menu !== "outside",
-      hotelTax: false,
-    });
-  }
-  if (quote.beverages.total) {
-    const bar = PRICING_PAGE.beverages.packages.find((item) => item.id === quote.beverages.package);
-    lines.push({
-      section: "Beverage",
-      name: quote.beverages.name,
-      description: quote.beverages.name,
-      quantity: quote.guestCount,
-      unitPrice: bar.pricePerPerson,
-      taxable: true,
-      serviceFee: true,
-      hotelTax: false,
-    });
-  }
-  if (quote.penthouse) {
-    lines.push({
-      section: "Add-ons",
-      name: PRICING_PAGE.venue.penthouse.name,
-      description: PRICING_PAGE.venue.penthouse.name,
-      quantity: 1,
-      unitPrice: quote.penthouse,
-      taxable: false,
-      serviceFee: false,
-      hotelTax: false,
-    });
-  }
-  return lines;
+  }));
 }
 
 function portalOrigin() {
@@ -186,7 +148,7 @@ export async function openBookNowContract({ cart, contact }) {
     throw fail("Outside catering is a weekday option.");
   }
 
-  const lines = contractLines(cart, quote);
+  const lines = contractLines(quote);
   const client = await getPool().connect();
   let contractToken = "";
   let invoiceToken = "";
