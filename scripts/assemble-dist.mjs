@@ -75,11 +75,16 @@ function ensureMetaPixel(html) {
  */
 function injectGtm(html, id) {
   if (!id || !html.includes("<html")) return html;
-  if (html.includes(`googletagmanager.com/gtm.js?id=${id}`) || html.includes(`ns.html?id=${id}`)) {
-    return html;
-  }
+  const hasHead = html.includes(`googletagmanager.com/gtm.js?id=${id}`);
+  const hasBody = html.includes(`ns.html?id=${id}`);
+  if (hasHead && hasBody) return html;
 
   let out = html;
+  if (hasHead && !hasBody) {
+    const body = gtmBodySnippet(id);
+    if (/<body[^>]*>/i.test(out)) out = out.replace(/<body([^>]*)>/i, `<body$1>\n${body}`);
+    return out;
+  }
 
   // Drop direct GA4 gtag bootstrap so pageviews are not double-counted with GTM
   out = out.replace(

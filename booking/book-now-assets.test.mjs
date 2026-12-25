@@ -30,7 +30,17 @@ for (const page of ["book-now.html", "book-now-pamphlet.html"]) {
 }
 
 test("the Book Now script modules are not redirected", () => {
-  for (const path of ["package-builder.js", "pricing-page-data.js", "signing.js", "contract-view.js"]) {
+  for (const path of ["package-builder.js", "pricing-page-data.js", "signing.js", "contract-view.js", "book-now-tracking.js", "book-now-pamphlet-tracking.js"]) {
     assert.equal(redirectFor(`/package-builder/src/js/${path}`), undefined);
+    assert.ok(existsSync(new URL(`../package-builder/src/js/${path}`, import.meta.url)), `${path} is missing`);
+  }
+});
+
+test("Book Now pages load the Tag Manager container and the noscript frame", () => {
+  for (const page of ["book-now.html", "book-now-pamphlet.html"]) {
+    const html = read(page);
+    assert.match(html, /googletagmanager\.com\/gtm\.js\?id=GTM-5J6XJRS|GTM-5J6XJRS/);
+    assert.match(html, /ns\.html\?id=GTM-5J6XJRS/);
+    assert.match(html, /meta-pixel\.js/);
   }
 });
