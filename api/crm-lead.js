@@ -118,6 +118,7 @@ export function buildCrmIntake(body) {
     formType,
     attributionSource: "website-form",
     attributionId: `${form}:${email || phone || name}:${eventDate || "nodate"}`,
+    pamphletUrl: String(body.pamphlet_url || body.pamphletUrl || "").trim().slice(0, 800),
   };
   return payload;
 }

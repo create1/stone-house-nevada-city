@@ -45,6 +45,7 @@ test("the CRM body is marked as a direct website form", () => {
   assert.equal(body.eventDate, "2026-06-01");
   assert.match(body.notes, /Wedding pricing pamphlet form/);
   assert.match(body.notes, /Pamphlet: https:\/\/stonehouse.io\/wedding-pamphlet/);
+  assert.equal(body.pamphletUrl, "https://stonehouse.io/wedding-pamphlet");
   assert.equal(body.attributionId, "weddingPamphlet:ada@example.com:2026-06-01");
 });
 

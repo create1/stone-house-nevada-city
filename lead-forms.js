@@ -15,9 +15,8 @@
   // Same booking pages as api/booking-links.js. Keep the two files in sync.
   var TOUR_URL = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ1hlWtyqdPilSrP1nshTen3vieADnQSbm-V9OMZP4G-wDATPK7rWNJ0uNoRwUocwd8UbsxMeLk4';
   var CALL_URL = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ1K2koMgdAlGvNUPMGVEuxD6PS-a9wBPd7lmfz5pkyDuP-VUDh-hlI39Y0gHko0G_-HgJO0udsL';
-  // The web pamphlet (api/wedding-pamphlet.js) only opens once this cookie is set; it must
-  // match COOKIE_MAX_AGE there. Other events use the private-events pamphlet link.
-  var PAMPHLET_URL = '/wedding-pamphlet';
+  // The wedding page opens from the private ?p= link, or from this cookie on the same browser.
+  // Other events use the private-events pamphlet link. Neither address is a form.
   var EVENTS_PAMPHLET_URL = 'https://services.msgsndr.com/urls/l/NltM0ui95a';
   var PAMPHLET_COOKIE = 'sh_pamphlet_wedding';
   var PAMPHLET_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
@@ -208,10 +207,26 @@
     return payload.form_type === 'pamphlet_wedding' || payload.form_type === 'pamphlet_other';
   }
 
+  function isWeddingEvent(eventType) {
+    var value = (eventType || '').trim();
+    return !value || /wedding|reception|elop/i.test(value);
+  }
+
+  function wantsPricingLink(payload) {
+    return isPamphletForm(payload) || payload.form_type === 'inquiry';
+  }
+
+  function directWeddingHref(url) {
+    if (!url || url.indexOf('wedding-pamphlet') === -1) return '';
+    if (url.indexOf('p=') === -1 && url.indexOf('k=') === -1) return '';
+    return url;
+  }
+
   function mintPricingLink(payload) {
-    if (!isPamphletForm(payload)) return Promise.resolve(null);
+    if (!wantsPricingLink(payload)) return Promise.resolve(null);
     return postJson('/api/pricing-link', {
       form_type: payload.form_type,
+      event_type: payload.event_type || '',
       email: payload.email,
       first_name: payload.first_name,
       website: payload.website || ''
@@ -372,7 +387,9 @@
   }
 
   function pricingStep(payload) {
-    if (payload.form_type === 'pamphlet_other') {
+    var eventForm = payload.form_type === 'pamphlet_other'
+      || (payload.form_type === 'inquiry' && !isWeddingEvent(payload.event_type));
+    if (eventForm) {
       return {
         key: 'pamphlet',
         label: 'Open event pricing',
@@ -382,25 +399,19 @@
           : 'Your event pricing is ready. Open it here.'
       };
     }
-    if (payload.form_type === 'pamphlet_wedding') {
-      return {
-        key: 'pamphlet',
-        label: 'Open wedding pricing',
-        href: payload.pamphlet_url || PAMPHLET_URL,
-        text: payload.email_sent
+    var weddingForm = payload.form_type === 'pamphlet_wedding' || payload.form_type === 'inquiry' || isWeddingLead(payload);
+    var weddingHref = directWeddingHref(payload.pamphlet_url);
+    if (!weddingForm || !weddingHref) return null;
+    return {
+      key: 'pamphlet',
+      label: 'Open wedding pricing',
+      href: weddingHref,
+      text: payload.form_type === 'inquiry'
+        ? 'Your wedding pricing page is ready. The same link is in your email.'
+        : payload.email_sent
           ? 'Your wedding pricing page is ready. The same link is in your email.'
           : 'Your wedding pricing page is ready. Open it here.'
-      };
-    }
-    if (isWeddingLead(payload)) {
-      return {
-        key: 'pamphlet',
-        label: 'Open wedding pricing',
-        href: payload.pamphlet_url || PAMPHLET_URL,
-        text: 'In the meantime, the wedding pricing page is a helpful place to start.'
-      };
-    }
-    return null;
+    };
   }
 
   function popupSteps(payload) {
