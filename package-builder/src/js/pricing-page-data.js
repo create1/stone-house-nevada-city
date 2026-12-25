@@ -11,7 +11,7 @@ const DINNER_INCLUDES = [
   "Salad",
   "2 sides",
   "Table setting",
-  "Napkins",
+  "Cloth napkins",
   "Coffee, tea, lemonade",
 ];
 
@@ -43,7 +43,7 @@ export const PRICING_PAGE = {
     lead:
       "Choose one or two proteins. With two, the price per guest is the average of both. Prices are before tax and the 22% service fee. Food catering has a $3,500 minimum.",
     includesNote:
-      "Family style, buffet, and plated include china, stemware, and silverware. Those are included only with Stone House catering.",
+      "Family style, buffet, and plated include china, stemware, silverware, and cloth napkins. Those are included only with Stone House catering. Tablecloths are not included.",
     proteins: [
       {
         id: "vegetarian",
@@ -236,8 +236,8 @@ function cateringProteins(catering) {
 
 /** How a booking can change after it is signed. This restates Sections 3, 3A, 3B, and 17 of the contract. */
 export const CHANGE_RULES = [
-  ["Add guests", "You can raise your guest count until 7 business days before your event. Your total goes up to match."],
-  ["Lower your guest count", "Tell us at least 7 days before your event and we lower the catering total to match. After that, you pay for the count on file. On Saturdays the count cannot go below 80. Food catering has a $3,500 minimum."],
+  ["Add guests", "You can raise your guest count until 14 days before your event. Your total goes up to match."],
+  ["Lower your guest count", "Tell us at least 14 days before your event and we lower the catering total to match. After that, you pay for the count on file. On Saturdays the count cannot go below 80. Food catering has a $3,500 minimum."],
   ["Change your menu", "You can change your menu choices until 14 business days before your event. Later changes may cost extra."],
   ["Add catering or bar later", "Choose your package at least 3 months before your event. If you book closer than that, choose it within the first third of the time between signing and your event."],
 ];
