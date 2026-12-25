@@ -160,7 +160,7 @@ form.addEventListener("submit", async (event) => {
     form.hidden = true;
     confirmBox.hidden = false;
     setStatus(formStatus, "");
-    const priceCopy = data.price === 6500
+    const priceCopy = data.price === 8500
       ? `Friday price ${money(data.price)}`
       : `Weekday price ${money(data.price)}`;
     document.getElementById("bd-confirm-copy").textContent =
