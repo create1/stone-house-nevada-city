@@ -55,23 +55,111 @@ export function sendContractLink({ email, date, url }) {
   });
 }
 
-export function sendContractOpened({ contact, date, guestCount, deposit, dateOnHold }) {
+export function sendContractOpened({ contact, date, deposit, ahead }) {
   return send({
     to: bookingsInbox(),
     reply_to: contact.email,
     subject: `Book Now contract: ${contact.name} — ${date}`,
-    html: `<p>${escapeHtml(contact.name)} opened a Book Now contract for ${longDate(date)}.</p>
-      <p>${guestCount} guests. Contract deposit ${formatUSD(Number(deposit))}.</p>
-      <p>The date is not reserved until the contract is signed and the deposit is paid.</p>
-      ${dateOnHold ? "<p>Another party already has a hold on this date. They have 24 hours to sign after this contract is signed. No deposit is due until then.</p>" : ""}
-      <p>${escapeHtml(contact.email)} · ${escapeHtml(contact.phone)}</p>`,
+    html: `<p>${escapeHtml(contact.name)} opened a Book Now contract for ${longDate(date)}. The date is on hold for them.</p>
+      <p>Contract deposit ${formatUSD(Number(deposit))}. The date is not reserved until the contract is signed and the deposit is paid.</p>
+      ${ahead ? "<p>Another party already has a hold on this date. Their 24 hours start if this contract is signed.</p>" : ""}
+      <p>${escapeHtml(contact.email)}</p>`,
   });
 }
 
+const greeting = (name) => `<p>Hi ${escapeHtml(String(name || "").trim().split(/\s+/)[0] || "there")},</p>`;
+const button = (url, label) => `<p><a href="${escapeHtml(url)}" style="display:inline-block;background:#8a6a2c;color:#fff;padding:12px 20px;text-decoration:none">${label}</a></p>`;
+const privateLink = "<p>This link is private to you, so please don’t forward it.</p>";
+const signoff = "<p>Questions? Reply to this email or write to bookings@stonehouse.io.<br>Stone House, Nevada City</p>";
+
+function toClient(email, subject, html) {
+  return send({ to: [email], reply_to: bookingsInbox()[0], subject, html });
+}
+
+/** Sent when a hold is made. */
+export function sendHoldRules({ email, name, date, url, ahead = false }) {
+  return toClient(email, `Your hold on ${longDate(date)} at Stone House`, `${greeting(name)}
+    <p>You have a hold on <strong>${longDate(date)}</strong>. Here is how holds work:</p>
+    <ul>
+      <li>A hold is not a booking. The date is yours once you sign your contract and pay the deposit.</li>
+      <li>Someone else can still sign a contract for the same date. If they do, we email you right away.</li>
+      <li>You then have <strong>24 hours from that email</strong> to sign your contract.</li>
+      <li>If you don’t sign in time, your hold ends and the date goes to them.</li>
+    </ul>
+    ${ahead ? "<p><strong>Another party has an earlier hold on this date.</strong> When you sign, they get 24 hours to sign theirs. If they don’t, the date is yours. You don’t pay anything until your date is confirmed.</p>" : "<p>You can sign any time to make the date yours.</p>"}
+    ${button(url, "Sign your contract")}${privateLink}${signoff}`);
+}
+
+/** Sent when someone behind them in line signs. */
+export function sendHoldDeadline({ email, name, date, deadline, url }) {
+  return toClient(email, `24 hours to keep ${longDate(date)} at Stone House`, `${greeting(name)}
+    <p>Someone else has signed a contract for <strong>${longDate(date)}</strong>, the date you have on hold.</p>
+    <p>Your hold comes first. To keep the date, sign your contract by <strong>${pacificTime(deadline)}</strong>.</p>
+    <p>If you don’t sign by then, your hold ends and the date goes to the other party.</p>
+    ${button(url, "Sign and keep your date")}${privateLink}${signoff}`);
+}
+
+export function sendHoldEnded({ email, name, date }) {
+  return toClient(email, `Your hold on ${longDate(date)} has ended`, `${greeting(name)}
+    <p>We didn’t receive your signed contract within 24 hours, so your hold on ${longDate(date)} has ended and the date has gone to the other party.</p>
+    <p>We’d love to find you another date. Reply to this email and we’ll help.</p>${signoff}`);
+}
+
+/** Sent when a signed party who was waiting gets the date. */
+export async function sendDateWon({ email, name, date, url, afterHold }) {
+  const [sent] = await Promise.all([
+    toClient(email, `${longDate(date)} is yours: pay your deposit`, `${greeting(name)}
+      <p>${afterHold ? "The other party didn’t sign in time" : "The other party’s hold has ended"}, so <strong>${longDate(date)}</strong> is confirmed for you.</p>
+      <p>Please pay your deposit within 72 hours to reserve it.</p>
+      ${button(url, "Pay your deposit")}${privateLink}${signoff}`),
+    send({
+      to: bookingsInbox(),
+      reply_to: email,
+      subject: `Date confirmed: ${name} — ${date}`,
+      html: `<p>The hold ahead of ${escapeHtml(name)} ended, so ${longDate(date)} is now booked for them. Their deposit is due within 72 hours.</p>
+        <p>${escapeHtml(email)}</p>`,
+    }),
+  ]);
+  return sent;
+}
+
+export function sendDateLost({ email, name, date }) {
+  return toClient(email, `${longDate(date)} has been booked`, `${greeting(name)}
+    <p>The party with the earlier hold signed their contract, so ${longDate(date)} is booked for them. You don’t owe anything.</p>
+    <p>We’d love to find you another date. Reply to this email and we’ll help.</p>${signoff}`);
+}
+
+export function sendPaid({ email, name, date, url }) {
+  return toClient(email, `You’re booked for ${longDate(date)}`, `${greeting(name)}
+    <p>We received your deposit. <strong>${longDate(date)}</strong> is reserved for you.</p>
+    <p>When you’re ready, tell us about your day. You can save what you know now and come back to add more.</p>
+    ${button(url, "Fill in your event details")}${privateLink}${signoff}`);
+}
+
+export function sendDetails({ name, email, date, summary, url }) {
+  return send({
+    to: bookingsInbox(),
+    reply_to: email,
+    subject: `Event details: ${name} — ${date}`,
+    html: `<p>${escapeHtml(name)} filled in their details for ${longDate(date)}. They are saved on the event in Command Center.</p>
+      <pre style="white-space:pre-wrap;font-family:Arial,sans-serif">${escapeHtml(summary)}</pre>
+      <p><a href="${escapeHtml(url)}">Open the booking</a></p>`,
+  });
+}
+
+function aheadNote(party) {
+  const who = `${escapeHtml(party.name || "A party with no name")}${party.email ? ` (${escapeHtml(party.email)})` : ""}`;
+  if (party.sent) return `<li>${who}: emailed. They have 24 hours to sign, then their hold ends by itself.</li>`;
+  if (!party.live) return `<li>${who}: <strong>not contacted.</strong> This is a preview, so real leads are left alone.</li>`;
+  return `<li>${who}: <strong>please contact them.</strong> ${party.email ? "The email could not be sent automatically" : "There is no email on file"}, so their hold stays until you end it.</li>`;
+}
+
 /** Sends the client their signed copy and tells bookings. Returns whether the client's copy went out. */
-export async function sendSignedCopies(contract, url) {
+export async function sendSignedCopies(contract, url, ahead = []) {
   const next = contract.dateOnHold
-    ? `<p>Another party has a hold on this date. They have until ${pacificTime(contract.holdDeadline)} to sign. If they don’t, the date is yours. You don’t pay anything until your date is confirmed.</p>`
+    ? `<p>Another party has a hold on this date. ${contract.holdDeadline
+      ? `They have until ${pacificTime(contract.holdDeadline)} to sign.`
+      : "They have 24 hours to sign once we reach them."} If they don’t, the date is yours and we’ll email you. You don’t pay anything until your date is confirmed.</p>`
     : `<p>Next: pay the ${formatUSD(contract.deposit)} deposit. The date is not reserved until the deposit is received.</p>`;
   const [clientSent] = await Promise.all([
     contract.email ? send({
@@ -86,10 +174,10 @@ export async function sendSignedCopies(contract, url) {
     send({
       to: bookingsInbox(),
       ...(contract.email ? { reply_to: contract.email } : {}),
-      subject: `${contract.dateOnHold ? "Hold: 24 hours started" : "Contract signed"}: ${contract.signedByName} — ${contract.date}`,
+      subject: `${contract.dateOnHold ? "Contract signed behind a hold" : "Contract signed"}: ${contract.signedByName} — ${contract.date}`,
       html: `<p>${escapeHtml(contract.signedByName)} signed a contract for ${longDate(contract.date)}.</p>
         ${contract.dateOnHold
-          ? `<p><strong>Another party has a hold on this date.</strong> Tell them they have until ${pacificTime(contract.holdDeadline)} to sign. If they don’t, release their hold. This client’s contract link will then show the ${formatUSD(contract.deposit)} deposit.</p>`
+          ? `<p>Ahead of them on this date:</p><ul>${ahead.map(aheadNote).join("")}</ul>`
           : `<p>The ${formatUSD(contract.deposit)} deposit is due next.</p>`}
         ${contract.mediaOptOut ? "<p><strong>Photo and video:</strong> the client opted out of Section 28 when they signed.</p>" : ""}
         <p><a href="${escapeHtml(url)}">Open the contract</a></p>`,

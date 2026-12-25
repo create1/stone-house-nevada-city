@@ -289,6 +289,15 @@ body.page-book-now footer .footer-bottom { border-top-color: rgba(154, 125, 66, 
 .signature { min-width: 0; overflow-wrap: anywhere; font-family: var(--serif); font-style: italic; font-size: 2.5rem; line-height: 1.15; color: #faf7f2; }
 #sign-date { flex: none; }
 .sign-done { border-color: var(--gll); }
+.change-rules { margin-top: 12px; }
+.change-rules div { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 4px 20px; padding: 12px 0; border-top: 1px solid var(--line); line-height: 1.55; }
+.change-rules dt { font-weight: 500; color: var(--gll); }
+.change-rules dd { font-size: 0.95rem; }
+.details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; margin-top: 18px; }
+.details-grid label { display: grid; gap: 6px; align-content: start; font-size: 0.9rem; min-width: 0; }
+.details-grid .wide { grid-column: 1 / -1; }
+.page-book-now main .details-grid :is(input, select, textarea) { width: 100%; background: var(--field); color: var(--on-dark); border: 1px solid rgba(208, 204, 198, 0.35); border-radius: 0; padding: 12px; font: inherit; font-size: 1rem; }
+.details-form .actions { align-items: center; }
 .sign-done .action-pair { margin-top: 18px; }
 #done-next p { margin-top: 12px; line-height: 1.6; }
 
@@ -370,6 +379,8 @@ body.page-book-now footer .footer-bottom { border-top-color: rgba(154, 125, 66, 
   .paper :is(th, td) { font-size: 0.8rem; padding-right: 6px; }
   .paper :is(th, td):nth-child(n + 3) { padding-left: 4px; }
   .signature { font-size: 2rem; }
+  .change-rules div,
+  .details-grid { grid-template-columns: minmax(0, 1fr); }
   .sign-steps { gap: 4px; }
   .sign-steps li { padding: 7px 9px; font-size: 0.74rem; }
 }

@@ -4,6 +4,7 @@
  */
 
 import { CONTRACT_TERMS } from "../package-builder/src/js/contract-terms.js";
+import { CHANGE_RULES } from "../package-builder/src/js/pricing-page-data.js";
 
 export const CONTRACT_SERVICE_FEE_RATE = 22;
 export const CONTRACT_SALES_TAX_RATE = 8.875;
@@ -141,6 +142,10 @@ export function buildVenueContract(input) {
     `Grand total: ${dollars(grand)}`,
     `Deposit (50%): ${dollars(deposit)}`,
     `Estimated amount due: ${dollars(grand)}`,
+    "",
+    "WHAT YOU CAN CHANGE AFTER SIGNING",
+    ...CHANGE_RULES.map(([title, rule]) => `- ${title}: ${rule}`),
+    "These rules are set out in Sections 3, 3A, 3B, and 17, which control if anything here differs.",
     "",
     CONTRACT_TERMS,
   ];

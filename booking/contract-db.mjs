@@ -1,12 +1,13 @@
 import { randomBytes } from "node:crypto";
 import { buildEstimate, isSaturday, PRICING_PAGE } from "../package-builder/src/js/pricing-page-data.js";
-import { isISODate, occupancyFromEvents, pacificToday } from "./availability.mjs";
+import { isISODate, pacificToday } from "./availability.mjs";
 import {
   buildVenueContract,
   CONTRACT_SALES_TAX_RATE,
   CONTRACT_SERVICE_FEE_RATE,
 } from "./contract-document.mjs";
-import { getPool, loadBlockingEvents, LOCK_KEY } from "./venue-db.mjs";
+import { holdByToken, loadLine, standing } from "./hold-line.mjs";
+import { getPool, LOCK_KEY } from "./venue-db.mjs";
 
 function fail(message, status = 400) {
   const error = new Error(message);
@@ -37,6 +38,11 @@ export function contractLines(quote) {
   }));
 }
 
+/** Food and drink are priced per guest. Without them, the guest count can wait until after booking. */
+export function pricedPerGuest(quote) {
+  return quote.lines.some((line) => line.foodAndBeverage);
+}
+
 function portalOrigin() {
   return (process.env.CRM_PORTAL_ORIGIN || "https://crm.stonehouse.io").replace(/\/$/, "");
 }
@@ -45,15 +51,8 @@ export function paymentPortalUrl(token) {
   return `${portalOrigin()}/portal/${token}`;
 }
 
-/** True when someone else has a hold on the date. Their hold comes first, so no deposit is taken yet. */
-export async function heldByAnotherParty(client, date, ownEventId = null) {
-  const events = await loadBlockingEvents(client, date, date, ownEventId);
-  return occupancyFromEvents(events.filter((event) => event.status === "hold")).holdDates.has(date);
-}
-
 /** Added to the contract before it is signed, so the signed copy carries the written notice Section 28 asks for. */
 export const MEDIA_OPT_OUT = "PHOTO AND VIDEO OPT-OUT: Licensee does not consent to the use of Event Media described in Section 28. This is Licensee's written notice at the time of signing.";
-const HOLD_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 /** Everything the signing page needs. The deposit link is left out until the client may pay it. */
 export async function loadBookNowContract(token) {
@@ -61,24 +60,28 @@ export async function loadBookNowContract(token) {
   const pool = getPool();
   const found = await pool.query(
     `select c.event_id, c.status, c.body, c.portal_token, c.signed_at, c.signed_by_name,
-            to_char(c.event_date, 'YYYY-MM-DD') as event_day,
-            lp.email, i.total as deposit, i.status as invoice_status, i.portal_token as invoice_token
+            to_char(c.event_date, 'YYYY-MM-DD') as event_day, e.status as event_status, e.lead_id,
+            lp.email, lp.name, i.total as deposit, i.status as invoice_status, i.portal_token as invoice_token,
+            d.details
        from contracts c
        join events e on e.id = c.event_id and e.archived_at is null and e.status <> 'cancelled'
        left join lead_profiles lp on lp.id = e.lead_id
        left join invoices i on i.proposal_id = c.estimate_id and i.kind = 'deposit' and i.status <> 'void'
+       left join booking_details d on d.event_id = e.id
       where c.portal_token = $1
       order by i.id desc
       limit 1`,
     [token],
   );
   const row = found.rows[0];
-  if (!row) throw fail("Contract not found.", 404);
+  if (!row) throw fail("Contract not found. If you had a hold on this date, it has ended.", 404);
   const signed = row.status === "signed";
   const depositPaid = row.invoice_status === "paid";
-  const dateTaken = !depositPaid && await confirmedOnDate(pool, row.event_day, row.event_id);
-  const dateOnHold = !depositPaid && !dateTaken && await heldByAnotherParty(pool, row.event_day, row.event_id);
-  const payable = signed && !depositPaid && !dateTaken && !dateOnHold && row.invoice_token;
+  const place = depositPaid || row.event_status === "confirmed"
+    ? { taken: false, ahead: [], deadline: "" }
+    : standing(await loadLine(pool, row.event_day), row.event_id, row.lead_id);
+  const dateOnHold = !place.taken && place.ahead.length > 0;
+  const payable = signed && !depositPaid && !place.taken && !dateOnHold && row.invoice_token;
   return {
     contractToken: row.portal_token,
     contractBody: row.body,
@@ -87,22 +90,51 @@ export async function loadBookNowContract(token) {
     signedAt: row.signed_at ? new Date(row.signed_at).toISOString() : "",
     date: row.event_day,
     email: row.email || "",
-    eventId: row.event_id,
+    name: row.name || "",
+    eventId: String(row.event_id),
+    eventStatus: row.event_status,
     deposit: Number(row.deposit) || 0,
     depositPaid,
-    dateTaken,
+    details: depositPaid ? row.details || {} : null,
+    dateTaken: place.taken,
     dateOnHold,
-    holdDeadline: signed && dateOnHold && row.signed_at
-      ? new Date(new Date(row.signed_at).getTime() + HOLD_WINDOW_MS).toISOString()
-      : "",
+    holdDeadline: signed && dateOnHold ? place.deadline : "",
     mediaOptOut: String(row.body).includes(MEDIA_OPT_OUT),
     paymentPortalUrl: payable ? paymentPortalUrl(row.invoice_token) : "",
   };
 }
 
 /** What the browser may see. */
-export function publicContract({ email, eventId, ...contract }) {
+export function publicContract({ email, name, eventId, eventStatus, ...contract }) {
   return contract;
+}
+
+/**
+ * Signs behind someone else's hold. Command Center books an event as soon as its contract is signed there,
+ * which would shut out the party ahead, so this signature is saved directly and the event stays a hold.
+ */
+async function signWhileWaiting(contract, name) {
+  const signedWhen = new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles", dateStyle: "long", timeStyle: "short" });
+  const saved = await getPool().query(
+    `update contracts
+        set status = 'signed', signed_at = now(), signed_by_name = $2,
+            body = rtrim(body, E' \\n') || E'\\n\\n' || $3
+      where portal_token = $1 and status <> 'signed'
+      returning id`,
+    [contract.contractToken, name, `Signed by: ${name}\nSigned: ${signedWhen} PT`],
+  );
+  if (!saved.rows[0]) throw fail("This contract is already signed.", 409);
+  await getPool().query(`update events set contract_signed = true where id = $1 and status = 'hold'`, [contract.eventId]);
+}
+
+async function signInCommandCenter(token, name) {
+  const response = await fetch(`${portalOrigin()}/api/portal/${token}`, {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({ action: "sign", signatureName: name }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw fail(data.error || "The contract could not be signed.", response.status);
 }
 
 export async function signBookNowContract(token, { signatureName, agreed, mediaOptOut } = {}) {
@@ -117,65 +149,49 @@ export async function signBookNowContract(token, { signatureName, agreed, mediaO
   if (body !== contract.contractBody) {
     await getPool().query(`update contracts set body = $2 where portal_token = $1 and status <> 'signed'`, [token, body]);
   }
-  const response = await fetch(`${portalOrigin()}/api/portal/${token}`, {
-    method: "POST",
-    headers: { "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ action: "sign", signatureName: name }),
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw fail(data.error || "The contract could not be signed.", response.status);
-  if (contract.dateOnHold) {
-    // Command Center confirms an event as soon as its contract is signed, which would shut out
-    // the party with the hold. Keep this one a hold until their 24 hours are up.
-    await getPool().query(`update events set status = 'hold' where id = $1 and status = 'confirmed'`, [contract.eventId]);
-  }
+  if (contract.dateOnHold) await signWhileWaiting(contract, name);
+  else await signInCommandCenter(token, name);
   return loadBookNowContract(token);
 }
 
-async function confirmedOnDate(client, date, ownEventId = null) {
+async function existingContract(client, email, date, leadId) {
   const found = await client.query(
-    `select id
-       from events
-      where archived_at is null
-        and status = 'confirmed'
-        and ($2::text is null or id::text <> $2::text)
-        and starts_at is not null
-        and (starts_at at time zone 'America/Los_Angeles')::date <= $1::date
-        and (coalesce(ends_at, starts_at) at time zone 'America/Los_Angeles')::date >= $1::date
-      limit 1`,
-    [date, ownEventId == null ? null : String(ownEventId)],
-  );
-  return Boolean(found.rows[0]);
-}
-
-async function existingContract(client, email, date) {
-  const found = await client.query(
-    `select c.id, c.status, c.body, c.portal_token, c.event_id, c.estimate_id,
-            i.portal_token as invoice_token, i.status as invoice_status, i.total as deposit_total
+    `select c.id, c.status, c.portal_token, c.event_id, c.estimate_id, e.inquiry_id, e.lead_id::text as lead_id,
+            e.staff_note like 'Book Now hold.%' as book_now,
+            i.portal_token as invoice_token, i.status as invoice_status
        from lead_profiles lp
        join events e on e.lead_id = lp.id and e.archived_at is null and e.status <> 'cancelled'
-       join contracts c on c.event_id = e.id
+       join contracts c on c.event_id = e.id and c.portal_token is not null
        left join invoices i on i.proposal_id = c.estimate_id and i.kind = 'deposit' and i.status <> 'void'
-      where lower(lp.email) = lower($1)
-        and lp.event_date = $2::date
+      where (lower(lp.email) = lower($1) or lp.id::text = $3)
+        and c.event_date = $2::date
       order by c.id desc
+      limit 1`,
+    [email, date, leadId || ""],
+  );
+  return found.rows[0] || null;
+}
+
+/** Command Center keeps one open wedding lead per email within two days, so that lead is used again. */
+async function nearbyLead(client, email, date) {
+  const found = await client.query(
+    `select id::text as id, primary_contact_id
+       from lead_profiles
+      where archived_at is null and lower(email) = lower($1) and lower(event_type) = 'wedding'
+        and event_date is not null and abs(event_date - $2::date) <= 2
+      order by abs(event_date - $2::date), id
       limit 1`,
     [email, date],
   );
   return found.rows[0] || null;
 }
 
-/** The client changed their date or email, so the hold from their first unsigned contract is let go. */
+/** The client changed their date, so the hold from their first unsigned contract is let go. */
 async function releaseUnsignedHold(client, token) {
   await client.query(
-    `update events e
-        set status = 'cancelled'
-       from contracts c
-      where c.portal_token = $1
-        and c.event_id = e.id
-        and c.status <> 'signed'
-        and e.status = 'hold'
-        and e.staff_note like 'Book Now hold.%'`,
+    `select booking_release_hold(c.event_id)
+       from contracts c join events e on e.id = c.event_id
+      where c.portal_token = $1 and c.status <> 'signed' and e.staff_note like 'Book Now hold.%'`,
     [String(token)],
   );
 }
@@ -198,26 +214,23 @@ async function replaceProposalLines(client, proposalId, lines) {
 
 /**
  * Starts a contract, or updates the client's own unsigned one. Knowing someone's email and date is not
- * enough to open their contract: without its token, `emailLinkTo` is returned for the caller to email.
+ * enough to open their contract or take their place in line: without a private token, `emailLinkTo` or
+ * `emailHoldTo` is returned for the caller to email. A name and an email are all a client has to give.
  */
-export async function openBookNowContract({ cart, contact, contractToken: ownToken }) {
+export async function openBookNowContract({ cart, contact, contractToken: ownToken, holdToken }) {
   const quote = buildEstimate(cart);
   if (!quote) throw fail("Choose a date first.");
   const date = String(cart?.venue?.date || "").slice(0, 10);
-  const name = String(contact?.name || "").trim();
-  const email = String(contact?.email || "").trim();
-  const phone = String(contact?.phone || "").trim();
-  const message = String(contact?.message || "").trim().slice(0, 1000);
+  const name = String(contact?.name || "").trim().slice(0, 120);
+  const email = String(contact?.email || "").trim().slice(0, 180);
   if (!isISODate(date)) throw fail("Choose a date first.");
   if (date < pacificToday()) throw fail("That date has already passed.");
   if (name.length < 2) throw fail("Enter your name.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw fail("Enter a valid email.");
-  if (phone.replace(/\D/g, "").length < 10) throw fail("Enter a phone number.");
-  if (!Number.isInteger(quote.guestCount) || quote.guestCount < 20 || quote.guestCount > 300) {
-    throw fail("Guest count must be from 20 to 300.");
-  }
-  if (isSaturday(date) && quote.guestCount < PRICING_PAGE.venue.saturdayMinimumGuests) {
-    throw fail("Saturday needs at least 80 guests.");
+  const guests = pricedPerGuest(quote) ? quote.guestCount : null;
+  if (guests !== null) {
+    if (!Number.isInteger(guests) || guests < 20 || guests > 300) throw fail("Guest count must be from 20 to 300.");
+    if (isSaturday(date) && guests < PRICING_PAGE.venue.saturdayMinimumGuests) throw fail("Saturday needs at least 80 guests.");
   }
   const weekday = weekdayIndex(date);
   if (quote.catering.menu === "outside" && (weekday === 0 || weekday === 6)) {
@@ -230,20 +243,37 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
   let invoiceToken = "";
   let depositTotal = "";
   let body = "";
+  let started = false;
   try {
     await client.query("begin");
     await client.query("select pg_advisory_xact_lock($1)", [LOCK_KEY]);
-    const existing = await existingContract(client, email, date);
-    if (existing && existing.portal_token && existing.portal_token !== ownToken) {
+    const held = await holdByToken(client, holdToken);
+    const ownHold = held?.status === "hold" && held.date === date ? held : null;
+    const existing = await existingContract(client, email, date, ownHold?.lead_id);
+    const proven = existing && (existing.portal_token === ownToken || (ownHold && existing.lead_id === ownHold.lead_id));
+    if (existing && !proven) {
       await client.query("commit");
       return { emailLinkTo: { email, date, contractToken: existing.portal_token } };
     }
-    if (existing?.status === "signed") {
+    if (existing && (existing.status === "signed" || !existing.book_now)) {
       await client.query("commit");
-      return loadBookNowContract(existing.portal_token);
+      return { contract: await loadBookNowContract(existing.portal_token), started };
     }
-    if (await confirmedOnDate(client, date, existing?.event_id)) throw fail("That date is already booked.", 409);
+    const line = await loadLine(client, date);
+    if (line.bookedBy) throw fail("That date is already booked.", 409);
     if (ownToken && existing?.portal_token !== ownToken) await releaseUnsignedHold(client, ownToken);
+
+    let lead = null;
+    if (!existing) {
+      lead = ownHold?.lead_id
+        ? (await client.query(`select id::text as id, primary_contact_id from lead_profiles where id = $1`, [ownHold.lead_id])).rows[0]
+        : await nearbyLead(client, email, date);
+      const theirs = lead && !ownHold && (await loadLine(client, date)).parties.find((party) => party.leadId === lead.id);
+      if (theirs) {
+        await client.query("commit");
+        return { emailHoldTo: { party: theirs, date } };
+      }
+    }
 
     const starts = await client.query(
       `select ($1::date + time '11:00') at time zone 'America/Los_Angeles' as starts_at,
@@ -256,14 +286,13 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
       eventName: name,
       clientName: name,
       email,
-      phone,
       eventDate: date,
       startsAt: new Date(startsAt).toISOString(),
       endsAt: new Date(endsAt).toISOString(),
       venue: "Stone House",
       areas: "",
       eventType: "Wedding",
-      guests: String(quote.guestCount),
+      guests: guests === null ? "To be confirmed after booking" : String(guests),
       lines,
       serviceFeeRate: CONTRACT_SERVICE_FEE_RATE,
       salesTaxRate: CONTRACT_SALES_TAX_RATE,
@@ -274,13 +303,11 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
 
     let eventId = existing?.event_id;
     let proposalId = existing?.estimate_id;
-    let inquiryId = null;
+    let inquiryId = existing?.inquiry_id;
     if (existing) {
-      const event = await client.query(`select inquiry_id from events where id = $1`, [eventId]);
-      inquiryId = event.rows[0]?.inquiry_id;
       await client.query(
-        `update events set headcount = $2, status = 'hold', contract_signed = false where id = $1 and status <> 'confirmed'`,
-        [eventId, quote.guestCount],
+        `update events set headcount = $2 where id = $1 and status = 'hold'`,
+        [eventId, guests || 0],
       );
       await client.query(
         `update proposals
@@ -325,33 +352,43 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
         [name, names.first, names.last],
       );
       await client.query(`insert into person_emails (person_id, email) values ($1, $2)`, [person.rows[0].id, email]);
-      await client.query(`insert into person_phones (person_id, phone) values ($1, $2)`, [person.rows[0].id, phone]);
-      const contactRow = await client.query(
-        `insert into client_profiles (display_name, first_name, last_name, email, phone, role, kind)
-         values ($1, $2, $3, $4, $5, 'client', 'client') returning id`,
-        [name, names.first, names.last, email, phone],
-      );
-      const lead = await client.query(
-        `insert into lead_profiles (
-           name, email, phone, event_date, event_type, guest_count, stage, lead_source,
-           lane, contract_signed, notes, primary_contact_id
-         ) values ($1, $2, $3, $4::date, 'Wedding', $5, 'New Inquiry', 'Website Book Now',
-           'wedding', false, $6, $7)
-         returning id`,
-        [name, email, phone, date, quote.guestCount, message || "Book Now contract started. Date is on hold until the contract is signed.", contactRow.rows[0].id],
-      );
+      if (!lead) {
+        const contactRow = await client.query(
+          `insert into client_profiles (display_name, first_name, last_name, email, role, kind)
+           values ($1, $2, $3, $4, 'client', 'client') returning id`,
+          [name, names.first, names.last, email],
+        );
+        const added = await client.query(
+          `insert into lead_profiles (
+             name, email, event_date, event_type, guest_count, stage, lead_source,
+             lane, contract_signed, notes, primary_contact_id
+           ) values ($1, $2, $3::date, 'Wedding', $4, 'New Inquiry', 'Website Book Now',
+             'wedding', false, 'Book Now contract started. Date is on hold until the contract is signed.', $5)
+           returning id::text as id, primary_contact_id`,
+          [name, email, date, guests, contactRow.rows[0].id],
+        );
+        lead = added.rows[0];
+      }
       const inquiry = await client.query(
         `insert into inquiries (
            primary_person_id, event_date, event_type, guest_count, source, stage, lane, contract_signed
          ) values ($1, $2::date, 'Wedding', $3, 'Website Book Now', 'New Inquiry', 'wedding', false)
          returning id`,
-        [person.rows[0].id, date, quote.guestCount],
+        [person.rows[0].id, date, guests],
       );
       inquiryId = inquiry.rows[0].id;
       const room = await client.query(
         `select id from rooms where name = 'Unassigned' and layout = 'open' order by id limit 1`,
       );
       if (!room.rows[0]) throw fail("The Unassigned room is missing.", 500);
+      // Two events cannot share the room for the same hours, so one behind another hold has no end time yet.
+      const roomTaken = await client.query(
+        `select 1 from events
+          where room_id = $1 and status <> 'cancelled' and starts_at is not null and ends_at is not null
+            and tstzrange(starts_at, ends_at, '[)') && tstzrange($2, $3, '[)')
+          limit 1`,
+        [room.rows[0].id, startsAt, endsAt],
+      );
       const event = await client.query(
         `insert into events (
            inquiry_id, room_id, layout, starts_at, ends_at, headcount, status,
@@ -363,9 +400,11 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
            'Book Now hold. The date is not reserved until the deposit is received.',
            'Book Now contract hold.', true, 'SOFT', 'busy'
          ) returning id`,
-        [inquiryId, room.rows[0].id, startsAt, endsAt, quote.guestCount, `${name} Book Now`.slice(0, 100), name, lead.rows[0].id, contactRow.rows[0].id],
+        [inquiryId, room.rows[0].id, startsAt, roomTaken.rows[0] ? null : endsAt, guests || 0, `${name} Book Now`.slice(0, 100), name, lead.id, lead.primary_contact_id],
       );
       eventId = event.rows[0].id;
+      started = true;
+      await client.query(`select booking_sync_lead_date($1)`, [eventId]);
       const proposal = await client.query(
         `insert into proposals (
            inquiry_id, event_id, status, client_name, event_date, venue, starts_at, ends_at, event_type,
@@ -407,5 +446,49 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
     client.release();
   }
 
-  return loadBookNowContract(contractToken);
+  return { contract: await loadBookNowContract(contractToken), started };
+}
+
+const DETAIL_FIELDS = {
+  phone: ["Phone", 40],
+  partnerName: ["Second contact", 120],
+  partnerPhone: ["Second contact phone", 40],
+  address: ["Mailing address", 240],
+  eventType: ["Event type", 60],
+  guestCount: ["Guest count", 3],
+  ceremonyTime: ["Ceremony or start time", 60],
+  catering: ["Catering plan", 80],
+  bar: ["Bar plan", 80],
+  menuNotes: ["Menu choices and allergies", 1500],
+  coordinator: ["Day-of coordinator", 160],
+  coordinatorContact: ["Coordinator phone or email", 160],
+  vendors: ["Vendors", 1000],
+  notes: ["Anything else", 1500],
+};
+
+/** Keeps the known fields the client filled in, and the plain-text version staff read. */
+export function cleanDetails(input) {
+  const details = {};
+  for (const [key, [, limit]] of Object.entries(DETAIL_FIELDS)) {
+    const value = String(input?.[key] ?? "").replace(/\r/g, "").trim().slice(0, limit);
+    if (value) details[key] = value;
+  }
+  if (!details.phone || details.phone.replace(/\D/g, "").length < 10) throw fail("Enter a phone number.");
+  if (details.guestCount && !(/^\d+$/.test(details.guestCount) && Number(details.guestCount) >= 1 && Number(details.guestCount) <= 300)) {
+    throw fail("Guest count must be from 1 to 300.");
+  }
+  const summary = Object.entries(details).map(([key, value]) => `${DETAIL_FIELDS[key][0]}: ${value}`).join("\n");
+  return { details, summary };
+}
+
+export async function saveBookNowDetails(token, input) {
+  const contract = await loadBookNowContract(token);
+  if (!contract.depositPaid) throw fail("You can fill this in once your deposit is paid.", 409);
+  const { details, summary } = cleanDetails(input);
+  const saved = await getPool().query(
+    `select booking_save_details($1, $2::jsonb, $3) as ok`,
+    [token, JSON.stringify(details), `Book Now details from the client:\n${summary}`],
+  );
+  if (!saved.rows[0]?.ok) throw fail("Your details could not be saved. Email bookings@stonehouse.io.", 409);
+  return { contract: await loadBookNowContract(token), summary };
 }

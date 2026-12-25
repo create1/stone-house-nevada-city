@@ -8,11 +8,6 @@ async function readBody(req) {
   return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
 }
 
-/** The token sits after the #, so it is not sent to servers or in referrers. */
-export function contractUrl(host, token) {
-  return `${/^(localhost|127\.0\.0\.1)(:|$)/.test(host) ? "http" : "https"}://${host}/book-now#contract=${token}`;
-}
-
 export function contractHandler(allowed, failure, run) {
   return async function handler(req, res) {
     const host = req.headers.host || "";

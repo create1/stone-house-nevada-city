@@ -102,6 +102,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <span class="key key-booked">Booked</span>
           </div>
           <p class="hold-rule"><strong>Dates on hold:</strong> You can still book a date that has a hold. After you sign your contract, the party with the hold has 24 hours to sign theirs. If they don’t sign, the date is yours. You don’t pay anything until your date is confirmed.</p>
+          <p class="hold-rule" id="own-hold" role="status" hidden></p>
           <p class="status" id="cal-status" role="status">Loading dates…</p>
           <div class="price-reveal" id="price-reveal" hidden>
             <p id="selected-date-label"></p>
@@ -109,19 +110,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <p class="fine">Venue rental · 12-hour full building. Plates and table settings are included only if you use our catering. Rental options are available.</p>
             <p class="hold-note" id="hold-note" hidden>Another party has a hold on this date. You can still sign for it, and you pay nothing until it is confirmed.</p>
             <p class="hold-note" id="saturday-note" hidden>Saturday bookings are for at least 80 adult guests.</p>
-            <div class="guest-row">
-              <label for="guest-count">Guest count: <strong id="guest-count-label">100</strong></label>
-              <input id="guest-count" type="range" min="20" max="300" step="1" value="100">
-              <input id="guest-count-input" type="number" min="20" max="300" step="1" value="100" aria-label="Guest count">
-            </div>
           </div>
           <div class="actions">
-            <button type="button" class="btn btn-secondary" id="venue-only" disabled>Book the venue only</button>
-            <button type="button" class="btn" id="to-catering" disabled>See catering options</button>
+            <button type="button" class="btn btn-secondary" id="to-catering" disabled>Build an estimate first</button>
+            <button type="button" class="btn" id="venue-only" disabled>Book the venue now</button>
           </div>
         </div>
         <div class="box booking-note">
-          <p><strong>Book the venue now.</strong> You can add Stone House catering later if you want. You do not have to choose catering to continue.</p>
+          <p><strong>Book the venue now.</strong> All we need is your name, your email, your signature, and the deposit. Guest count, catering, and everything else can come later.</p>
           <p><strong>Weekday outside catering is $1,000.</strong> On Monday through Friday, you can bring in an outside caterer for a $1,000 outside catering fee.</p>
           <p>No kitchen use is allowed. Plates and table settings are included only if you use our catering. Rental options are available.</p>
         </div>
@@ -150,6 +146,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <h1>Catering <em>menus</em></h1>
           <p>Catering is optional. You can book the venue now and choose catering later.</p>
         </header>
+        <div class="box">
+          <div class="guest-row">
+            <label for="guest-count">Guest count: <strong id="guest-count-label">100</strong></label>
+            <input id="guest-count" type="range" min="20" max="300" step="1" value="100">
+            <input id="guest-count-input" type="number" min="20" max="300" step="1" value="100" aria-label="Guest count">
+          </div>
+          <p class="fine">Your best guess is fine. You can change it after you book.</p>
+        </div>
         <div class="box">
           <h2>Choose one or two proteins</h2>
           <p class="fine" id="catering-lead"></p>
@@ -255,12 +259,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <h2>Your event</h2>
           <div class="review-list" id="review-list"></div>
           <form class="form-grid" id="checkout-form">
+            <p>This is all we need to book. You fill in the rest after you sign and pay.</p>
             <label>Name<input name="name" required minlength="2" autocomplete="name"></label>
             <label>Email<input name="email" type="email" required autocomplete="email"></label>
-            <label>Phone<input name="phone" type="tel" required autocomplete="tel"></label>
-            <label>Message<textarea name="message" rows="3"></textarea></label>
+            <p class="fine">We email your contract, and any news about a hold on your date.</p>
             <div class="action-pair">
-              <button type="submit" class="btn" id="submit-checkout" data-kind="checkout">Checkout</button>
+              <button type="submit" class="btn" id="submit-checkout" data-kind="checkout">Continue to contract</button>
               <button type="submit" class="btn btn-secondary" id="submit-quote" data-kind="quote">Request a quote</button>
             </div>
             <p class="status" id="checkout-status" role="status"></p>
@@ -271,6 +275,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <p>Reference: <strong id="quote-reference"></strong></p>
           </div>
         </div>
+        <div class="box">
+          <h2>What you can change after you book</h2>
+          <dl class="change-rules" id="change-rules"></dl>
+        </div>
         <div class="box folds">
           <details>
             <summary>Service fee and tax</summary>
@@ -278,7 +286,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           </details>
           <details>
             <summary>Guest count and children</summary>
-            <p>Saturday bookings are for at least 80 adult guests. The guaranteed count is confirmed in writing 14 days before the wedding. After that, the count can only go up.</p>
+            <p>Saturday bookings are for at least 80 adult guests. Your final count is due 7 business days before your event.</p>
             <p>Ages 0–2 are free. A kids portion is available for 50% of the adult price. Children still count toward capacity.</p>
           </details>
           <details>
@@ -309,10 +317,35 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <p class="fine" id="done-meta"></p>
           <div id="done-next"></div>
           <div class="action-pair">
-            <a class="btn" id="payment-link" href="https://crm.stonehouse.io" hidden>Pay the deposit</a>
+            <a class="btn" id="payment-link" href="https://crm.stonehouse.io" target="_blank" rel="noopener" hidden>Pay the deposit</a>
             <button type="button" class="btn btn-secondary" data-print>Print or save a copy</button>
           </div>
         </div>
+
+        <form class="box details-form" id="details-form" novalidate hidden>
+          <h2>Tell us about your day</h2>
+          <p class="fine">Only your phone number is required. Save what you know now, then use the link in your email to add more.</p>
+          <div class="details-grid">
+            <label>Phone<input name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
+            <label>Event type<select name="eventType"><option>Wedding</option><option>Rehearsal dinner</option><option>Private event</option><option>Corporate event</option><option>Other</option></select></label>
+            <label>Partner or second contact<input name="partnerName" maxlength="120"></label>
+            <label>Their phone<input name="partnerPhone" type="tel" maxlength="40"></label>
+            <label class="wide">Mailing address<input name="address" autocomplete="street-address" maxlength="240"></label>
+            <label>Guest count<input name="guestCount" type="number" min="1" max="300" step="1" inputmode="numeric"></label>
+            <label>Ceremony or start time<input name="ceremonyTime" maxlength="60" placeholder="For example, 4:30 PM"></label>
+            <label>Catering<select name="catering"><option value="">Not sure yet</option><option>Stone House catering</option><option>Outside caterer (weekdays, $1,000 fee)</option><option>No catering</option></select></label>
+            <label>Bar<select name="bar"><option value="">Not sure yet</option><option>Beer &amp; Wine</option><option>Premium Bar</option><option>Top Shelf</option><option>No alcohol</option></select></label>
+            <label class="wide">Menu choices and allergies<textarea name="menuNotes" rows="3" maxlength="1500"></textarea></label>
+            <label>Day-of coordinator<input name="coordinator" maxlength="160"></label>
+            <label>Their phone or email<input name="coordinatorContact" maxlength="160"></label>
+            <label class="wide">Vendors you have booked<textarea name="vendors" rows="2" maxlength="1000" placeholder="Photographer, DJ or band, florist, officiant"></textarea></label>
+            <label class="wide">Anything else<textarea name="notes" rows="3" maxlength="1500"></textarea></label>
+          </div>
+          <div class="actions">
+            <p class="status" id="details-status" role="status"></p>
+            <button type="submit" class="btn" id="save-details">Save my details</button>
+          </div>
+        </form>
 
         <article class="paper" id="paper" aria-label="Event contract">
           <div id="paper-summary"></div>

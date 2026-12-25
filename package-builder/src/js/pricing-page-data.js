@@ -233,6 +233,14 @@ function cateringProteins(catering) {
   return PRICING_PAGE.catering.proteins.filter((item) => wanted.includes(item.id)).slice(0, 2);
 }
 
+/** How a booking can change after it is signed. This restates Sections 3, 3A, 3B, and 17 of the contract. */
+export const CHANGE_RULES = [
+  ["Add guests", "You can raise your guest count until 7 business days before your event. Your total goes up to match."],
+  ["Lower your guest count", "Tell us at least 7 days before your event and we lower the catering total to match. After that, you pay for the count on file."],
+  ["Change your menu", "You can change your menu choices until 14 business days before your event. Later changes may cost extra."],
+  ["Add catering or bar later", "Choose your package at least 3 months before your event. If you book closer than that, choose it within the first third of the time between signing and your event."],
+];
+
 /**
  * Prices a cart. `lines` is the itemized list behind the running total, the quote email,
  * and the contract. Food and drink carry the service fee and sales tax. Venue, penthouse,

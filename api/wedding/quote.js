@@ -5,8 +5,9 @@
 
 import { Resend } from 'resend';
 import { availabilityApiAllowed } from '../../booking/availability.mjs';
-import { senderAddress } from '../../booking/contract-mail.mjs';
-import { buildEstimate, formatUSD } from '../../package-builder/src/js/pricing-page-data.js';
+import { escapeHtml, senderAddress } from '../../booking/contract-mail.mjs';
+import { pricedPerGuest } from '../../booking/contract-db.mjs';
+import { buildEstimate, CHANGE_RULES, formatUSD } from '../../package-builder/src/js/pricing-page-data.js';
 
 function formatEventDate(value) {
   const iso = String(value || '').slice(0, 10);
@@ -35,12 +36,10 @@ export function buildRequestEmail({ cart, contact, quoteNumber, kind }) {
   const eventDate = formatEventDate(cart?.venue?.date);
   const checkout = kind === 'checkout';
   const rows = [
-    row('Name', contact.name),
-    row('Email', contact.email),
-    row('Phone', contact.phone),
-    contact.message ? row('Message', contact.message) : '',
+    row('Name', escapeHtml(contact.name)),
+    row('Email', escapeHtml(contact.email)),
     row('Event date', eventDate),
-    row('Guest count', `${quote.guestCount} guests`),
+    row('Guest count', pricedPerGuest(quote) ? `${quote.guestCount} guests` : 'To be confirmed after booking'),
     ...quote.lines.map((line) => row(
       line.name,
       money(line.total),
@@ -56,7 +55,7 @@ export function buildRequestEmail({ cart, contact, quoteNumber, kind }) {
     checkout ? row('Venue deposit', money(quote.deposit), '50% of the venue hire. The date is secured when the deposit is paid.') : '',
   ].join('');
 
-  const title = checkout ? `Checkout request — ${contact.name}` : `Quote request — ${contact.name}`;
+  const title = checkout ? `Checkout request — ${escapeHtml(contact.name)}` : `Quote request — ${escapeHtml(contact.name)}`;
   const intro = checkout
     ? 'This checkout request does not reserve the date. Card payment is not connected yet. A 50% venue deposit secures the date once it is paid.'
     : 'This quote request does not reserve the date.';
@@ -70,6 +69,8 @@ export function buildRequestEmail({ cart, contact, quoteNumber, kind }) {
   <div style="background:#fff;border:1px solid #ddd;border-top:none;padding:28px;border-radius:0 0 8px 8px;">
     <p>${intro}</p>
     <table width="100%" cellpadding="0" cellspacing="0">${rows}</table>
+    <h2 style="font-size:1.05rem;margin:28px 0 8px;">What you can change after you book</h2>
+    <ul style="padding-left:18px;line-height:1.55;">${CHANGE_RULES.map(([title, rule]) => `<li style="margin-bottom:6px;"><strong>${title}:</strong> ${rule}</li>`).join('')}</ul>
     <p style="color:#888;font-size:0.78rem;margin-top:24px;">Stone House · 107 Sacramento Street, Nevada City, CA 95959<br>bookings@stonehouse.io</p>
   </div>
 </body></html>`;
@@ -89,7 +90,7 @@ export async function handleWeddingRequest(req, res, kind) {
 
   try {
     const { cart, contact } = req.body || {};
-    if (!cart?.venue?.date || !contact?.name || !contact?.email || !contact?.phone) {
+    if (!cart?.venue?.date || !contact?.name || !contact?.email) {
       return res.status(400).json({ error: 'Missing required fields' });
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

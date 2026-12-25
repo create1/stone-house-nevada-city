@@ -54,7 +54,7 @@ function phaseOf(contract) {
 
 function leadFor(contract, phase) {
   if (phase === "taken") return "Another party has booked this date, so nothing is due. Email bookings@stonehouse.io to choose another date.";
-  if (phase === "paid") return "Your date is reserved. We received your deposit.";
+  if (phase === "paid") return "Your date is reserved. Tell us about your day when you’re ready.";
   if (phase === "signed") return contract.dateOnHold ? "You don’t pay anything until your date is confirmed." : "One step left. Pay the deposit to reserve your date.";
   return contract.dateOnHold ? "Read it, then sign at the bottom. You don’t pay anything today." : "Read it, then sign at the bottom. The deposit comes after you sign.";
 }
@@ -95,7 +95,9 @@ function render() {
   hold.hidden = !contract.dateOnHold;
   hold.textContent = contract.holdDeadline
     ? `Another party has a hold on this date. They have until ${pacific(contract.holdDeadline, DAY_TIME)} Pacific to sign their contract. If they don’t sign, the date is yours.`
-    : "Another party has a hold on this date. After you sign, they have 24 hours to sign theirs. If they don’t sign, the date is yours.";
+    : contract.contractStatus === "signed"
+      ? "Another party has a hold on this date. Once we reach them, they have 24 hours to sign their contract. If they don’t sign, the date is yours."
+      : "Another party has a hold on this date. After you sign, they have 24 hours to sign theirs. If they don’t sign, the date is yours.";
 
   $("paper-summary").innerHTML = doc.summary;
   $("paper-terms").innerHTML = doc.terms;
@@ -112,8 +114,8 @@ function render() {
     if (phase === "signed") {
       const note = document.createElement("p");
       note.textContent = contract.dateOnHold
-        ? `Your ${facts.deposit} deposit is due once the date is confirmed.`
-        : `Your ${facts.deposit} deposit is due within 72 hours. The date is not reserved until we receive it.`;
+        ? `We’ll email you as soon as the date is yours. Your ${facts.deposit} deposit is due then.`
+        : `Your ${facts.deposit} deposit is due within 72 hours. The date is not reserved until we receive it. After you pay, come back to this page to tell us about your day.`;
       next.append(note);
     }
   }
@@ -123,7 +125,72 @@ function render() {
     pay.href = contract.paymentPortalUrl;
     pay.textContent = `Pay the ${facts.deposit} deposit`;
   }
+  renderDetails();
 }
+
+const detailsForm = $("details-form");
+
+function renderDetails() {
+  const open = phaseOf(current) === "paid";
+  if (open && detailsForm.hidden) {
+    for (const [key, value] of Object.entries(current.details || {})) {
+      if (detailsForm.elements[key]) detailsForm.elements[key].value = value;
+    }
+  }
+  detailsForm.hidden = !open;
+}
+
+function detailsStatus(message, isError = false) {
+  $("details-status").textContent = message;
+  $("details-status").classList.toggle("is-error", isError);
+}
+
+/** Payment happens in another tab, so this checks for it when the client comes back. */
+let checking = false;
+async function checkForPayment() {
+  if (checking || document.hidden || !current || phaseOf(current) !== "signed") return;
+  checking = true;
+  try {
+    const latest = await post("/api/wedding/contract", { contractToken: current.contractToken });
+    const changed = phaseOf(latest) !== phaseOf(current) || latest.dateOnHold !== current.dateOnHold;
+    current = { ...latest, emailedTo: current.emailedTo };
+    if (changed) {
+      render();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  } catch {
+    // The next check tries again.
+  } finally {
+    checking = false;
+  }
+}
+
+document.addEventListener("visibilitychange", checkForPayment);
+window.addEventListener("focus", checkForPayment);
+setInterval(checkForPayment, 15000);
+
+detailsForm.addEventListener("input", () => detailsStatus(""));
+detailsForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (detailsForm.phone.value.replace(/\D/g, "").length < 10) {
+    detailsStatus("Enter a phone number.", true);
+    detailsForm.phone.focus();
+    return;
+  }
+  $("save-details").disabled = true;
+  detailsStatus("Saving…");
+  try {
+    current = await post("/api/wedding/details", {
+      contractToken: current.contractToken,
+      details: Object.fromEntries(new FormData(detailsForm)),
+    });
+    detailsStatus("Saved. You can come back and change this any time.");
+  } catch (error) {
+    detailsStatus(error.message, true);
+  } finally {
+    $("save-details").disabled = false;
+  }
+});
 
 /** Shows the contract by itself, without the booking steps and estimate around it. */
 export function showSigning(contract) {
@@ -148,17 +215,31 @@ function leaveSigning() {
 
 export async function openContractFromLink() {
   const token = location.hash.match(/^#contract=([a-f0-9]{32,64})$/i)?.[1];
-  if (!token) return;
+  if (!token) return false;
   history.replaceState(null, "", location.pathname + location.search);
   openedFromLink = true;
   const note = $("cal-status");
   try {
     showSigning(await post("/api/wedding/contract", { contractToken: token }));
+    return true;
   } catch (error) {
     openedFromLink = false;
     note.textContent = `${error.message} Email bookings@stonehouse.io for help with your contract.`;
     note.classList.add("is-error");
+    return true;
   }
+}
+
+/** Opens the link in a hold email: their contract if they have one, or their date ready to book. */
+export async function openHoldFromLink() {
+  const holdToken = location.hash.match(/^#hold=([a-f0-9]{32,64})$/i)?.[1];
+  if (!holdToken) return null;
+  history.replaceState(null, "", location.pathname + location.search);
+  const hold = await post("/api/wedding/hold", { holdToken });
+  if (!hold.contractToken) return { ...hold, holdToken };
+  openedFromLink = true;
+  showSigning(await post("/api/wedding/contract", { contractToken: hold.contractToken }));
+  return null;
 }
 
 form.addEventListener("input", () => status(""));

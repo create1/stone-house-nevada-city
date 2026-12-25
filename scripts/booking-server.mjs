@@ -90,7 +90,7 @@ const server = http.createServer(async (req, res) => {
       fs.createReadStream(file).pipe(res);
       return;
     }
-    const wedding = pathname.match(/^\/api\/wedding\/(quote|checkout|contract|sign)$/);
+    const wedding = pathname.match(/^\/api\/wedding\/(quote|checkout|contract|sign|details|hold|holds)$/);
     if (wedding && req.method === "POST") {
       const handler = (await import(`../api/wedding/${wedding[1]}.js`)).default;
       const body = await readBody(req);

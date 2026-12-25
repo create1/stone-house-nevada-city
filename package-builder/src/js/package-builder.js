@@ -1,5 +1,5 @@
-import { PRICING_PAGE, buildEstimate, formatUSD, isSaturday, venueRateForISO } from "./pricing-page-data.js";
-import { openContractFromLink, savedContractToken, showSigning } from "./signing.js";
+import { CHANGE_RULES, PRICING_PAGE, buildEstimate, formatUSD, isSaturday, venueRateForISO } from "./pricing-page-data.js";
+import { openContractFromLink, openHoldFromLink, savedContractToken, showSigning } from "./signing.js";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const STEP_LABELS = ["Check date", "Catering", "Bar service", "Add-ons", "Checkout"];
@@ -11,6 +11,7 @@ const state = {
   today: "",
   dates: new Map(),
   selected: null,
+  holdToken: "",
   guestCount: 100,
   ...emptyCatering(),
   beverage: null,
@@ -82,6 +83,12 @@ function quoteLines(quote) {
   return lines;
 }
 
+/** Only food and drink are priced per guest, so a venue booking has no guest count yet. */
+function eventLabel(quote) {
+  const perGuest = quote.lines.some((line) => line.foodAndBeverage);
+  return `${dateLabel(state.selected.date)}${perGuest ? ` · ${state.guestCount} guests` : ""}`;
+}
+
 function lineRows(quote) {
   return quoteLines(quote).map(([label, amount, note]) => (
     `<div class="quote-line"><span>${label}${note ? `<small>${note}</small>` : ""}</span><span>${money(amount)}</span></div>`
@@ -94,7 +101,7 @@ function dateLabel(iso) {
 
 function renderSummary() {
   const quote = currentQuote();
-  const label = state.selected ? `${dateLabel(state.selected.date)} · ${state.guestCount} guests` : "Select a date";
+  const label = quote ? eventLabel(quote) : "Select a date";
   const totalLabel = quote ? money(quote.totals.grandTotal) : "$0";
   document.getElementById("summary-date").textContent = label;
   document.getElementById("summary-total").textContent = totalLabel;
@@ -176,8 +183,8 @@ function onHold() {
   return state.selected?.state === "hold";
 }
 
-function saturdayBlocked() {
-  return state.selected && isSaturday(state.selected.date) && state.guestCount < PRICING_PAGE.venue.saturdayMinimumGuests;
+function minimumGuests() {
+  return state.selected && isSaturday(state.selected.date) ? PRICING_PAGE.venue.saturdayMinimumGuests : 20;
 }
 
 function selectDate(item) {
@@ -188,12 +195,11 @@ function selectDate(item) {
   document.getElementById("selected-date-label").textContent = dateLabel(item.date);
   document.getElementById("venue-price").textContent = money(venueRateForISO(item.date));
   document.getElementById("hold-note").hidden = item.state !== "hold";
-  document.getElementById("saturday-note").hidden = !saturdayBlocked();
-  const blocked = saturdayBlocked();
-  document.getElementById("to-catering").disabled = blocked;
-  document.getElementById("venue-only").disabled = blocked;
+  document.getElementById("saturday-note").hidden = !isSaturday(item.date);
+  document.getElementById("to-catering").disabled = false;
+  document.getElementById("venue-only").disabled = false;
   renderCalendar();
-  renderSummary();
+  setGuestCount(state.guestCount);
 }
 
 /** Rebuilds a group of buttons and keeps keyboard focus on the one just pressed. */
@@ -305,10 +311,10 @@ function renderReview() {
   const quote = currentQuote();
   if (!quote) return;
   document.getElementById("checkout-lead").textContent = onHold()
-    ? "Another party has a hold on this date. Checkout opens the Stone House contract to sign. They then have 24 hours to sign theirs. You pay nothing until your date is confirmed."
-    : "Checkout opens the Stone House contract to sign, then the deposit payment. You can request a quote instead.";
+    ? "Another party has a hold on this date. After you sign your contract, they have 24 hours to sign theirs. You pay nothing until your date is confirmed."
+    : "Next, you sign your contract and pay the deposit. You can request a quote instead.";
   document.getElementById("review-list").innerHTML = `
-    <div class="quote-line"><span>${dateLabel(state.selected.date)}</span><span>${state.guestCount} guests</span></div>
+    <div class="quote-line"><span>${eventLabel(quote)}</span></div>
     ${lineRows(quote)}
     <div class="quote-line is-total"><span>Estimated total</span><span>${money(quote.totals.grandTotal)}</span></div>
     <div class="quote-line"><span>${onHold() ? "Deposit due once your date is confirmed" : "Deposit due after signing"}<small>50% of the total</small></span><span>${money(quote.totals.grandTotal / 2)}</span></div>`;
@@ -362,19 +368,18 @@ grid.addEventListener("click", (event) => {
 });
 
 function setGuestCount(value) {
-  const next = Math.min(300, Math.max(20, Math.round(Number(value) || 20)));
+  const next = Math.min(300, Math.max(minimumGuests(), Math.round(Number(value) || 0)));
   state.guestCount = next;
   document.getElementById("guest-count").value = String(next);
   document.getElementById("guest-count-input").value = String(next);
   document.getElementById("guest-count-label").textContent = String(next);
-  if (state.selected) selectDate(state.selected);
-  else renderSummary();
+  renderSummary();
 }
 
 document.getElementById("guest-count").addEventListener("input", (event) => {
   setGuestCount(event.target.value);
 });
-document.getElementById("guest-count-input").addEventListener("input", (event) => {
+document.getElementById("guest-count-input").addEventListener("change", (event) => {
   setGuestCount(event.target.value);
 });
 
@@ -436,12 +441,11 @@ document.getElementById("checkout-form").addEventListener("submit", async (event
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         contractToken: savedContractToken(),
+        holdToken: state.holdToken,
         cart: cartPayload(),
         contact: {
           name: form.name.value.trim(),
           email: form.email.value.trim(),
-          phone: form.phone.value.trim(),
-          message: form.message.value.trim(),
         },
       }),
     });
@@ -476,5 +480,32 @@ renderCatering();
 renderBar();
 renderAddOns();
 renderSummary();
-loadMonth().catch((error) => setStatus(calStatus, error.message, true));
-openContractFromLink();
+document.getElementById("change-rules").innerHTML = CHANGE_RULES.map(([title, rule]) => `<div><dt>${title}</dt><dd>${rule}</dd></div>`).join("");
+
+/** A hold email brings the client here with their date, name, and email filled in. */
+async function startFromHold(hold) {
+  state.year = Number(hold.date.slice(0, 4));
+  state.month = Number(hold.date.slice(5, 7)) - 1;
+  await loadMonth();
+  const item = state.dates.get(hold.date);
+  if (!item) return;
+  state.holdToken = hold.holdToken;
+  // Their own hold is what marks the date, so it is open to them.
+  selectDate({ ...item, state: "available" });
+  const form = document.getElementById("checkout-form");
+  form.name.value = hold.name;
+  form.email.value = hold.email;
+  const note = document.getElementById("own-hold");
+  note.hidden = false;
+  note.textContent = `You have a hold on ${dateLabel(hold.date)}.${hold.deadline
+    ? ` Someone else has signed for it. Sign your contract by ${new Date(hold.deadline).toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "long", hour: "numeric", minute: "2-digit" })} Pacific to keep it.`
+    : " Sign your contract to make it yours."}`;
+}
+
+async function start() {
+  if (await openContractFromLink()) return;
+  const hold = await openHoldFromLink();
+  if (hold) await startFromHold(hold);
+}
+
+loadMonth().catch((error) => setStatus(calStatus, error.message, true)).then(start).catch((error) => setStatus(calStatus, error.message, true));

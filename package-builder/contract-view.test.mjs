@@ -55,3 +55,10 @@ test("the contract charges $1,000 for outside catering and offers no kitchen use
   assert.match(section, /may not use Stone House's on-site kitchen\. Kitchen use is not available for any fee\./);
   assert.doesNotMatch(body, /kitchen fee|vetting fee|\$2,000\.00/i);
 });
+
+test("the contract says how guest count and menu can change", () => {
+  const { summary } = contractHTML(contract());
+  assert.match(summary, /<h3>WHAT YOU CAN CHANGE AFTER SIGNING<\/h3>/);
+  assert.match(summary, /<li>Add guests: You can raise your guest count until 7 business days before/);
+  assert.match(summary, /<li>Change your menu: You can change your menu choices until 14 business days before/);
+});
