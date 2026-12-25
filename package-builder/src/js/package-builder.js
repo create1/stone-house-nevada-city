@@ -2,6 +2,7 @@ import { CHANGE_RULES, PRICING_PAGE, buildEstimate, formatUSD, hourLabel, isSatu
 import { readProposal } from "./proposal-link.js";
 import { openContractFromLink, openHoldFromLink, savedContractToken, showSigning } from "./signing.js";
 import { escapeHtml } from "./contract-view.js";
+import { startTracking, track } from "./tracking.js";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 // The add-ons page (data-step="4") is put away for now. Set to true to bring it back.
@@ -395,12 +396,6 @@ grid.addEventListener("click", (event) => {
   track("date_picked", { picked_date: item.date, date_status: item.state === "hold" ? "hold" : "open" });
 });
 
-/** The Google tag that Tag Manager loads reads commands in this form; a plain object push would not reach Analytics. */
-function track(name, params) {
-  window.dataLayer = window.dataLayer || [];
-  (function gtag() { window.dataLayer.push(arguments); })("event", name, { ...params, send_to: "G-6H210CVEHL" });
-}
-
 function setGuestCount(value) {
   const max = state.proteins.length && !state.menu ? PRICING_PAGE.venue.seatedMaximumGuests : PRICING_PAGE.venue.maximumGuests;
   document.getElementById("guest-count").max = String(max);
@@ -671,4 +666,4 @@ async function start() {
   if (hold) await startFromHold(hold);
 }
 
-loadMonth().catch((error) => setStatus(calStatus, error.message, true)).then(start).catch((error) => setStatus(calStatus, error.message, true));
+loadMonth().catch((error) => setStatus(calStatus, error.message, true)).then(start).catch((error) => setStatus(calStatus, error.message, true)).finally(startTracking);
