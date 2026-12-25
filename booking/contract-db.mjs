@@ -240,7 +240,8 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw fail("Enter a valid email.");
   const guests = pricedPerGuest(quote) ? quote.guestCount : null;
   if (guests !== null) {
-    if (!Number.isInteger(guests) || guests < 20 || guests > 300) throw fail("Guest count must be from 20 to 300.");
+    if (!Number.isInteger(guests) || guests < 20 || guests > PRICING_PAGE.venue.maximumGuests) throw fail("Guest count must be from 20 to 300.");
+    if (guests > quote.maximumGuests) throw fail(`Seated meals are limited to ${quote.maximumGuests} guests.`);
     if (isSaturday(date) && guests < PRICING_PAGE.venue.saturdayMinimumGuests) throw fail("Saturday needs at least 80 guests.");
   }
   const weekday = weekdayIndex(date);

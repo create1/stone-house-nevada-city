@@ -36,6 +36,9 @@ export const PRICING_PAGE = {
       image: "/assets/stone-house-nevada-city-penthouse-kitchen-suite.jpg",
     },
     saturdayMinimumGuests: 80,
+    maximumGuests: 300,
+    // Family style, buffet, and plated. A cocktail party is standing, so it is not limited by this.
+    seatedMaximumGuests: 150,
     // Whole hours on a 24-hour clock; 24 is midnight.
     hours: { included: 12, extraRate: 1000, start: 11, end: 23, starts: [10, 11, 12, 13, 14], ends: [20, 21, 22, 23, 24] },
     depositRate: 0.5,
@@ -339,6 +342,7 @@ export function buildEstimate(cart) {
   const salesTax = Math.round(Math.round((foodAndBeverage + serviceFee + taxableVenue) * 100) * (fees.salesTaxRate * 100) / 100) / 100;
   return {
     guestCount,
+    maximumGuests: proteins.length ? venue.seatedMaximumGuests : venue.maximumGuests,
     lines,
     venue: { cost: venueCost, name: venue.name },
     hours,
