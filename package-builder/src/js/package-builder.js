@@ -211,7 +211,7 @@ function photoCard(pick, item, price, unit, selected) {
       <span class="card-name">${item.name}</span>
       <span class="card-price">${price} <small>${unit}</small></span>
       ${item.description ? `<span class="card-text">${item.description}</span>` : ""}
-      ${item.includes ? includes(item.includes) : ""}
+      ${item.includes ? `<span class="card-includes">${includes(item.includes)}</span>` : ""}
     </span>
   </button>`;
 }
