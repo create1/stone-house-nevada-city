@@ -47,3 +47,11 @@ test("the key facts come from the contract itself", () => {
   assert.match(facts.total, /^\$7,\d{3}\.\d{2}$/);
   assert.match(facts.deposit, /^\$3,\d{3}\.\d{2}$/);
 });
+
+test("the contract charges $1,000 for outside catering and offers no kitchen use", () => {
+  const body = contract();
+  const section = body.slice(body.indexOf("10. Catering:"), body.indexOf("10A. Drop-Off"));
+  assert.match(section, /outside catering fee of \$1,000\.00/);
+  assert.match(section, /may not use Stone House's on-site kitchen\. Kitchen use is not available for any fee\./);
+  assert.doesNotMatch(body, /kitchen fee|vetting fee|\$2,000\.00/i);
+});
