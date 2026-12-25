@@ -19,8 +19,8 @@
   /* Light type on dark panels — stone gray, not white */
   --on-dark: #d0ccc6;
   --on-dark-soft: rgba(208, 204, 198, 0.72);
-  --serif: 'Cormorant Garamond', Georgia, serif;
-  --sans: 'Jost', -apple-system, sans-serif;
+  --serif: 'Montserrat', sans-serif;
+  --sans: 'Montserrat', -apple-system, sans-serif;
   --nav-h: 72px;
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
@@ -3662,3 +3662,8 @@ body:has(.lead-stage) {
 @media (max-width: 768px) {
   .lead-stage > .lead-stage-bg::before { background-position: center 30%; }
 }
+
+/* Montserrat is much wider than the fonts it replaces in this preview. */
+#nav .nav-link { font-size: 0.68rem; letter-spacing: 0.08em; }
+#nav .nav-wm { letter-spacing: 0.14em; }
+@media (min-width: 761px) { body.page-home .hero-copy .hero-h1 { font-size: clamp(2.1rem, 3.4vw, 3rem); } }

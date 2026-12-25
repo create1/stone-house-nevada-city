@@ -130,7 +130,7 @@ body.page-wedding-pricing footer .footer-bottom {
 }
 
 .wp-gate-panel h1 {
-  font-family: var(--serif, "Cormorant Garamond", Georgia, serif);
+  font-family: var(--serif, "Montserrat", sans-serif);
   font-weight: 300;
   font-size: clamp(1.75rem, 3.8vw, 2.5rem);
   letter-spacing: 0.02em;
@@ -155,7 +155,7 @@ body.page-wedding-pricing footer .footer-bottom {
 }
 
 .wp-form-wrap h2 {
-  font-family: var(--serif, "Cormorant Garamond", Georgia, serif);
+  font-family: var(--serif, "Montserrat", sans-serif);
   font-weight: 400;
   font-size: clamp(1.15rem, 2.2vw, 1.35rem);
   color: #faf7f2;
@@ -268,7 +268,7 @@ body.page-wedding-pricing footer .footer-bottom {
 }
 
 .wp-cover-brand {
-  font-family: "Jost", sans-serif;
+  font-family: "Montserrat", sans-serif;
   font-size: 12px;
   font-size: 4.4cqi;
   letter-spacing: 0.34em;
@@ -284,7 +284,7 @@ body.page-wedding-pricing footer .footer-bottom {
 }
 
 .wp-cover-title {
-  font-family: var(--serif, "Cormorant Garamond", Georgia, serif);
+  font-family: var(--serif, "Montserrat", sans-serif);
   font-weight: 300;
   font-size: 32px;
   font-size: 11.6cqi;
@@ -302,7 +302,7 @@ body.page-wedding-pricing footer .footer-bottom {
   padding-top: 12px;
   padding-top: 4.5cqi;
   border-top: 1px solid rgba(201, 168, 106, 0.45);
-  font-family: var(--serif, "Cormorant Garamond", Georgia, serif);
+  font-family: var(--serif, "Montserrat", sans-serif);
   font-style: italic;
   font-size: 15px;
   font-size: 5.6cqi;
@@ -447,7 +447,7 @@ body.page-fbw .lf-card {
 }
 
 .fbw-copy h1 {
-  font-family: var(--serif, "Cormorant Garamond", Georgia, serif);
+  font-family: var(--serif, "Montserrat", sans-serif);
   font-weight: 300;
   font-size: clamp(2rem, 4vw, 3.1rem);
   letter-spacing: 0.02em;
@@ -497,7 +497,7 @@ body.page-fbw .lf-card {
 
 .fbw-reviews p {
   margin: 0;
-  font-family: var(--serif, "Cormorant Garamond", Georgia, serif);
+  font-family: var(--serif, "Montserrat", sans-serif);
   font-size: clamp(1.15rem, 1.6vw, 1.4rem);
   font-weight: 400;
   line-height: 1.35;
@@ -506,7 +506,7 @@ body.page-fbw .lf-card {
 
 .fbw-reviews .fbw-by {
   margin-top: 10px;
-  font-family: var(--sans, "Jost", sans-serif);
+  font-family: var(--sans, "Montserrat", sans-serif);
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -528,7 +528,7 @@ body.page-fbw .lf-card {
 
 .fbw-looks h2,
 .fbw-close p {
-  font-family: var(--serif, "Cormorant Garamond", Georgia, serif);
+  font-family: var(--serif, "Montserrat", sans-serif);
   font-weight: 300;
   color: var(--on-dark, #d0ccc6);
 }

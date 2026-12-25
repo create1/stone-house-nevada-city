@@ -4,8 +4,8 @@
   --muted: rgba(208, 204, 198, 0.72);
   --gold: #c9a86a;
   --line: rgba(201, 168, 106, 0.28);
-  --serif: "Cormorant Garamond", Georgia, serif;
-  --sans: "Jost", -apple-system, sans-serif;
+  --serif: "Montserrat", sans-serif;
+  --sans: "Montserrat", -apple-system, sans-serif;
 }
 * { box-sizing: border-box; }
 body {

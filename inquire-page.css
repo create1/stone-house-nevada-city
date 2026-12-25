@@ -152,7 +152,7 @@ body.page-inquire footer .footer-bottom {
 }
 
 .iq-brand {
-  font-family: var(--serif, "Cormorant Garamond", Georgia, serif);
+  font-family: var(--serif, "Montserrat", sans-serif);
   font-size: clamp(1.35rem, 2.4vw, 1.75rem);
   font-weight: 400;
   letter-spacing: 0.28em;
@@ -217,7 +217,7 @@ body.page-inquire footer .footer-bottom {
   position: absolute;
   left: 18px;
   bottom: 16px;
-  font-family: var(--serif, "Cormorant Garamond", Georgia, serif);
+  font-family: var(--serif, "Montserrat", sans-serif);
   font-size: 1.05rem;
   letter-spacing: 0.08em;
   color: #faf7f2;
@@ -276,7 +276,7 @@ body.page-inquire footer .footer-bottom {
 }
 
 .iq-copy h1 {
-  font-family: var(--serif, "Cormorant Garamond", Georgia, serif);
+  font-family: var(--serif, "Montserrat", sans-serif);
   font-weight: 300;
   font-size: clamp(2.4rem, 6vw, 4.2rem);
   line-height: 1.05;
@@ -374,7 +374,7 @@ body.page-inquire footer .footer-bottom {
 }
 
 .iq-panel h2 {
-  font-family: var(--serif, "Cormorant Garamond", Georgia, serif);
+  font-family: var(--serif, "Montserrat", sans-serif);
   font-weight: 400;
   font-size: clamp(1.45rem, 2.4vw, 1.85rem);
   margin: 0 0 8px;
