@@ -1,3 +1,4 @@
+import { cardHolds } from "../booking/card-holds.mjs";
 import { handleAvailability } from "../booking/http.mjs";
 
 function send(res, result) {
@@ -18,5 +19,7 @@ export default async function handler(req, res) {
   const host = req.headers.host || "";
   const from = typeof req.query?.from === "string" ? req.query.from : "";
   const to = typeof req.query?.to === "string" ? req.query.to : "";
-  send(res, await handleAvailability({ host, from, to }));
+  const result = await handleAvailability({ host, from, to });
+  if (result.status === 200 && cardHolds()) result.body = JSON.stringify({ ...JSON.parse(result.body), cardHolds: true });
+  send(res, result);
 }

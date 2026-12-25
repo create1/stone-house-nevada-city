@@ -1,5 +1,7 @@
 /** Emails for the Book Now contract. Each one resolves to false when email is not configured or fails. */
 
+import { cardHolds } from "./card-holds.mjs";
+
 import { Resend } from "resend";
 import { formatUSD } from "../package-builder/src/js/pricing-page-data.js";
 
@@ -83,10 +85,10 @@ export function sendHoldRules({ email, name, date, url, ahead = false }) {
     <ul>
       <li>A hold is not a booking. The date is yours once you sign your contract and pay the deposit.</li>
       <li>Someone else can still sign a contract for the same date. If they do, we email you right away.</li>
-      <li>You then have <strong>24 hours from that email</strong> to sign your contract.</li>
+      <li>You then have <strong>24 hours from that email</strong> to sign your contract${cardHolds() ? " and pay the deposit" : ""}.</li>
       <li>If you don’t sign in time, your hold ends and the date goes to them.</li>
     </ul>
-    ${ahead ? "<p><strong>Another party has an earlier hold on this date.</strong> When you sign, they get 24 hours to sign theirs. If they don’t, the date is yours. You don’t pay anything until your date is confirmed.</p>" : "<p>You can sign any time to make the date yours.</p>"}
+    ${ahead ? `<p><strong>Another party has an earlier hold on this date.</strong> When you sign${cardHolds() ? " and reserve your card" : ""}, they get 24 hours to sign ${cardHolds() ? "and pay" : "theirs"}. If they don’t, the date is yours. ${cardHolds() ? "Your card is held, not charged, until your date is confirmed." : "You don’t pay anything until your date is confirmed."}</p>` : ""}
     ${button(url, "Sign your contract")}${privateLink}${signoff}`);
 }
 
@@ -101,22 +103,23 @@ export function sendHoldDeadline({ email, name, date, deadline, url }) {
 
 export function sendHoldEnded({ email, name, date }) {
   return toClient(email, `Your hold on ${longDate(date)} has ended`, `${greeting(name)}
-    <p>We didn’t receive your signed contract within 24 hours, so your hold on ${longDate(date)} has ended and the date has gone to the other party.</p>
+    <p>We didn’t receive your signed contract${cardHolds() ? " and deposit" : ""} within 24 hours, so your hold on ${longDate(date)} has ended and the date has gone to the other party.</p>
     <p>We’d love to find you another date. Reply to this email and we’ll help.</p>${signoff}`);
 }
 
 /** Sent when a signed party who was waiting gets the date. */
-export async function sendDateWon({ email, name, date, url, afterHold }) {
+export async function sendDateWon({ email, name, date, url, afterHold, charged, paid }) {
   const [sent] = await Promise.all([
-    toClient(email, `${longDate(date)} is yours: pay your deposit`, `${greeting(name)}
+    // A client who has already paid gets the booking confirmation instead.
+    paid || toClient(email, `${longDate(date)} is yours${charged ? "" : ": pay your deposit"}`, `${greeting(name)}
       <p>${afterHold ? "The other party didn’t sign in time" : "The other party’s hold has ended"}, so <strong>${longDate(date)}</strong> is confirmed for you.</p>
-      <p>Please pay your deposit within 72 hours to reserve it.</p>
-      ${button(url, "Pay your deposit")}${privateLink}${signoff}`),
+      <p>${charged ? "We are charging the deposit to the card you reserved. Nothing more to pay today." : "Please pay your deposit within 72 hours to reserve it."}</p>
+      ${button(url, charged ? "Open your booking" : "Pay your deposit")}${privateLink}${signoff}`),
     send({
       to: bookingsInbox(),
       reply_to: email,
       subject: `Date confirmed: ${name} — ${date}`,
-      html: `<p>The hold ahead of ${escapeHtml(name)} ended, so ${longDate(date)} is now booked for them. Their deposit is due within 72 hours.</p>
+      html: `<p>The hold ahead of ${escapeHtml(name)} ended, so ${longDate(date)} is now booked for them. ${paid ? "Their deposit is paid." : charged ? "Their reserved card is being charged." : "Their deposit is due within 72 hours."}</p>
         <p>${escapeHtml(email)}</p>`,
     }),
   ]);
@@ -147,20 +150,35 @@ export function sendDetails({ name, email, date, summary, url }) {
   });
 }
 
+export function sendCardFailed({ eventId, date }) {
+  return send({
+    to: bookingsInbox(),
+    subject: `Card charge failed: ${date}`,
+    html: `<p>The reserved deposit for event ${escapeHtml(String(eventId))} on ${longDate(date)} could not be charged. Contact the client for payment.</p>`,
+  });
+}
+
 function aheadNote(party) {
   const who = `${escapeHtml(party.name || "A party with no name")}${party.email ? ` (${escapeHtml(party.email)})` : ""}`;
-  if (party.sent) return `<li>${who}: emailed. They have 24 hours to sign, then their hold ends by itself.</li>`;
+  if (party.sent) return `<li>${who}: emailed. They have 24 hours to sign${cardHolds() ? " and pay" : ""}, then their hold ends by itself.</li>`;
   if (!party.live) return `<li>${who}: <strong>not contacted.</strong> This is a preview, so real leads are left alone.</li>`;
   return `<li>${who}: <strong>please contact them.</strong> ${party.email ? "The email could not be sent automatically" : "There is no email on file"}, so their hold stays until you end it.</li>`;
 }
 
 /** Sends the client their signed copy and tells bookings. Returns whether the client's copy went out. */
 export async function sendSignedCopies(contract, url, ahead = []) {
-  const next = contract.dateOnHold
-    ? `<p>Another party has a hold on this date. ${contract.holdDeadline
-      ? `They have until ${pacificTime(contract.holdDeadline)} to sign.`
-      : "They have 24 hours to sign once we reach them."} If they don’t, the date is yours and we’ll email you. You don’t pay anything until your date is confirmed.</p>`
-    : `<p>Next: pay the ${formatUSD(contract.deposit)} deposit. The date is not reserved until the deposit is received.</p>`;
+  const waitingFor = cardHolds() ? "sign and pay" : "sign";
+  const theirs = contract.holdDeadline
+    ? `They have until ${pacificTime(contract.holdDeadline)} to ${waitingFor}.`
+    : `They have 24 hours to ${waitingFor} once we reach them.`;
+  let next = `<p>Next: pay the ${formatUSD(contract.deposit)} deposit. The date is not reserved until the deposit is received.</p>`;
+  if (contract.dateOnHold) {
+    next = cardHolds()
+      ? `<p>Another party has a hold on this date. Next, reserve the ${formatUSD(contract.deposit)} deposit on your card from your contract page. It is not charged unless the date is yours. Their 24 hours start once your card is reserved.</p>`
+      : `<p>Another party has a hold on this date. ${theirs} If they don’t, the date is yours and we’ll email you. You don’t pay anything until your date is confirmed.</p>`;
+  } else if (contract.mustPay) {
+    next = `<p>Someone else is waiting for this date. Sign and pay the ${formatUSD(contract.deposit)} deposit ${contract.payDeadline ? `by ${pacificTime(contract.payDeadline)}` : "within 24 hours"} to keep it.</p>`;
+  }
   const [clientSent] = await Promise.all([
     contract.email ? send({
       to: [contract.email],

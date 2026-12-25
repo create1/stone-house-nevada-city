@@ -55,6 +55,10 @@ function phaseOf(contract) {
 function leadFor(contract, phase) {
   if (phase === "taken") return "Another party has booked this date, so nothing is due. Email bookings@stonehouse.io to choose another date.";
   if (phase === "paid") return "Your date is reserved. Tell us about your day when you’re ready.";
+  if (contract.cardReserved) return "Your card is reserved, not charged. We’ll charge it only if the date is yours.";
+  if (phase === "signed" && contract.reserveCard) return "One step left. Reserve the deposit on your card. It is not charged unless the date is yours.";
+  if (contract.mustPay) return "Someone else is waiting for this date. Sign and pay the deposit to keep it.";
+  if (contract.dateOnHold && contract.cardHolds) return "Read it, then sign at the bottom. Your card is held, not charged, until your date is confirmed.";
   if (phase === "signed") return contract.dateOnHold ? "You don’t pay anything until your date is confirmed." : "One step left. Pay the deposit to reserve your date.";
   return contract.dateOnHold ? "Read it, then sign at the bottom. You don’t pay anything today." : "Read it, then sign at the bottom. The deposit comes after you sign.";
 }
@@ -72,7 +76,7 @@ function render() {
   const isSigned = contract.contractStatus === "signed";
 
   const step = { sign: 1, signed: 2, paid: 3, taken: 0 }[phase];
-  $("sign-steps").innerHTML = ["Read and sign", contract.dateOnHold ? "Date confirmed" : "Pay the deposit", "Date reserved"]
+  $("sign-steps").innerHTML = ["Read and sign", contract.dateOnHold ? (contract.cardHolds ? "Reserve your card" : "Date confirmed") : "Pay the deposit", "Date reserved"]
     .map((label, index) => `<li class="${index + 1 < step || phase === "paid" ? "done" : index + 1 === step ? "active" : ""}"${index + 1 === step ? ' aria-current="step"' : ""}>${label}</li>`)
     .join("");
   $("sign-steps").hidden = phase === "taken";
@@ -92,12 +96,16 @@ function render() {
   }));
 
   const hold = $("sign-hold");
-  hold.hidden = !contract.dateOnHold;
-  hold.textContent = contract.holdDeadline
-    ? `Another party has a hold on this date. They have until ${pacific(contract.holdDeadline, DAY_TIME)} Pacific to sign their contract. If they don’t sign, the date is yours.`
+  hold.hidden = !contract.dateOnHold && !contract.mustPay;
+  const theirs = contract.cardHolds ? "sign and pay" : "sign their contract";
+  const clock = contract.cardHolds ? "After you sign and reserve your card" : "After you sign";
+  hold.textContent = contract.mustPay
+    ? `Sign and pay the deposit ${contract.payDeadline ? `by ${pacific(contract.payDeadline, DAY_TIME)} Pacific` : "within 24 hours"} to keep this date.`
+    : contract.holdDeadline
+    ? `Another party has a hold on this date. They have until ${pacific(contract.holdDeadline, DAY_TIME)} Pacific to ${theirs}. If they don’t, the date is yours.`
     : contract.contractStatus === "signed"
-      ? "Another party has a hold on this date. Once we reach them, they have 24 hours to sign their contract. If they don’t sign, the date is yours."
-      : "Another party has a hold on this date. After you sign, they have 24 hours to sign theirs. If they don’t sign, the date is yours.";
+      ? `Another party has a hold on this date. ${contract.reserveCard ? "Once your card is reserved and we reach them" : "Once we reach them"}, they have 24 hours to ${theirs}. If they don’t, the date is yours.`
+      : `Another party has a hold on this date. ${clock}, they have 24 hours to ${contract.cardHolds ? "sign and pay" : "sign theirs"}. If they don’t, the date is yours.`;
 
   $("paper-summary").innerHTML = doc.summary;
   $("paper-terms").innerHTML = doc.terms;
@@ -113,17 +121,21 @@ function render() {
     next.replaceChildren();
     if (phase === "signed") {
       const note = document.createElement("p");
-      note.textContent = contract.dateOnHold
+      note.textContent = contract.cardReserved
+        ? `Your ${facts.deposit} deposit is reserved on your card. We’ll email you as soon as the date is decided.`
+        : contract.reserveCard
+          ? `Reserve your ${facts.deposit} deposit to start the other party’s 24 hours. Cards only. It is not charged unless the date is yours.`
+          : contract.dateOnHold
         ? `We’ll email you as soon as the date is yours. Your ${facts.deposit} deposit is due then.`
         : `Your ${facts.deposit} deposit is due within 72 hours. The date is not reserved until we receive it. After you pay, come back to this page to tell us about your day.`;
       next.append(note);
     }
   }
   const pay = $("payment-link");
-  pay.hidden = !contract.paymentPortalUrl;
+  pay.hidden = !contract.paymentPortalUrl || (contract.reserveCard && contract.contractStatus !== "signed");
   if (contract.paymentPortalUrl) {
     pay.href = contract.paymentPortalUrl;
-    pay.textContent = `Pay the ${facts.deposit} deposit`;
+    pay.textContent = contract.reserveCard ? `Reserve ${facts.deposit} on your card` : `Pay the ${facts.deposit} deposit`;
   }
   renderDetails();
 }
