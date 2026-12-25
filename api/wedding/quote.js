@@ -4,7 +4,7 @@
  */
 
 import { Resend } from 'resend';
-import { bookingApiAllowed } from '../../booking/availability.mjs';
+import { quoteApiAllowed } from '../../booking/availability.mjs';
 
 const PROTEIN_NAMES = {
   vegetarian: 'Vegetarian',
@@ -50,6 +50,45 @@ const VENUE_NAMES = {
   premiumEventCap: 'Full Building Buyout',
 };
 
+const CRM_URL = process.env.CRM_LEAD_INTAKE_URL || 'https://crm.stonehouse.io/api/webhooks/lead-intake';
+
+/** Puts the quote on the lead, which ends any follow-up drip and asks staff to respond. */
+async function reportToCrm({ cart, contact, quoteNumber, grandTotal, eventDate }) {
+  // Preview and local test quotes stay out of the live CRM.
+  if (process.env.VERCEL_ENV !== 'production') return;
+  const secret = process.env.CRM_LEAD_INTAKE_SECRET || process.env.LEAD_INTAKE_SECRET;
+  const message = String(contact.message || '').trim();
+  const response = await fetch(CRM_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(secret ? { Authorization: `Bearer ${secret}` } : {}),
+    },
+    body: JSON.stringify({
+      attributionSource: 'package-builder',
+      name: contact.name,
+      email: contact.email,
+      phone: contact.phone,
+      eventDate: cart?.venue?.date || '',
+      reference: quoteNumber,
+      notes: `Submitted custom quote ${quoteNumber}: ${fmt(grandTotal)}, ${eventDate}.${message ? ` "${message}"` : ''}`,
+    }),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) throw new Error(`CRM returned ${response.status}`);
+}
+
+function escapeStrings(value) {
+  if (typeof value === 'string') {
+    return value.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  }
+  if (Array.isArray(value)) return value.map(escapeStrings);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, escapeStrings(item)]));
+  }
+  return value;
+}
+
 function formatEventDate(value) {
   const iso = String(value || '').slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return 'Not selected';
@@ -65,7 +104,7 @@ function fmt(n) {
 
 export default async function handler(req, res) {
   const host = req.headers.host || '';
-  if (!bookingApiAllowed(host)) {
+  if (!quoteApiAllowed(host)) {
     return res.status(404).json({ error: 'Not found.' });
   }
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -100,13 +139,20 @@ export default async function handler(req, res) {
 
     const fromAddress = process.env.FROM_EMAIL
       ? `Stone House Events <${process.env.FROM_EMAIL}>`
-      : 'Stone House Events <onboarding@resend.dev>';
+      : process.env.RESEND_FROM_EMAIL || 'Stone House <admin@stonehouse.io>';
 
     const adminEmails = process.env.ADMIN_EMAILS
       ? process.env.ADMIN_EMAILS.split(',').map(e => e.trim())
       : ['bookings@stonehouse.io'];
 
-    const emailArgs = { cart, quote, contact, quoteNumber, eventDate, grandTotal };
+    const emailArgs = {
+      cart: escapeStrings(cart),
+      quote: escapeStrings(quote),
+      contact: escapeStrings(contact),
+      quoteNumber,
+      eventDate,
+      grandTotal,
+    };
 
     const adminResult = await resend.emails.send({
       from:     fromAddress,
@@ -120,6 +166,9 @@ export default async function handler(req, res) {
       console.error('Admin email error:', JSON.stringify(adminResult.error));
       return res.status(500).json({ error: `Email failed: ${adminResult.error.message || JSON.stringify(adminResult.error)}` });
     }
+
+    await reportToCrm({ cart, contact, quoteNumber, grandTotal, eventDate })
+      .catch(err => console.error('CRM quote report error:', err.message));
 
     await resend.emails.send({
       from:    fromAddress,

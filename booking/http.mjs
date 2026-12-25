@@ -1,4 +1,4 @@
-import { bookingApiAllowed } from "./availability.mjs";
+import { bookingApiAllowed, quoteApiAllowed } from "./availability.mjs";
 import { readAvailability, writeBooking } from "./venue-db.mjs";
 
 function json(status, body) {
@@ -13,7 +13,7 @@ function json(status, body) {
 }
 
 export async function handleAvailability({ host, from, to }) {
-  if (!bookingApiAllowed(host)) {
+  if (!quoteApiAllowed(host)) {
     return json(404, { error: "Not found." });
   }
   try {

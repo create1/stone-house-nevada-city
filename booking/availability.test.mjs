@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   blockedDatesFromEvents,
+  bookingApiAllowed,
   buildAvailabilityFeed,
   dateState,
   occupancyFromEvents,
   priceForDate,
+  quoteApiAllowed,
   validateBooking,
 } from "./availability.mjs";
 
@@ -137,4 +139,11 @@ test("a valid Thursday booking keeps the weekday price", () => {
   assert.equal(result.ok, true);
   assert.equal(result.booking.price, 6500);
   assert.equal(result.booking.regularPrice, 6500);
+});
+
+test("the live site serves dates and quotes but not booking writes", () => {
+  assert.equal(quoteApiAllowed("stonehouse.io"), true);
+  assert.equal(quoteApiAllowed("www.stonehouse.io"), true);
+  assert.equal(quoteApiAllowed("evil-stonehouse.io"), false);
+  assert.equal(bookingApiAllowed("www.stonehouse.io"), false);
 });
