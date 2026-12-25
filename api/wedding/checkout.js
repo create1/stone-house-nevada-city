@@ -9,11 +9,13 @@ import { openBookNowContract, publicContract } from "../../booking/contract-db.m
 import { contractHandler } from "../../booking/contract-http.mjs";
 import { sendContractLink, sendContractOpened } from "../../booking/contract-mail.mjs";
 import { contractUrl, sendOwnHoldLink, sendRules } from "../../booking/hold-line.mjs";
+import { bookNowNote, recordLead } from "../../booking/lead-record.mjs";
 
 const ASK = "Email bookings@stonehouse.io for your private link.";
 
 export default contractHandler(bookingApiAllowed, "Could not open the contract. Please contact bookings@stonehouse.io", async ({ cart, contact, contractToken, holdToken }, host) => {
   const opened = await openBookNowContract({ cart, contact, contractToken, holdToken });
+  await recordLead({ eventId: opened.contract?.eventId, ...bookNowNote("went to checkout", { cart, contact }) });
   if (opened.emailLinkTo) {
     const { email, date, contractToken: token } = opened.emailLinkTo;
     const sent = await sendContractLink({ email, date, url: contractUrl(host, token) });

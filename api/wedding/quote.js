@@ -8,6 +8,7 @@ import { availabilityApiAllowed } from '../../booking/availability.mjs';
 import { escapeHtml, senderAddress } from '../../booking/contract-mail.mjs';
 import { pricedPerGuest } from '../../booking/contract-db.mjs';
 import { siteUrl } from '../../booking/hold-line.mjs';
+import { bookNowNote, recordLead } from '../../booking/lead-record.mjs';
 import { buildEstimate, CHANGE_RULES, formatUSD, isSaturday, PRICING_PAGE } from '../../package-builder/src/js/pricing-page-data.js';
 import { proposalHash } from '../../package-builder/src/js/proposal-link.js';
 
@@ -111,6 +112,10 @@ export async function handleWeddingRequest(req, res, kind) {
     if (pricedPerGuest(quote) && quote.guestCount > quote.maximumGuests) {
       return res.status(400).json({ error: `Seated meals are limited to ${quote.maximumGuests} guests.` });
     }
+
+    const title = kind === 'checkout' ? 'checkout requested' : 'proposal saved (date not reserved)';
+    const proposal = kind === 'checkout' ? '' : siteUrl(host, proposalHash({ cart, contact }));
+    await recordLead(bookNowNote(title, { cart, contact, link: proposal }));
 
     if (!process.env.RESEND_API_KEY) {
       console.error('RESEND_API_KEY is not set');
