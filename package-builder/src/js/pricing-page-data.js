@@ -243,7 +243,7 @@ export const SMALL_PACKAGES = [
     minGuests: 2,
     hours: 1,
     maxHours: 1,
-    windowDays: 60,
+    windowDays: 90,
     price: 1800,
     summary: "2 guests · 1 hour · ceremony and champagne toast",
   },
