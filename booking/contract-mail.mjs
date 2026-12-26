@@ -63,7 +63,7 @@ export function sendContractOpened({ contact, date, deposit, ahead }) {
     html: `<p>${escapeHtml(contact.name)} opened a Book Now contract for ${longDate(date)}. The date is on hold for them.</p>
       <p>Contract deposit ${formatUSD(Number(deposit))}. The date is not reserved until the contract is signed and the deposit is paid.</p>
       ${ahead ? "<p>Another party already has a hold on this date. Their 24 hours start if this contract is signed.</p>" : ""}
-      <p>${escapeHtml(contact.email)}</p>`,
+      <p>${escapeHtml(contact.email)}${contact.phone ? `<br>${escapeHtml(contact.phone)}` : ""}</p>`,
   });
 }
 

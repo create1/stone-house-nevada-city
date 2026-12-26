@@ -224,6 +224,10 @@ body.page-book-now footer .footer-bottom { border-top-color: rgba(154, 125, 66, 
 .folds :is(th, td) { padding: 8px 10px 8px 0; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(154, 125, 66, 0.2); }
 .folds th { font-weight: 500; }
 .folds thead th { color: var(--gll); }
+.beer-types { display: grid; gap: 8px; margin: 0 0 12px; }
+.beer-types div { display: grid; gap: 2px; }
+.beer-types dt { font-weight: 500; color: #faf7f2; }
+.beer-types dd { margin: 0; color: var(--soft); }
 
 /* Estimate */
 .quote-panel { position: sticky; top: calc(var(--nav-h) + 20px); max-height: calc(100vh - var(--nav-h) - 40px); overflow: auto; background: rgba(20, 17, 14, 0.92); border: 1px solid var(--line); padding: 22px 20px; }

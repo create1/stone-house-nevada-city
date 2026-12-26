@@ -137,6 +137,9 @@ function renderDetails() {
     for (const [key, value] of Object.entries(current.details || {})) {
       if (detailsForm.elements[key]) detailsForm.elements[key].value = value;
     }
+    if (!detailsForm.phone.value) {
+      detailsForm.phone.value = current.phone || document.getElementById("checkout-form")?.phone?.value || "";
+    }
   }
   detailsForm.hidden = !open;
 }

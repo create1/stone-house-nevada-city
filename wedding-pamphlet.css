@@ -420,24 +420,6 @@ body.page-wedding-pamphlet.pm-over-hero #nav::before {
   color: #1a1714;
 }
 
-.pm-quote {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 24px;
-  margin: 36px 0 0;
-  padding: 22px 24px;
-  border: 1px solid var(--pm-gold);
-  background: rgba(14, 12, 10, 0.35);
-}
-
-.pm-quote p {
-  margin: 0;
-  max-width: 36rem;
-  color: var(--pm-head);
-}
-
 /* ── Sections ── */
 .pm-spread,
 .pm-spaces,
@@ -967,14 +949,16 @@ body.page-wedding-pamphlet.pm-over-hero #nav::before {
   column-gap: 40px;
 }
 
+/* Wine columns pair two bottles, so the rows line up. The beer lists
+   have four pours each and must keep their own row heights. */
 @supports (grid-template-rows: subgrid) {
-  .pm-wine-cols > div {
+  .pm-wine .pm-wine-cols > div {
     display: grid;
     grid-row: span 3;
     grid-template-rows: subgrid;
   }
 
-  .pm-wine-cols .pm-wines {
+  .pm-wine .pm-wine-cols .pm-wines {
     display: grid;
     grid-row: span 2;
     grid-template-rows: subgrid;

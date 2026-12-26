@@ -61,10 +61,10 @@ The website also sends the lead straight to the Command Center CRM. The CRM then
 
 ## Schedule a call and Book a tour
 
-These are the live booking pages. Both were checked on December 6, 2026: Schedule a call opens **Stone House Call**, and Book a tour opens **Stone House Tour**.
+These are the live booking pages. They are pages on stonehouse.io with times from Cal.com: Schedule a call opens **Stone House Call**, and Book a tour opens **Stone House Tour**.
 
-- Schedule a call: https://calendar.google.com/calendar/appointments/schedules/AcZssZ1K2koMgdAlGvNUPMGVEuxD6PS-a9wBPd7lmfz5pkyDuP-VUDh-hlI39Y0gHko0G_-HgJO0udsL
-- Book a tour: https://calendar.google.com/calendar/appointments/schedules/AcZssZ1hlWtyqdPilSrP1nshTen3vieADnQSbm-V9OMZP4G-wDATPK7rWNJ0uNoRwUocwd8UbsxMeLk4
+- Schedule a call: https://www.stonehouse.io/call
+- Book a tour: https://www.stonehouse.io/tour
 
 Use these exact addresses in any email or follow-up you write by hand. If a guest says a button does nothing, open the address yourself. The page title should be Stone House Call or Stone House Tour, and the calendar should offer appointment times.
 
@@ -95,6 +95,6 @@ When you already have their email and they have submitted a form, forward the pr
 | The rates page, or “Get the Wedding Pricing Pamphlet” | They do not have access yet | Have them submit the wedding or private-events form |
 | Full wedding pricing, with packages and the calculator | The form or the email link worked | Nothing else is required |
 | Email arrived with no pricing button | The pricing email failed | Ask them to submit the form once more, and tell bookings@stonehouse.io |
-| Schedule a call or Book a tour shows an error instead of times | The Google appointment page is down | Use the addresses in this SOP and, if those fail, offer (530) 265-5050 |
+| Schedule a call or Book a tour shows an error instead of times | The Cal.com calendar did not load | Use the addresses in this SOP and, if those fail, offer (530) 265-5050 |
 
 Bookings: bookings@stonehouse.io · (530) 265-5050 · 107 Sacramento Street, Nevada City.

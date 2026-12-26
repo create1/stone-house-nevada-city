@@ -1,0 +1,66 @@
+.tour {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 40px 24px 72px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-template-areas:
+    'head head'
+    'details booking';
+  gap: 32px 40px;
+  align-items: start;
+}
+
+#float-cta { display: none; }
+
+.tour-head { grid-area: head; text-align: center; }
+.tour-head h1 {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(36px, 5vw, 56px);
+  line-height: 1.1;
+  margin: 6px 0 8px;
+}
+.tour-eyebrow {
+  color: var(--gll);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.tour-booking { grid-area: booking; min-width: 0; }
+#booking-calendar { min-height: 560px; width: 100%; }
+.tour-fallback { margin-top: 12px; font-size: 14px; text-align: center; }
+
+.tour-details { grid-area: details; }
+.tour-details img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.tour-details h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 24px;
+  margin: 24px 0 6px;
+}
+.tour-details ul { padding-left: 18px; }
+.tour-details li,
+.tour-details p { line-height: 1.7; }
+
+.tour a,
+.page-tour .footer-copy a { color: var(--gll); }
+
+@media (max-width: 900px) {
+  .tour {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'head'
+      'booking'
+      'details';
+    padding: 24px 14px 56px;
+    gap: 24px;
+  }
+}

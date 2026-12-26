@@ -76,7 +76,7 @@ export async function loadBookNowContract(token) {
   const found = await pool.query(
     `select c.event_id, c.status, c.body, c.portal_token, c.signed_at, c.signed_by_name,
             to_char(c.event_date, 'YYYY-MM-DD') as event_day, e.status as event_status, e.lead_id,
-            lp.email, lp.name, i.total as deposit, i.status as invoice_status, i.portal_token as invoice_token,
+            lp.email, lp.name, lp.phone, i.total as deposit, i.status as invoice_status, i.portal_token as invoice_token,
             d.details
        from contracts c
        join events e on e.id = c.event_id and e.archived_at is null and e.status <> 'cancelled'
@@ -107,6 +107,7 @@ export async function loadBookNowContract(token) {
     date: row.event_day,
     email: row.email || "",
     name: row.name || "",
+    phone: row.phone || "",
     eventId: String(row.event_id),
     eventStatus: row.event_status,
     deposit: Number(row.deposit) || 0,
@@ -226,7 +227,7 @@ async function replaceProposalLines(client, proposalId, lines) {
 /**
  * Starts a contract, or updates the client's own unsigned one. Knowing someone's email and date is not
  * enough to open their contract or take their place in line: without a private token, `emailLinkTo` or
- * `emailHoldTo` is returned for the caller to email. A name and an email are all a client has to give.
+ * `emailHoldTo` is returned for the caller to email. A name, an email, and a phone number are what a client has to give.
  */
 export async function openBookNowContract({ cart, contact, contractToken: ownToken, holdToken }) {
   const quote = buildEstimate(cart);
@@ -234,10 +235,12 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
   const date = String(cart?.venue?.date || "").slice(0, 10);
   const name = String(contact?.name || "").trim().slice(0, 120);
   const email = String(contact?.email || "").trim().slice(0, 180);
+  const phone = String(contact?.phone || "").trim().slice(0, 40);
   if (!isISODate(date)) throw fail("Choose a date first.");
   if (date < pacificToday()) throw fail("That date has already passed.");
   if (name.length < 2) throw fail("Enter your name.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw fail("Enter a valid email.");
+  if (phone.replace(/\D/g, "").length < 10) throw fail("Enter a phone number.");
   const guests = pricedPerGuest(quote) ? quote.guestCount : null;
   if (guests !== null) {
     if (!Number.isInteger(guests) || guests < 20 || guests > PRICING_PAGE.venue.maximumGuests) throw fail("Guest count must be from 20 to 300.");
@@ -300,6 +303,7 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
       eventName: name,
       clientName: name,
       email,
+      phone,
       eventDate: date,
       startsAt: new Date(startsAt).toISOString(),
       endsAt: new Date(new Date(endsAt).getTime() + (toMidnight ? 60000 : 0)).toISOString(),
@@ -371,6 +375,7 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
         [name, names.first, names.last],
       );
       await client.query(`insert into person_emails (person_id, email) values ($1, $2)`, [person.rows[0].id, email]);
+      await client.query(`insert into person_phones (person_id, phone) values ($1, $2)`, [person.rows[0].id, phone]);
       if (!lead) {
         // Command Center allows one active client profile per email, so a returning client keeps theirs.
         let contactRow = await client.query(
@@ -379,19 +384,19 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
         );
         if (!contactRow.rows[0]) {
           contactRow = await client.query(
-            `insert into client_profiles (display_name, first_name, last_name, email, role, kind)
-             values ($1, $2, $3, $4, 'client', 'client') returning id`,
-            [name, names.first, names.last, email],
+            `insert into client_profiles (display_name, first_name, last_name, email, phone, role, kind)
+             values ($1, $2, $3, $4, $5, 'client', 'client') returning id`,
+            [name, names.first, names.last, email, phone],
           );
         }
         const added = await client.query(
           `insert into lead_profiles (
-             name, email, event_date, event_type, guest_count, stage, lead_source,
+             name, email, phone, event_date, event_type, guest_count, stage, lead_source,
              lane, contract_signed, notes, primary_contact_id
-           ) values ($1, $2, $3::date, 'Wedding', $4, 'New Inquiry', 'Website Book Now',
-             'wedding', false, 'Book Now contract started. Date is on hold until the contract is signed.', $5)
+           ) values ($1, $2, $3, $4::date, 'Wedding', $5, 'New Inquiry', 'Website Book Now',
+             'wedding', false, 'Book Now contract started. Date is on hold until the contract is signed.', $6)
            returning id::text as id, primary_contact_id`,
-          [name, email, date, guests, contactRow.rows[0].id],
+          [name, email, phone, date, guests, contactRow.rows[0].id],
         );
         lead = added.rows[0];
       }

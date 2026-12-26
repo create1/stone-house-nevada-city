@@ -67,7 +67,11 @@
     if (hero && contact) {
       const pastHero = hero.getBoundingClientRect().bottom < 0;
       const atContact = contact.getBoundingClientRect().top < window.innerHeight * 0.85;
-      body.classList.toggle('pm-float-on', pastHero && !atContact);
+      const quoteOnScreen = Array.from(document.querySelectorAll('.pm-quote-cta')).some((el) => {
+        const box = el.getBoundingClientRect();
+        return box.bottom > 72 && box.top < window.innerHeight - 12;
+      });
+      body.classList.toggle('pm-float-on', pastHero && !atContact && !quoteOnScreen);
     }
   }
 
