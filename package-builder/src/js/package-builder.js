@@ -810,8 +810,11 @@ const pacific = new Intl.DateTimeFormat("en-CA", {
   year: "numeric",
   month: "2-digit",
 }).format(new Date());
-state.year = Number(pacific.slice(0, 4));
-state.month = Number(pacific.slice(5, 7)) - 1;
+// The calendar opens on the season being booked, or on this month once that has passed.
+const OPENING_MONTH = "2027-06";
+const [, opening] = [pacific.slice(0, 7), OPENING_MONTH].sort();
+state.year = Number(opening.slice(0, 4));
+state.month = Number(opening.slice(5, 7)) - 1;
 
 renderSteps();
 renderCatering();
