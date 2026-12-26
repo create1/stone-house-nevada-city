@@ -139,13 +139,6 @@ const PAGE_META = {
     pageName: "Privacy Policy",
     url: "/privacy",
   },
-  "library.html": {
-    title: "Planning Library — Stone House Nevada City",
-    desc: "Guides, floor plans, menus, vendor lists, and planning resources for Stone House Nevada City weddings and private buyout events for couples.",
-    schema: "webpage",
-    pageName: "Library",
-    url: "/library",
-  },
   "faq.html": {
     title: "Wedding Venue FAQ — Stone House Nevada City",
     desc: "Answers on venue hire, catering, bar packages, deposits, capacities, and policies at Stone House Nevada City for weddings and private events.",
@@ -704,16 +697,6 @@ function processFile(file) {
       /(<h2 class="faq-cat"[^>]*>[\s\S]*?)<\/h3>/g,
       "$1</h2>"
     );
-  }
-
-  // Library: first res-cat-title as h2
-  if (rel === "library.html") {
-    if (!/<h2[\s>]/i.test(html)) {
-      html = html.replace(
-        '<h3 class="res-cat-title"><span class="res-cat-dot" aria-hidden="true"></span>Spaces &amp; Venue</h3>',
-        '<h2 class="res-cat-title"><span class="res-cat-dot" aria-hidden="true"></span>Spaces &amp; Venue</h2>'
-      );
-    }
   }
 
   // Vendors: add visually hidden h2 if none
