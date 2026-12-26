@@ -1,4 +1,4 @@
-import { CHANGE_RULES, PRICING_PAGE, addOnCount, buildEstimate, formatUSD, hourLabel, isSaturday, packageQuantities, packageStart, rentalHours, smallPackagePrice, smallPackagesFor, venueRateForISO } from "./pricing-page-data.js";
+import { CHANGE_RULES, HOURLY_NOT_INCLUDED, PRICING_PAGE, addOnCount, buildEstimate, formatUSD, hourLabel, isSaturday, packageQuantities, packageStart, rentalHours, smallPackagePrice, smallPackagesFor, venueRateForISO } from "./pricing-page-data.js";
 import { readProposal } from "./proposal-link.js";
 import { openContractFromLink, openHoldFromLink, saveToken, savedContractToken, showSigning } from "./signing.js";
 import { escapeHtml } from "./contract-view.js";
@@ -131,7 +131,8 @@ function renderSummary() {
     lines.innerHTML = `<p class="quote-empty">Choose a date to see the venue price and running total.</p>`;
     return;
   }
-  lines.innerHTML = lineRows(quote) + minimumPlaceholders(quote);
+  lines.innerHTML = lineRows(quote) + minimumPlaceholders(quote)
+    + (quote.hourly ? `<p class="fine">${HOURLY_NOT_INCLUDED}</p>` : "");
 }
 
 /** On the catering and bar pages, holds a spot in the estimate for what is not chosen yet. Not added to the total. */
@@ -236,7 +237,7 @@ function renderPackageSliders() {
   }
   const { extraRate } = PRICING_PAGE.venue.hours;
   const who = pkg.minGuests > 30 ? `For more than ${pkg.minGuests - 1} guests.` : `Up to ${pkg.guests} guests.`;
-  document.getElementById("package-sliders-note").textContent = `${who} ${whole(extraRate)} an hour, ${pkg.hours} hours or more. Add catering and bar next: food has a ${whole(PRICING_PAGE.catering.foodMinimum)} minimum and the bar ${whole(PRICING_PAGE.beverages.barMinimum)}.`;
+  document.getElementById("package-sliders-note").textContent = `${who} ${whole(extraRate)} an hour, ${pkg.hours} hours or more. Add catering and bar next: food has a ${whole(PRICING_PAGE.catering.foodMinimum)} minimum and the bar ${whole(PRICING_PAGE.beverages.barMinimum)}. ${HOURLY_NOT_INCLUDED}`;
 }
 
 for (const id of ["package-guests", "package-hours"]) {
@@ -503,6 +504,7 @@ function renderReview() {
   document.getElementById("review-list").innerHTML = `
     <div class="quote-line"><span>${eventLabel(quote)}<small>${quote.hours.label}</small>${isSaturday(state.selected.date) ? `<small>Saturday minimum: ${PRICING_PAGE.venue.saturdayMinimumGuests} guests</small>` : ""}</span></div>
     ${lineRows(quote)}
+    ${quote.hourly ? `<p class="fine">${HOURLY_NOT_INCLUDED}</p>` : ""}
     <div class="quote-line is-total"><span>Estimated total</span><span>${money(quote.totals.grandTotal)}</span></div>
     <div class="quote-line"><span>${onHold() ? "Deposit due once your date is confirmed" : "Deposit due after signing"}<small>50% of the quote before tax</small></span><span>${money(quote.deposit)}</span></div>`;
 }
