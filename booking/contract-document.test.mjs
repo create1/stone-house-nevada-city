@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildEstimate } from "../package-builder/src/js/pricing-page-data.js";
 import { contractLines } from "./contract-db.mjs";
-import { buildVenueContract, CONTRACT_SALES_TAX_RATE, CONTRACT_SERVICE_FEE_RATE } from "./contract-document.mjs";
+import { buildVenueContract, HOURLY_CONTRACT_NOTICE, CONTRACT_SALES_TAX_RATE, CONTRACT_SERVICE_FEE_RATE } from "./contract-document.mjs";
 
 test("the Venue Marketing contract uses its terms and a 50% deposit before tax", () => {
   const built = buildVenueContract({
@@ -58,4 +58,10 @@ test("the contract total matches the Book Now estimate", () => {
     assert.equal(built.grandCents, Math.round(quote.totals.grandTotal * 100));
     assert.equal(built.depositCents, Math.round(quote.deposit * 100));
   }
+});
+
+test("an hourly contract says the coordinator and AV technician are not included", () => {
+  const input = { eventName: "A", clientName: "A", eventDate: "2027-02-01", venue: "Stone House", eventType: "Wedding", lines: [], serviceFeeRate: 22, salesTaxRate: 8.875 };
+  assert.match(buildVenueContract({ ...input, notice: HOURLY_CONTRACT_NOTICE }).body, /does not include a day-of coordinator/);
+  assert.doesNotMatch(buildVenueContract(input).body, /NOT INCLUDED IN THIS BOOKING/);
 });

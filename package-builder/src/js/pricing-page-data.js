@@ -15,6 +15,9 @@ const DINNER_INCLUDES = [
   "Coffee, tea, lemonade",
 ];
 
+/** Micro Wedding and Hourly Rental are venue time only. */
+export const HOURLY_NOT_INCLUDED = "A day-of coordinator and an AV technician are not included with by-the-hour bookings. They are extra.";
+
 export const PRICING_PAGE = {
   source: "pricing-per-protein.html",
   venue: {
