@@ -88,6 +88,25 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <h1><span class="nowrap">Check your <em>date</em> /</span> <span class="nowrap">Build your <em>estimate</em></span></h1>
           <p>You can book the venue now and add catering later if you want.</p>
         </header>
+        <div class="box spread">
+          <img src="/assets/images/wedding-pamphlet/room-showroom-1280w.jpg" alt="Wedding guests cheering on the Showroom dance floor">
+          <div>
+            <h2>What’s <em>included</em></h2>
+            <ul class="checks">
+              <li>12-hour full building rental</li>
+              <li>All 7 spaces</li>
+              <li>Day-of coordinator</li>
+              <li>On-site venue manager for the event</li>
+              <li>Tables and chairs</li>
+              <li>Stage and wooden dance floor</li>
+              <li>Screen and microphone</li>
+              <li>Meyer Sound line-array sound system</li>
+              <li>Full GrandMA lighting system</li>
+              <li>Audiovisual technician for the full day</li>
+            </ul>
+            <p class="fine">The penthouse is a $1,000 overnight fee for a 24-hour rental, on top of the venue price. Ask bookings to add it. <a href="/book-now/pamphlet">See the pricing pamphlet</a></p>
+          </div>
+        </div>
         <div class="box">
           <div class="cal-nav">
             <button type="button" class="nav-btn" id="prev-month">Previous</button>
@@ -124,26 +143,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           </div>
         </div>
         <div class="box booking-note">
-          <p><strong>Book the venue now.</strong> All we need is your name, your email, your signature, and the deposit. Guest count, catering, and everything else can come later.</p>
-        </div>
-        <div class="box spread">
-          <img src="/assets/images/wedding-pamphlet/room-showroom-1280w.jpg" alt="Wedding guests cheering on the Showroom dance floor" loading="lazy">
-          <div>
-            <h2>What’s <em>included</em></h2>
-            <ul class="checks">
-              <li>12-hour full building rental</li>
-              <li>All 7 spaces</li>
-              <li>Day-of coordinator</li>
-              <li>On-site venue manager for the event</li>
-              <li>Tables and chairs</li>
-              <li>Stage and wooden dance floor</li>
-              <li>Screen and microphone</li>
-              <li>Meyer Sound line-array sound system</li>
-              <li>Full GrandMA lighting system</li>
-              <li>Audiovisual technician for the full day</li>
-            </ul>
-            <p class="fine">The penthouse is a $1,000 overnight fee for a 24-hour rental, on top of the venue price. Ask bookings to add it. <a href="/book-now/pamphlet">See the pricing pamphlet</a></p>
-          </div>
+          <p><strong>Book the venue now.</strong> All we need is your name, your email, your phone number, your signature, and the deposit. Guest count, catering, and everything else can come later.</p>
         </div>
       </section>
 
@@ -212,9 +212,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           </details>
           <details>
             <summary>The beers</summary>
-            <p><strong>On draft:</strong> pilsner, IPA, hazy, and pale ale from local breweries.</p>
-            <p><strong>In cans:</strong> lager, light lager, wheat, and amber.</p>
-            <p class="fine">The same list is poured with every package. Brands rotate with what the local breweries have.</p>
+            <p>We have an assortment of local and popular beer options, including these types.</p>
+            <dl class="beer-types">
+              <div><dt>Pilsner</dt><dd>Crisp and light. The easy local pour.</dd></div>
+              <div><dt>IPA</dt><dd>A classic West Coast bitter.</dd></div>
+              <div><dt>Hazy</dt><dd>Soft and juicy, with less bitterness than the IPA.</dd></div>
+              <div><dt>Pale ale</dt><dd>The fourth local tap, between the pilsner and the IPAs.</dd></div>
+            </dl>
+            <p><strong>In cans</strong></p>
+            <dl class="beer-types">
+              <div><dt>Lager</dt><dd>Clean and refreshing.</dd></div>
+              <div><dt>Light lager</dt><dd>The lighter can, for guests who want something easy.</dd></div>
+              <div><dt>Wheat</dt><dd>Soft, with a little citrus.</dd></div>
+              <div><dt>Amber</dt><dd>Maltier, for guests who want more than a pale beer.</dd></div>
+            </dl>
           </details>
           <details>
             <summary>The wines</summary>
@@ -267,6 +278,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <p>This is all we need to book. You fill in the rest after you sign and pay.</p>
             <label>Name<input name="name" required minlength="2" autocomplete="name"></label>
             <label>Email<input name="email" type="email" required autocomplete="email"></label>
+            <label>Phone<input name="phone" type="tel" required autocomplete="tel" maxlength="40" inputmode="tel"></label>
             <p class="fine">We email your contract, and any news about a hold on your date.</p>
             <div class="action-pair">
               <button type="submit" class="btn" id="submit-checkout">Hold Your Date</button>

@@ -480,7 +480,13 @@ function closeContract() {
 }
 
 function contactFrom(form) {
-  return { name: form.elements.name.value.trim(), email: form.elements.email.value.trim() };
+  const contact = { name: form.elements.name.value.trim(), email: form.elements.email.value.trim() };
+  if (form.elements.phone) contact.phone = form.elements.phone.value.trim();
+  return contact;
+}
+
+function phoneDigits(phone) {
+  return String(phone || "").replace(/\D/g, "");
 }
 
 async function postBooking(path, payload) {
@@ -498,13 +504,19 @@ document.getElementById("checkout-form").addEventListener("submit", async (event
   event.preventDefault();
   const form = event.currentTarget;
   const status = document.getElementById("checkout-status");
+  const contact = contactFrom(form);
+  if (phoneDigits(contact.phone).length < 10) {
+    setStatus(status, "Enter a phone number.", true);
+    form.elements.phone.focus();
+    return;
+  }
   setStatus(status, "Opening the contract…");
   try {
     const data = await postBooking("/api/wedding/checkout", {
       contractToken: savedContractToken(),
       holdToken: state.holdToken,
       cart: cartPayload(),
-      contact: contactFrom(form),
+      contact,
     });
     setStatus(status, data.message || "");
     if (!data.existing) showSigning(data);
@@ -519,7 +531,7 @@ const saveForm = document.getElementById("save-form");
 function openSave() {
   const known = contactFrom(document.getElementById("checkout-form"));
   for (const [key, value] of Object.entries(known)) {
-    if (value) saveForm.elements[key].value = value;
+    if (value && saveForm.elements[key]) saveForm.elements[key].value = value;
   }
   document.getElementById("save-fields").hidden = false;
   document.getElementById("submit-save").hidden = false;

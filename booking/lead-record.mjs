@@ -12,6 +12,7 @@ export function bookNowNote(title, { cart, contact, link = "" }) {
     `Book Now: ${title}`,
     `Name: ${contact.name}`,
     `Email: ${contact.email}`,
+    contact.phone ? `Phone: ${contact.phone}` : "",
     `Event date: ${cart.venue.date}`,
     `Rental time: ${quote.hours.label}`,
     `Guests: ${guests ?? "not chosen yet"}`,
@@ -21,7 +22,7 @@ export function bookNowNote(title, { cart, contact, link = "" }) {
     `Deposit: ${formatUSD(quote.deposit)}`,
     link ? `Proposal: ${link}` : "",
   ].filter(Boolean).join("\n");
-  return { name: contact.name, email: contact.email, date: cart.venue.date, guests, note };
+  return { name: contact.name, email: contact.email, phone: contact.phone || "", date: cart.venue.date, guests, note };
 }
 
 /** A failure here is logged and never stops the visitor's booking. */
