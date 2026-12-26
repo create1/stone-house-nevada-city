@@ -271,3 +271,6 @@ body.page-book-date .footer-quote {
     font-size: 9px;
   }
 }
+
+/* Brand kit: sage fills buttons and selections; gold stays on rules and accents. */
+.bd-submit { background: #a9b393; border-color: #a9b393; color: #1a1714; }

@@ -908,3 +908,6 @@ body.page-catering footer .footer-bottom {
     transform: none;
   }
 }
+
+/* Brand kit: sage fills buttons and selections; gold stays on rules and accents. */
+body.page-catering .btn-gold { background: #a9b393; border-color: #a9b393; color: #1a1714; }

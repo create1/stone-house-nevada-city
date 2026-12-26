@@ -18,7 +18,7 @@ body.page-pamphlet-lander {
   margin: 0;
   background: var(--pp-cream);
   color: var(--pp-ink);
-  font-family: 'Jost', system-ui, sans-serif;
+  font-family: 'Montserrat', system-ui, sans-serif;
   padding-top: 0;
   cursor: auto;
 }
@@ -121,7 +121,7 @@ body.page-pamphlet-lander * {
   font-weight: 500;
 }
 .pp-hero h1 {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Montserrat', sans-serif;
   font-weight: 400;
   font-size: clamp(2.4rem, 5.2vw, 3.75rem);
   line-height: 1.08;
@@ -244,7 +244,7 @@ body.page-pamphlet-lander * {
 .pp-quote blockquote {
   margin: 0 auto 16px;
   max-width: 52ch;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Montserrat', sans-serif;
   font-size: clamp(1.25rem, 2.4vw, 1.65rem);
   font-weight: 300;
   font-style: italic;
@@ -279,7 +279,7 @@ body.page-pamphlet-lander * {
   text-align: center;
 }
 .pp-section-title {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Montserrat', sans-serif;
   font-weight: 400;
   font-size: clamp(1.9rem, 3.5vw, 2.75rem);
   line-height: 1.15;
@@ -341,7 +341,7 @@ body.page-pamphlet-lander * {
   padding: clamp(36px, 6vw, 72px);
 }
 .pp-welcome-copy h2 {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Montserrat', sans-serif;
   font-weight: 400;
   font-size: clamp(1.8rem, 3vw, 2.5rem);
   margin: 0 0 12px;
@@ -381,7 +381,7 @@ body.page-pamphlet-lander * {
   border-top: 2px solid var(--pp-gold);
 }
 .pp-card p {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Montserrat', sans-serif;
   font-size: 1.15rem;
   font-style: italic;
   font-weight: 300;
@@ -422,7 +422,7 @@ body.page-pamphlet-lander * {
   margin: 0 auto;
 }
 .pp-cta-band h2 {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Montserrat', sans-serif;
   font-weight: 400;
   font-size: clamp(1.9rem, 3.5vw, 2.75rem);
   margin: 0 0 14px;

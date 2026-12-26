@@ -551,3 +551,6 @@ body.page-contact footer .footer-bottom {
     text-align: center;
   }
 }
+
+/* Brand kit: sage fills buttons and selections; gold stays on rules and accents. */
+.ct-submit { background: #a9b393; border-color: #a9b393; color: #1a1714; }

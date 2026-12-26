@@ -163,3 +163,6 @@ body.page-spaces footer .footer-col-title {
 body.page-spaces footer .footer-bottom {
   border-top-color: rgba(154, 125, 66, 0.12);
 }
+
+/* Brand kit: sage fills buttons and selections; gold stays on rules and accents. */
+body.page-spaces .btn-gold { background: #a9b393; border-color: #a9b393; color: #1a1714; }

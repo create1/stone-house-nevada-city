@@ -1033,3 +1033,10 @@ nav.article-nav .nav-mobile a {
     grid-template-columns: 1fr;
   }
 }
+
+/* Brand kit: sage fills buttons and selections; gold stays on rules and accents. */
+.article-cta .btn-gold,
+nav.article-nav .nav-cta,
+.fp-btn--gold { background: #a9b393; border-color: #a9b393; color: #1a1714; }
+nav.article-nav .nav-cta:hover,
+.fp-btn--gold:hover { background: #bcc5a8; border-color: #bcc5a8; color: #1a1714; }
