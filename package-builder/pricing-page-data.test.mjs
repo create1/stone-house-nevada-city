@@ -160,11 +160,11 @@ test("small packages are Monday through Thursday, and Just Us stays inside 60 da
   assert.deepEqual(smallPackagesFor("2027-01-07", "2026-12-26").map((pkg) => pkg.id), ["just-us", "inner-circle", "micro-wedding"]);
   const weekday = buildEstimate({ package: "inner-circle", guestCount: 15, venue: { date: "2027-02-01", start: 16 }, beverages: { package: "beer-wine" } });
   assert.equal(weekday.venue.cost, 3000);
-  assert.equal(weekday.lines.reduce((sum, line) => sum + line.total, 0), 6600);
-  assert.equal(weekday.beverages.total, 600);
+  assert.equal(weekday.lines.reduce((sum, line) => sum + line.total, 0), 6800);
+  assert.equal(weekday.beverages.total, 800);
   assert.equal(weekday.hours.label, "4:00 PM – 7:00 PM");
   const premium = buildEstimate({ package: "inner-circle", guestCount: 15, venue: { date: "2027-02-01", start: 16 }, beverages: { package: "premium" } });
-  assert.equal(premium.beverages.total, 750);
+  assert.equal(premium.beverages.total, 800);
   const micro = buildEstimate({ package: "micro-wedding", guestCount: 30, venue: { date: "2027-02-04", start: 16 }, beverages: { package: "top-shelf" } });
   assert.equal(micro.venue.cost, 5000);
   assert.equal(micro.lines.reduce((sum, line) => sum + line.total, 0), 9800);
@@ -186,6 +186,18 @@ test("package sliders set the bar by guest count and charge $1,000 for an extra 
   assert.equal(smallPackageProblem(cart(20, 22), "2026-12-26"), "");
   assert.equal(smallPackageProblem(cart(31, 21), "2026-12-26"), "Micro Wedding is for 2 to 30 guests.");
   assert.equal(smallPackageProblem(cart(10, 21, "inner-circle"), "2026-12-26"), "Inner Circle is 3 to 4 hours.");
+});
+
+test("the bar has an $800 minimum and Micro Wedding can run 13 hours, ending by midnight", () => {
+  const cart = (end, start = 11) => ({ package: "micro-wedding", guestCount: 10, venue: { date: "2027-02-01", start, end }, beverages: { package: "beer-wine" } });
+  const quote = buildEstimate(cart(24));
+  assert.equal(quote.beverages.total, 800);
+  assert.equal(quote.lines.find((line) => line.name === "Bar minimum adjustment").total, 400);
+  assert.equal(quote.venue.cost, 13000);
+  assert.equal(quote.hours.label, "11:00 AM – 12:00 AM");
+  assert.equal(smallPackageProblem(cart(24), "2026-12-26"), "");
+  assert.match(smallPackageProblem(cart(25, 16), "2026-12-26"), /between/);
+  assert.equal(smallPackageProblem(cart(25), "2026-12-26"), "Micro Wedding is 5 to 13 hours.");
 });
 
 test("half the venue rental is taxed only when food or drink is served", () => {

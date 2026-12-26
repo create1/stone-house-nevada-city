@@ -176,7 +176,8 @@ export const PRICING_PAGE = {
     },
   },
   beverages: {
-    lead: "Four hours of open bar, or four hours of beer and wine service. Prices are before tax and the 22% service fee.",
+    barMinimum: 800,
+    lead: "Four hours of open bar, or four hours of beer and wine service. Prices are before tax and the 22% service fee. Bar service has an $800 minimum.",
     packages: [
       {
         id: "beer-wine",
@@ -268,13 +269,13 @@ export const SMALL_PACKAGES = [
     guests: 30,
     minGuests: 2,
     hours: 5,
-    maxHours: 6,
+    maxHours: 13,
     windowDays: null,
     food: 3000,
     bar: 0,
     choosesBar: true,
     price: 5000,
-    summary: "Up to 30 guests · 5 hours · $1,000 an hour · dinner and cocktail hour · bar chosen next",
+    summary: "Up to 30 guests · 5 to 13 hours · $1,000 an hour · dinner and cocktail hour · bar chosen next",
   },
 ];
 
@@ -302,7 +303,19 @@ export function packageQuantities(cart, pkg) {
   return { guests, hours };
 }
 
+/** Adds the bar line, topped up to the bar minimum, and returns what the bar costs. */
+function addBar(add, bar, guests) {
+  if (!bar) return 0;
+  const { barMinimum } = PRICING_PAGE.beverages;
+  const total = add("Beverage", bar.name, guests, bar.pricePerPerson, true);
+  if (total >= barMinimum) return total;
+  return total + add("Beverage", "Bar minimum adjustment", 1, roundMoney(barMinimum - total), true);
+}
+
 const clamp = (value, min, max) => Math.min(max, Math.max(min, Math.round(value)));
+
+/** Packages start at 4 PM, and earlier when a longer one would otherwise run past midnight. */
+export const packageStart = (hours) => Math.min(16, 24 - hours);
 
 /** Packages offered on this date. Just Us is only inside its booking window. */
 export function smallPackagesFor(iso, today) {
@@ -328,6 +341,10 @@ export function smallPackageProblem(cart, today) {
   }
   if (!Number.isInteger(hours) || hours < pkg.hours || hours > pkg.maxHours) {
     return `${pkg.name} is ${pkg.hours === pkg.maxHours ? pkg.hours : `${pkg.hours} to ${pkg.maxHours}`} ${pkg.maxHours === 1 ? "hour" : "hours"}.`;
+  }
+  const start = Number(cart?.venue?.start) || packageStart(hours);
+  if (start < PRICING_PAGE.venue.hours.starts[0] || start + hours > 24) {
+    return `${pkg.name} runs between ${hourLabel(PRICING_PAGE.venue.hours.starts[0])} and ${hourLabel(24)}.`;
   }
   if (pkg.choosesBar && !PRICING_PAGE.beverages.packages.some((item) => item.id === cart?.beverages?.package)) {
     return `Choose a beverage package for ${pkg.name}.`;
@@ -389,7 +406,7 @@ export function rentalHours(venueCart) {
 /** How a booking can change after it is signed. This restates Sections 3, 3A, 3B, and 17 of the contract. */
 export const CHANGE_RULES = [
   ["Add guests", "You can raise your guest count until 14 days before your event. Your total goes up to match."],
-  ["Lower your guest count", "Tell us at least 14 days before your event and we lower the catering total to match. After that, you pay for the count on file. On Saturdays the count cannot go below 80. Food catering has a $3,000 minimum."],
+  ["Lower your guest count", "Tell us at least 14 days before your event and we lower the catering total to match. After that, you pay for the count on file. On Saturdays the count cannot go below 80. Food catering has a $3,000 minimum and bar service has an $800 minimum."],
   ["Change your menu", "You can change your menu choices until 30 days before your event. Later changes may cost extra."],
   ["Add catering or bar later", "Choose your package at least 3 months before your event. If you book closer than that, choose it within the first third of the time between signing and your event."],
 ];
@@ -469,7 +486,7 @@ export function buildEstimate(cart) {
   }
 
   const bar = beverages.packages.find((item) => item.id === cart?.beverages?.package) || null;
-  const beverageTotal = bar ? add("Beverage", bar.name, guestCount, bar.pricePerPerson, true) : 0;
+  const beverageTotal = addBar(add, bar, guestCount);
 
   const penthouse = cart?.addOns?.penthouse ? add("Add-ons", venue.penthouse.name, 1, venue.penthouse.price) : 0;
   const floral = florals.packages.find((item) => item.id === cart?.addOns?.floral);
@@ -530,8 +547,8 @@ function packageEstimate(cart, pkg, date) {
   const bar = pkg.choosesBar
     ? PRICING_PAGE.beverages.packages.find((item) => item.id === cart?.beverages?.package) || null
     : null;
-  const beverageTotal = bar ? add("Beverage", bar.name, guests, bar.pricePerPerson, true) : 0;
-  const start = Number(cart?.venue?.start) || 16;
+  const beverageTotal = addBar(add, bar, guests);
+  const start = Number(cart?.venue?.start) || packageStart(hours);
   const end = start + hours;
   const sum = (list) => roundMoney(list.reduce((total, line) => total + line.total, 0));
   const foodAndBeverage = sum(lines.filter((line) => line.foodAndBeverage));
