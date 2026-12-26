@@ -1,6 +1,6 @@
 // Live booking pages. The same two addresses are in lead-forms.js.
 export const CALL_URL =
-  "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1K2koMgdAlGvNUPMGVEuxD6PS-a9wBPd7lmfz5pkyDuP-VUDh-hlI39Y0gHko0G_-HgJO0udsL";
+  "https://www.stonehouse.io/call";
 export const TOUR_URL =
   "https://www.stonehouse.io/tour";
 export const EVENTS_PAMPHLET_URL = "https://services.msgsndr.com/urls/l/NltM0ui95a";

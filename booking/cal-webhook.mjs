@@ -31,7 +31,13 @@ export function readBooking(event) {
     kind: /\b(call|phone)\b/i.test(`${booking.type} ${booking.title}`) ? "Call" : "Tour",
     name: String(guest.name || "").trim(),
     email: String(guest.email || "").trim().toLowerCase(),
-    phone: String(guest.phoneNumber || booking.responses?.attendeePhoneNumber?.value || "").trim(),
+    // Calls collect the number to ring as the location; tours have their own phone field.
+    phone: String(
+      guest.phoneNumber
+        || booking.responses?.attendeePhoneNumber?.value
+        || booking.responses?.location?.value?.optionValue
+        || "",
+    ).trim(),
     start: booking.startTime || "",
     eventDate: answer(/date/i),
     eventType: answer(/event type|type of event/i),

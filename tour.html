@@ -17,7 +17,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/pricing-page.css">
-<link rel="stylesheet" href="/tour-page.css">
+<link rel="stylesheet" href="/booking-page.css">
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32x32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -28,7 +28,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta property="og:url" content="https://www.stonehouse.io/tour">
 <meta property="og:image" content="https://www.stonehouse.io/assets/stone-house-nevada-city-great-hall-wedding-reception.jpg">
 </head>
-<body class="page-inner page-pricing page-tour">
+<body class="page-inner page-pricing page-tour" data-booking="tour">
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5J6XJRS"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -76,7 +76,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </header>
 
   <section class="tour-booking" aria-label="Choose a tour time">
-    <div id="tour-calendar"></div>
+    <div id="booking-calendar"></div>
     <p class="tour-fallback">
       Calendar not showing?
       <a href="https://cal.com/team/stonehouse/tour" target="_blank" rel="noopener">Open it in a new tab</a>.
@@ -94,7 +94,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <h2>Where</h2>
     <p><a href="https://www.google.com/maps/search/?api=1&amp;query=107+Sacramento+St+Nevada+City+CA+95959" target="_blank" rel="noopener">107 Sacramento Street<br>Nevada City, CA 95959</a></p>
     <h2>Need another day or time?</h2>
-    <p>Call or text <a href="tel:+15302655050">(530) 265-5050</a>, or <a href="/call" target="_blank" rel="noopener">book a quick call</a>.</p>
+    <p>Call or text <a href="tel:+15302655050">(530) 265-5050</a>, or <a href="/call">book a quick call</a>.</p>
   </aside>
 </main>
 
@@ -106,6 +106,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </footer>
 
 <script src="/app.js"></script>
-<script src="/tour-page.js"></script>
+<script src="/booking-page.js"></script>
 </body>
 </html>

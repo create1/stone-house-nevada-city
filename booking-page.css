@@ -29,7 +29,7 @@
 }
 
 .tour-booking { grid-area: booking; min-width: 0; }
-#tour-calendar { min-height: 560px; width: 100%; }
+#booking-calendar { min-height: 560px; width: 100%; }
 .tour-fallback { margin-top: 12px; font-size: 14px; text-align: center; }
 
 .tour-details { grid-area: details; }

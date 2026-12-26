@@ -17,13 +17,8 @@
   "crons": [{ "path": "/api/wedding/holds", "schedule": "*/10 * * * *" }],
   "redirects": [
     {
-      "source": "/call",
-      "destination": "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1K2koMgdAlGvNUPMGVEuxD6PS-a9wBPd7lmfz5pkyDuP-VUDh-hlI39Y0gHko0G_-HgJO0udsL",
-      "permanent": false
-    },
-    {
       "source": "/call/",
-      "destination": "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1K2koMgdAlGvNUPMGVEuxD6PS-a9wBPd7lmfz5pkyDuP-VUDh-hlI39Y0gHko0G_-HgJO0udsL",
+      "destination": "/call",
       "permanent": false
     },
     {
@@ -849,6 +844,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/call",
+      "destination": "/call.html"
+    },
     {
       "source": "/tour",
       "destination": "/tour.html"

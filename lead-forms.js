@@ -14,10 +14,11 @@
 
   // Same booking pages as api/booking-links.js. Keep the two files in sync.
   var TOUR_URL = 'https://www.stonehouse.io/tour';
-  // On-page buttons stay on the current host so previews open their own tour page.
+  // On-page buttons stay on the current host so previews open their own booking pages.
   var TOUR_PATH = '/tour';
   var TOUR_PREFILL_KEY = 'sh_tour_prefill';
-  var CALL_URL = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ1K2koMgdAlGvNUPMGVEuxD6PS-a9wBPd7lmfz5pkyDuP-VUDh-hlI39Y0gHko0G_-HgJO0udsL';
+  var CALL_URL = 'https://www.stonehouse.io/call';
+  var CALL_PATH = '/call';
   // The web pamphlet (api/wedding-pamphlet.js) only opens once this cookie is set; it must
   // match COOKIE_MAX_AGE there. Other events use the private-events pamphlet link.
   var PAMPHLET_URL = '/wedding-pamphlet';
@@ -409,7 +410,7 @@
   function popupSteps(payload) {
     var steps = [
       { key: 'tour', text: 'The best way to get a feel for the space is to see it in person.', label: 'Book a tour', href: TOUR_PATH },
-      { key: 'call', text: 'Prefer to talk it through first? Schedule a 30-minute call.', label: 'Schedule a call', href: CALL_URL }
+      { key: 'call', text: 'Prefer to talk it through first? Schedule a 30-minute call.', label: 'Schedule a call', href: CALL_PATH }
     ];
     var pricing = pricingStep(payload);
     if (!pricing) return steps;
@@ -445,7 +446,7 @@
     }
   }
 
-  // Lets /tour fill in what was just typed, without putting it in a URL.
+  // Lets /tour and /call fill in what was just typed, without putting it in a URL.
   function rememberForTour(payload) {
     try {
       localStorage.setItem(TOUR_PREFILL_KEY, JSON.stringify({
@@ -633,7 +634,7 @@
     wrap.appendChild(make('p', 'lf-next-note', 'Want to talk it through? Schedule a call or book a tour.'));
     var row = make('div', 'lf-next-row');
     [
-      { href: CALL_URL, label: 'Schedule a call' },
+      { href: CALL_PATH, label: 'Schedule a call' },
       { href: TOUR_PATH, label: 'Book a tour' }
     ].forEach(function (item) {
       var a = make('a', 'lf-next-btn', item.label);

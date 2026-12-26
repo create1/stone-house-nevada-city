@@ -61,3 +61,19 @@ test("an unsigned or forged request does nothing", async () => {
   assert.equal(status, 401);
   assert.equal(calls.length, 0);
 });
+
+test("a call keeps the number to ring", async () => {
+  const raw = JSON.stringify({
+    triggerEvent: "BOOKING_CREATED",
+    payload: {
+      title: "Stone House Call between Stone House and Test Visitor",
+      type: "call",
+      startTime: "2027-01-05T19:00:00Z",
+      attendees: [{ name: "Test Visitor", email: "test@example.com" }],
+      responses: { location: { label: "location", value: { value: "phone", optionValue: "+15305550100" } } },
+    },
+  });
+  const { calls } = await send(raw);
+  assert.equal(calls[0].body.phone, "+15305550100");
+  assert.match(calls[1].body.text, /^Call booked: Test Visitor/);
+});
