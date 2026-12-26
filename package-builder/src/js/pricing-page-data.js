@@ -135,15 +135,17 @@ export const PRICING_PAGE = {
     ],
     sides: {
       name: "Additional side dishes",
+      maximum: 5,
       pricePerPerson: 6,
       unitLabel: "per guest, per side",
-      options: ["Garlic Mashed Potatoes", "Truffle Mac & Cheese", "Roasted Vegetables", "Rice Pilaf", "Grilled Asparagus"],
+      examples: ["Garlic Mashed Potatoes", "Truffle Mac & Cheese", "Roasted Vegetables", "Rice Pilaf", "Grilled Asparagus"],
     },
     appetizers: {
       name: "Additional passed appetizers",
+      maximum: 6,
       pricePerPerson: 5,
       unitLabel: "per guest, per appetizer",
-      options: ["Bruschetta", "Shrimp Cocktail", "Caprese Skewers", "Mini Sliders", "Stuffed Mushrooms", "Spring Rolls"],
+      examples: ["Bruschetta", "Shrimp Cocktail", "Caprese Skewers", "Mini Sliders", "Stuffed Mushrooms", "Spring Rolls"],
     },
     dessert: {
       name: "Dessert course",
@@ -157,9 +159,14 @@ export const PRICING_PAGE = {
       priceFrom: 39,
       priceTo: 69,
       priceLabel: "$39–$69",
-      description: "The reception. Passed hors d’oeuvres. Three are $39 per guest for each hour. Five are $49. The estimate uses the $39 starting price for one hour.",
+      description: "The reception. Passed hors d’oeuvres. Three are $39 per guest for each hour. Five are $49. A few from the menu: saffron arancini with black garlic aioli; bacon-wrapped dates stuffed with blue cheese; za’atar chicken and red pepper skewers with tzatziki; tuna tartare with avocado cream and a crispy wonton.",
+      options: [
+        { id: "three", name: "Three passed hors d’oeuvres", pricePerPerson: 39, priceLabel: "$39 per guest for each hour" },
+        { id: "five", name: "Five passed hors d’oeuvres", pricePerPerson: 49, priceLabel: "$49 per guest" },
+      ],
       image: "/assets/catering/stone-house-family-style-mediterranean-catering-table.jpg",
     },
+    grazing: { name: "Grazing station", pricePerPerson: 25, description: "Book it on its own, or add it to your passed appetizers." },
     outsideCatering: {
       id: "outside",
       name: "Outside Catering",
@@ -263,6 +270,12 @@ export function hourLabel(hour) {
   return `${clock}:00 ${hour % 24 < 12 ? "AM" : "PM"}`;
 }
 
+/** How many of an add-on a cart asks for. Proposals saved before counts listed the dishes by name. */
+export function addOnCount(value, maximum) {
+  const count = Array.isArray(value) ? value.length : Math.floor(Number(value) || 0);
+  return Math.min(Math.max(count, 0), maximum);
+}
+
 /** The chosen start and end, falling back to 11 AM to 11 PM, and the hours billed beyond 12. */
 export function rentalHours(venueCart) {
   const { hours } = PRICING_PAGE.venue;
@@ -306,6 +319,11 @@ export function buildEstimate(cart) {
 
   const outside = cart?.catering?.menu === "outside";
   const cocktail = !outside && cart?.catering?.menu === "cocktail";
+  // A reception is passed appetizers, a grazing station, or both.
+  const grazing = cocktail && cart.catering.grazing === true;
+  const cocktailOption = grazing && cart.catering.cocktailOption === "none"
+    ? null
+    : catering.cocktail.options.find((item) => item.id === cart?.catering?.cocktailOption) || catering.cocktail.options[0];
   const proteins = outside || cocktail ? [] : cateringProteins(cart?.catering);
   const style = catering.styles.find((item) => item.id === cart?.catering?.style) || catering.styles[0];
   let cateringName = null;
@@ -315,9 +333,13 @@ export function buildEstimate(cart) {
     cateringName = catering.outsideCatering.name;
     cateringTotal = add("Catering", cateringName, 1, catering.outsideCatering.price);
   } else if (cocktail) {
-    cateringName = catering.cocktail.name;
-    pricePerGuest = catering.cocktail.priceFrom;
-    cateringTotal = add("Catering", cateringName, guestCount, pricePerGuest, true);
+    const parts = [
+      cocktailOption && { name: `${catering.cocktail.name} · ${cocktailOption.name}`, price: cocktailOption.pricePerPerson },
+      grazing && { name: catering.grazing.name, price: catering.grazing.pricePerPerson },
+    ].filter(Boolean);
+    cateringName = parts.map((part) => part.name).join(" + ");
+    pricePerGuest = parts.reduce((sum, part) => sum + part.price, 0);
+    for (const part of parts) cateringTotal += add("Catering", part.name, guestCount, part.price, true);
   } else if (proteins.length) {
     const prices = proteins.map((item) => item.pricePerPerson);
     const base = style.usesHighestProtein
@@ -326,11 +348,12 @@ export function buildEstimate(cart) {
     cateringName = `${proteins.map((item) => item.name).join(" and ")} · ${style.name}`;
     pricePerGuest = base + style.upcharge;
     cateringTotal = add("Catering", cateringName, guestCount, pricePerGuest, true);
-    for (const side of chosen(catering.sides.options, cart.catering.sides)) {
-      cateringTotal += add("Catering", `Side: ${side}`, guestCount, catering.sides.pricePerPerson, true);
+    for (const addOn of [catering.sides, catering.appetizers]) {
+      const count = addOnCount(addOn === catering.sides ? cart.catering.sides : cart.catering.appetizers, addOn.maximum);
+      if (count) cateringTotal += add("Catering", `${addOn.name} (${count})`, guestCount, addOn.pricePerPerson * count, true);
     }
-    for (const appetizer of chosen(catering.appetizers.options, cart.catering.appetizers)) {
-      cateringTotal += add("Catering", `Appetizer: ${appetizer}`, guestCount, catering.appetizers.pricePerPerson, true);
+    if (cart.catering.grazing === true) {
+      cateringTotal += add("Catering", catering.grazing.name, guestCount, catering.grazing.pricePerPerson, true);
     }
     if (cart.catering.dessert === true) {
       cateringTotal += add("Catering", catering.dessert.name, guestCount, catering.dessert.pricePerPerson, true);
