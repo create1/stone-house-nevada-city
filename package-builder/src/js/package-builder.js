@@ -1,4 +1,4 @@
-import { CHANGE_RULES, PRICING_PAGE, addOnCount, buildEstimate, formatUSD, hourLabel, isSaturday, packageQuantities, rentalHours, smallPackageTotal, smallPackagesFor, venueRateForISO } from "./pricing-page-data.js";
+import { CHANGE_RULES, PRICING_PAGE, addOnCount, buildEstimate, formatUSD, hourLabel, isSaturday, packageQuantities, packageStart, rentalHours, smallPackageTotal, smallPackagesFor, venueRateForISO } from "./pricing-page-data.js";
 import { readProposal } from "./proposal-link.js";
 import { openContractFromLink, openHoldFromLink, savedContractToken, showSigning } from "./signing.js";
 import { escapeHtml } from "./contract-view.js";
@@ -168,8 +168,7 @@ function choosePackage(id) {
   state.package = pkg?.id || null;
   if (pkg) {
     state.guestCount = pkg.guests;
-    state.start = 16;
-    state.end = 16 + pkg.hours;
+    setPackageHours(pkg.hours);
     Object.assign(state, emptyCatering(), emptyAddOns(), { beverage: null });
   } else {
     setGuestCount(100);
@@ -199,6 +198,11 @@ function choosePackage(id) {
   renderSummary();
 }
 
+function setPackageHours(hours) {
+  state.start = packageStart(hours);
+  state.end = state.start + hours;
+}
+
 function renderVenuePrice() {
   const quote = currentQuote();
   document.getElementById("venue-price").textContent = quote ? money(quote.lines.reduce((sum, line) => sum + line.total, 0)) : "";
@@ -216,17 +220,17 @@ function renderPackageSliders() {
     input.max = max;
     input.value = value;
     input.disabled = min === max;
-    document.getElementById(`${id}-label`).textContent = value;
+    document.getElementById(`${id}-label`).textContent = id === "package-hours" ? `${value} (${hourLabel(state.start)} – ${hourLabel(state.end)})` : value;
   }
   document.getElementById("package-sliders-note").textContent = pkg.maxHours > pkg.hours
-    ? `Up to ${pkg.guests} guests. Fewer guests lowers the bar price; dinner stays at the ${whole(PRICING_PAGE.catering.foodMinimum)} minimum. An extra hour is ${whole(PRICING_PAGE.venue.hours.extraRate)}.`
+    ? `Up to ${pkg.guests} guests. Dinner stays at the ${whole(PRICING_PAGE.catering.foodMinimum)} minimum, and the bar has a ${whole(PRICING_PAGE.beverages.barMinimum)} minimum. Each extra hour is ${whole(PRICING_PAGE.venue.hours.extraRate)}.`
     : "Set by the package.";
 }
 
 for (const id of ["package-guests", "package-hours"]) {
   document.getElementById(id).addEventListener("input", (event) => {
     if (id === "package-guests") state.guestCount = Number(event.target.value);
-    else state.end = state.start + Number(event.target.value);
+    else setPackageHours(Number(event.target.value));
     closeContract();
     renderPackageSliders();
     renderVenuePrice();
@@ -452,13 +456,13 @@ function renderBar() {
   const pkg = packageChoice();
   const guests = pkg?.choosesBar ? state.guestCount : null;
   document.getElementById("bar-lead").textContent = guests
-    ? `Choose Beer & Wine, Premium Bar, or Top Shelf. The price is per guest, for your ${guests} guests.`
+    ? `Choose Beer & Wine, Premium Bar, or Top Shelf. The price is per guest, for your ${guests} guests, with a ${whole(PRICING_PAGE.beverages.barMinimum)} minimum.`
     : PRICING_PAGE.beverages.lead;
   draw("bar-grid", PRICING_PAGE.beverages.packages.map((bar) => (
     photoCard(
       `bar:${bar.id}`,
       bar,
-      guests ? whole(bar.pricePerPerson * guests) : whole(bar.pricePerPerson),
+      guests ? whole(Math.max(bar.pricePerPerson * guests, PRICING_PAGE.beverages.barMinimum)) : whole(bar.pricePerPerson),
       guests ? `for ${guests} guests` : "per guest",
       state.beverage === bar.id,
     )
@@ -843,7 +847,7 @@ async function startFromProposal({ cart, name, email }) {
     if (pkg) {
       const { guests, hours } = packageQuantities(cart, pkg);
       state.guestCount = Math.min(pkg.guests, Math.max(pkg.minGuests, guests));
-      state.end = state.start + Math.min(pkg.maxHours, Math.max(pkg.hours, hours));
+      setPackageHours(Math.min(pkg.maxHours, Math.max(pkg.hours, hours)));
       renderPackageSliders();
       renderVenuePrice();
     }
