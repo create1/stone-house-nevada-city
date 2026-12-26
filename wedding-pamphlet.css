@@ -415,6 +415,11 @@ body.page-wedding-pamphlet.pm-over-hero #nav::before {
   color: #1a1714;
 }
 
+.pm-toc a.pm-toc-quote {
+  background: var(--pm-gold);
+  color: #1a1714;
+}
+
 /* ── Sections ── */
 .pm-spread,
 .pm-spaces,

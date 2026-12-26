@@ -720,11 +720,40 @@ async function openProposalFromLink() {
   return true;
 }
 
+/** Reads a saved lead name and email from this visit, if the browser still has them. */
+function readSessionLead() {
+  const keys = ["sh_lead", "lead", "stonehouse_lead"];
+  for (const store of [sessionStorage, localStorage]) {
+    for (const key of keys) {
+      try {
+        const data = JSON.parse(store.getItem(key) || "null");
+        if (!data || typeof data !== "object") continue;
+        const name = String(data.name || [data.first_name, data.last_name].filter(Boolean).join(" ")).trim();
+        const email = String(data.email || "").trim();
+        if (name || email) return { name, email };
+      } catch {
+        /* Ignore unreadable session values and keep looking. */
+      }
+    }
+  }
+  return null;
+}
+
+/** Fills Book Now name and email from the lead saved for this visit, when they are still here. */
+function applySessionLead() {
+  const lead = readSessionLead();
+  if (!lead) return;
+  const form = document.getElementById("checkout-form");
+  if (lead.name && !form.elements.name.value) form.elements.name.value = lead.name;
+  if (lead.email && !form.elements.email.value) form.elements.email.value = lead.email;
+}
+
 async function start() {
   if (await openProposalFromLink()) return;
   if (await openContractFromLink()) return;
   const hold = await openHoldFromLink();
   if (hold) await startFromHold(hold);
+  else applySessionLead();
 }
 
 loadMonth().catch((error) => setStatus(calStatus, error.message, true)).then(start).catch((error) => setStatus(calStatus, error.message, true)).finally(startTracking);
