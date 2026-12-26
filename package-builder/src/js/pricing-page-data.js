@@ -306,8 +306,8 @@ function addBar(add, bar, guests) {
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, Math.round(value)));
 
-/** Packages start at 4 PM, and earlier when a longer one would otherwise run past midnight. */
-export const packageStart = (hours) => Math.min(16, 24 - hours);
+/** Packages start at 4 PM, and earlier when a longer one would otherwise run past 10 PM. */
+export const packageStart = (hours) => Math.min(16, 22 - hours);
 
 /** Packages offered on this date. Just Us is only inside its booking window. */
 export function smallPackagesFor(iso, today) {
@@ -335,8 +335,10 @@ export function smallPackageProblem(cart, today) {
     return `${pkg.name} is ${pkg.hours === pkg.maxHours ? pkg.hours : `${pkg.hours} to ${pkg.maxHours}`} ${pkg.maxHours === 1 ? "hour" : "hours"}.`;
   }
   const start = Number(cart?.venue?.start) || packageStart(hours);
-  if (start < PRICING_PAGE.venue.hours.starts[0] || start + hours > 24) {
-    return `${pkg.name} runs between ${hourLabel(PRICING_PAGE.venue.hours.starts[0])} and ${hourLabel(24)}.`;
+  // The longest packages have to start before the venue's usual first start time to end by 10 PM.
+  const earliest = Math.min(PRICING_PAGE.venue.hours.starts[0], packageStart(pkg.maxHours));
+  if (start < earliest || start + hours > 24) {
+    return `${pkg.name} runs between ${hourLabel(earliest)} and ${hourLabel(24)}.`;
   }
   return "";
 }
