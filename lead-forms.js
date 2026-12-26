@@ -13,7 +13,10 @@
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   // Same booking pages as api/booking-links.js. Keep the two files in sync.
-  var TOUR_URL = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ1hlWtyqdPilSrP1nshTen3vieADnQSbm-V9OMZP4G-wDATPK7rWNJ0uNoRwUocwd8UbsxMeLk4';
+  var TOUR_URL = 'https://www.stonehouse.io/tour';
+  // On-page buttons stay on the current host so previews open their own tour page.
+  var TOUR_PATH = '/tour';
+  var TOUR_PREFILL_KEY = 'sh_tour_prefill';
   var CALL_URL = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ1K2koMgdAlGvNUPMGVEuxD6PS-a9wBPd7lmfz5pkyDuP-VUDh-hlI39Y0gHko0G_-HgJO0udsL';
   // The web pamphlet (api/wedding-pamphlet.js) only opens once this cookie is set; it must
   // match COOKIE_MAX_AGE there. Other events use the private-events pamphlet link.
@@ -405,7 +408,7 @@
 
   function popupSteps(payload) {
     var steps = [
-      { key: 'tour', text: 'The best way to get a feel for the space is to see it in person.', label: 'Book a tour', href: TOUR_URL },
+      { key: 'tour', text: 'The best way to get a feel for the space is to see it in person.', label: 'Book a tour', href: TOUR_PATH },
       { key: 'call', text: 'Prefer to talk it through first? Schedule a 30-minute call.', label: 'Schedule a call', href: CALL_URL }
     ];
     var pricing = pricingStep(payload);
@@ -442,8 +445,25 @@
     }
   }
 
+  // Lets /tour fill in what was just typed, without putting it in a URL.
+  function rememberForTour(payload) {
+    try {
+      localStorage.setItem(TOUR_PREFILL_KEY, JSON.stringify({
+        name: [payload.first_name, payload.last_name].filter(Boolean).join(' '),
+        email: payload.email,
+        phone: payload.phone,
+        event_type: payload.event_type,
+        event_date: payload.event_date,
+        guest_count: payload.guest_count,
+        budget: payload.budget,
+        at: Date.now()
+      }));
+    } catch (e) {}
+  }
+
   function openPopup(form, payload) {
     closePopup();
+    rememberForTour(payload);
     if (isWeddingLead(payload)) {
       document.cookie = PAMPHLET_COOKIE + '=1; Path=/; Max-Age=' + PAMPHLET_COOKIE_MAX_AGE + '; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
     }
@@ -614,7 +634,7 @@
     var row = make('div', 'lf-next-row');
     [
       { href: CALL_URL, label: 'Schedule a call' },
-      { href: TOUR_URL, label: 'Book a tour' }
+      { href: TOUR_PATH, label: 'Book a tour' }
     ].forEach(function (item) {
       var a = make('a', 'lf-next-btn', item.label);
       a.href = item.href;

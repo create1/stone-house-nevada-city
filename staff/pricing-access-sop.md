@@ -64,7 +64,7 @@ The website also sends the lead straight to the Command Center CRM. The CRM then
 These are the live booking pages. Both were checked on December 6, 2026: Schedule a call opens **Stone House Call**, and Book a tour opens **Stone House Tour**.
 
 - Schedule a call: https://calendar.google.com/calendar/appointments/schedules/AcZssZ1K2koMgdAlGvNUPMGVEuxD6PS-a9wBPd7lmfz5pkyDuP-VUDh-hlI39Y0gHko0G_-HgJO0udsL
-- Book a tour: https://calendar.google.com/calendar/appointments/schedules/AcZssZ1hlWtyqdPilSrP1nshTen3vieADnQSbm-V9OMZP4G-wDATPK7rWNJ0uNoRwUocwd8UbsxMeLk4
+- Book a tour: https://www.stonehouse.io/tour
 
 Use these exact addresses in any email or follow-up you write by hand. If a guest says a button does nothing, open the address yourself. The page title should be Stone House Call or Stone House Tour, and the calendar should offer appointment times.
 
