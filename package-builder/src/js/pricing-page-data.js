@@ -275,7 +275,7 @@ export function rentalHours(venueCart) {
 export const CHANGE_RULES = [
   ["Add guests", "You can raise your guest count until 14 days before your event. Your total goes up to match."],
   ["Lower your guest count", "Tell us at least 14 days before your event and we lower the catering total to match. After that, you pay for the count on file. On Saturdays the count cannot go below 80. Food catering has a $3,500 minimum."],
-  ["Change your menu", "You can change your menu choices until 14 business days before your event. Later changes may cost extra."],
+  ["Change your menu", "You can change your menu choices until 30 days before your event. Later changes may cost extra."],
   ["Add catering or bar later", "Choose your package at least 3 months before your event. If you book closer than that, choose it within the first third of the time between signing and your event."],
 ];
 
