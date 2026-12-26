@@ -7,7 +7,7 @@ import { getPool } from "./venue-db.mjs";
 /** The visitor's choices, written the way staff read them on the lead. */
 export function bookNowNote(title, { cart, contact, link = "" }) {
   const quote = buildEstimate(cart);
-  const guests = pricedPerGuest(quote) ? quote.guestCount : null;
+  const guests = quote.hourly || pricedPerGuest(quote) ? quote.guestCount : null;
   const note = [
     `Book Now: ${title}`,
     `Name: ${contact.name}`,

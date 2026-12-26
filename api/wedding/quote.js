@@ -44,7 +44,7 @@ export function buildRequestEmail({ cart, contact, quoteNumber, kind, link }) {
     row('Email', escapeHtml(contact.email)),
     row('Event date', eventDate),
     row('Rental time', quote.hours.label),
-    row('Guest count', pricedPerGuest(quote) ? `${quote.guestCount} guests` : 'To be confirmed after booking'),
+    row('Guest count', quote.hourly || pricedPerGuest(quote) ? `${quote.guestCount} guests` : 'To be confirmed after booking'),
     isSaturday(cart?.venue?.date) ? row('Saturday minimum', `${PRICING_PAGE.venue.saturdayMinimumGuests} guests`) : '',
     ...quote.lines.map((line) => row(
       line.name,

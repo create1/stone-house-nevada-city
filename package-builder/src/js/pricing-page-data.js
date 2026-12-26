@@ -250,20 +250,6 @@ export const SMALL_PACKAGES = [
     summary: "2 guests · 1 hour · ceremony and champagne toast",
   },
   {
-    id: "inner-circle",
-    name: "Inner Circle",
-    guests: 15,
-    minGuests: 2,
-    hours: 3,
-    maxHours: 4,
-    windowDays: null,
-    food: 3000,
-    bar: 0,
-    choosesBar: true,
-    price: 3000,
-    summary: "Up to 15 guests · 3 hours · $1,000 an hour · dinner included · bar chosen next",
-  },
-  {
     id: "micro-wedding",
     name: "Micro Wedding",
     guests: 30,
@@ -276,6 +262,22 @@ export const SMALL_PACKAGES = [
     choosesBar: true,
     price: 5000,
     summary: "Up to 30 guests · 5 to 13 hours · $1,000 an hour · dinner and cocktail hour · bar chosen next",
+  },
+  {
+    // Venue only, by the hour. Catering and bar are chosen and priced as they are for a full wedding.
+    id: "hourly",
+    name: "Hourly Rental",
+    hourly: true,
+    guests: 300,
+    minGuests: 31,
+    defaultGuests: 50,
+    hours: 5,
+    maxHours: 13,
+    windowDays: null,
+    food: 0,
+    bar: 0,
+    price: 5000,
+    summary: "Over 30 guests · 5 to 13 hours · $1,000 an hour · add catering and bar",
   },
 ];
 
@@ -298,7 +300,7 @@ export function smallPackageTotal(pkg) {
 
 /** The guest count and hours a cart asks of a package. Blank values mean the package's own quantities. */
 export function packageQuantities(cart, pkg) {
-  const guests = Number(cart?.guestCount) || pkg.guests;
+  const guests = Number(cart?.guestCount) || pkg.defaultGuests || pkg.guests;
   const hours = (Number(cart?.venue?.end) - Number(cart?.venue?.start)) || pkg.hours;
   return { guests, hours };
 }
@@ -421,7 +423,9 @@ export function buildEstimate(cart) {
   const date = cart?.venue?.date;
   if (!date) return null;
   const packaged = SMALL_PACKAGES.find((item) => item.id === cart?.package);
-  if (packaged && weekdayOf(date) >= 1 && weekdayOf(date) <= 4) return packageEstimate(cart, packaged, date);
+  const weekdayPackage = packaged && weekdayOf(date) >= 1 && weekdayOf(date) <= 4 ? packaged : null;
+  if (weekdayPackage && !weekdayPackage.hourly) return packageEstimate(cart, weekdayPackage, date);
+  const hourly = weekdayPackage;
   const { venue, catering, beverages, florals, services, fees } = PRICING_PAGE;
   const guestCount = Number(cart.guestCount) || 0;
   const lines = [];
@@ -431,11 +435,21 @@ export function buildEstimate(cart) {
     return line.total;
   };
 
-  const venueCost = add("Venue", venue.name, 1, venueRateForISO(date));
-  const hours = rentalHours(cart.venue);
-  if (hours.extra) {
-    add("Venue", "Additional hours", hours.extra, venue.hours.extraRate);
+  let venueCost;
+  let hours;
+  if (hourly) {
+    const length = clamp(packageQuantities(cart, hourly).hours, hourly.hours, hourly.maxHours);
+    const start = Number(cart.venue.start) || packageStart(length);
+    hours = { start, end: start + length, extra: 0, label: `${hourLabel(start)} – ${hourLabel(start + length)}` };
+    venueCost = add("Venue", hourly.name, length, venue.hours.extraRate);
     lines.at(-1).unit = "hour";
+  } else {
+    venueCost = add("Venue", venue.name, 1, venueRateForISO(date));
+    hours = rentalHours(cart.venue);
+    if (hours.extra) {
+      add("Venue", "Additional hours", hours.extra, venue.hours.extraRate);
+      lines.at(-1).unit = "hour";
+    }
   }
 
   const outside = cart?.catering?.menu === "outside";
@@ -506,7 +520,8 @@ export function buildEstimate(cart) {
     guestCount,
     maximumGuests: proteins.length ? venue.seatedMaximumGuests : venue.maximumGuests,
     lines,
-    venue: { cost: venueCost, name: venue.name },
+    venue: { cost: venueCost, name: hourly?.name || venue.name },
+    hourly: Boolean(hourly),
     hours,
     penthouse,
     catering: {

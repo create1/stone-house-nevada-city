@@ -243,7 +243,7 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
   if (phone.replace(/\D/g, "").length < 10) throw fail("Enter a phone number.");
   const packageProblem = smallPackageProblem(cart, pacificToday());
   if (packageProblem) throw fail(packageProblem);
-  const guests = quote.package ? quote.guestCount : pricedPerGuest(quote) ? quote.guestCount : null;
+  const guests = quote.package || quote.hourly ? quote.guestCount : pricedPerGuest(quote) ? quote.guestCount : null;
   if (!quote.package && guests !== null) {
     if (!Number.isInteger(guests) || guests < 20 || guests > PRICING_PAGE.venue.maximumGuests) throw fail("Guest count must be from 20 to 300.");
     if (guests > quote.maximumGuests) throw fail(`Seated meals are limited to ${quote.maximumGuests} guests.`);
