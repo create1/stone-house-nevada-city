@@ -196,6 +196,8 @@ test("Hourly Rental charges by the hour for more than 30 guests, with catering a
   assert.equal(served.taxableVenue, 2500);
   assert.equal(smallPackageProblem(cart(), "2026-12-26"), "");
   assert.equal(smallPackageProblem(cart({ guestCount: 30 }), "2026-12-26"), "Hourly Rental is for 31 to 300 guests.");
+  const seven = cart({ venue: { date: "2027-02-01", start: 15, end: 22 } });
+  assert.equal(smallPackageProblem(seven, "2026-12-26"), "Hourly Rental is 5 to 6 hours.");
 });
 
 test("half the venue rental is taxed only when food or drink is served", () => {
