@@ -12,6 +12,7 @@ function choices(cart) {
   const catering = cart?.catering || {};
   const addOns = cart?.addOns || {};
   return {
+    package: text(cart?.package, 30) || null,
     guestCount: Number(cart?.guestCount) || 0,
     venue: { date: text(cart?.venue?.date, 10), start: Number(cart?.venue?.start) || 0, end: Number(cart?.venue?.end) || 0 },
     catering: {
