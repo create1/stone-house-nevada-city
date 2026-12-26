@@ -81,17 +81,37 @@ test("two proteins average, and plated uses the higher price plus $10", () => {
   assert.equal(priceFor({ proteins: ["chicken", "steak"], style: "plated" }).catering.priceFrom, 99);
 });
 
-test("a third protein and unknown options are ignored", () => {
-  const quote = priceFor({ proteins: ["vegetarian", "chicken", "steak"], style: "buffet", sides: ["Lobster"] });
+test("a third protein is ignored", () => {
+  const quote = priceFor({ proteins: ["vegetarian", "chicken", "steak"], style: "buffet" });
   assert.deepEqual(quote.catering.proteins, ["vegetarian", "chicken"]);
   assert.equal(quote.catering.total, 6400);
 });
 
 test("catering extras are per guest and need a protein", () => {
-  const extras = { sides: ["Rice Pilaf", "Grilled Asparagus"], appetizers: ["Bruschetta"], dessert: true };
+  const extras = { sides: 2, appetizers: 1, dessert: true };
   assert.equal(priceFor({ proteins: ["chicken"], style: "buffet", ...extras }).catering.total, 6900 + 1200 + 500 + 1000);
   assert.equal(priceFor({ proteins: [], ...extras }).catering.total, 0);
   assert.equal(priceFor({ menu: "outside", ...extras }).catering.total, 1000);
+});
+
+test("add-on counts are capped, and proposals saved with dish names keep their price", () => {
+  const total = (extras) => priceFor({ proteins: ["chicken"], style: "buffet", ...extras }).catering.total;
+  assert.equal(total({ sides: 99, appetizers: -3 }), 6900 + 5 * 600);
+  assert.equal(total({ sides: ["Rice Pilaf", "Grilled Asparagus"], appetizers: ["Bruschetta"] }), 6900 + 1200 + 500);
+});
+
+test("a reception can be passed appetizers, a grazing station, or both", () => {
+  const reception = (extras) => priceFor({ menu: "cocktail", ...extras }).catering;
+  assert.equal(reception({ cocktailOption: "five", grazing: true }).total, 4900 + 2500);
+  assert.equal(reception({ cocktailOption: "none", grazing: true }).name, "Grazing station");
+  // $2,500 of grazing alone is topped up to the food minimum.
+  assert.equal(reception({ cocktailOption: "none", grazing: true }).total, 3500);
+  assert.equal(reception({ cocktailOption: "three" }).total, 3900);
+});
+
+test("a seated dinner can add a grazing station once a protein is chosen", () => {
+  assert.equal(priceFor({ proteins: ["chicken"], style: "buffet", grazing: true }).catering.total, 6900 + 2500);
+  assert.equal(priceFor({ proteins: [], grazing: true }).catering.total, 0);
 });
 
 test("florals and vendor services carry no fee or tax", () => {

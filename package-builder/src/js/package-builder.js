@@ -1,4 +1,4 @@
-import { CHANGE_RULES, PRICING_PAGE, buildEstimate, formatUSD, hourLabel, isSaturday, rentalHours, venueRateForISO } from "./pricing-page-data.js";
+import { CHANGE_RULES, PRICING_PAGE, addOnCount, buildEstimate, formatUSD, hourLabel, isSaturday, rentalHours, venueRateForISO } from "./pricing-page-data.js";
 import { readProposal } from "./proposal-link.js";
 import { openContractFromLink, openHoldFromLink, savedContractToken, showSigning } from "./signing.js";
 import { escapeHtml } from "./contract-view.js";
@@ -11,6 +11,7 @@ const STEPS = [[1, "Check date"], [2, "Catering"], [3, "Bar service"], [4, "Add-
   .filter(([step]) => ADD_ONS_OPEN || step !== 4);
 
 const state = {
+  view: "seated",
   step: 1,
   year: 0,
   month: 0,
@@ -27,7 +28,7 @@ const state = {
 };
 
 function emptyCatering() {
-  return { menu: null, proteins: [], style: "familyStyle", sides: [], appetizers: [], dessert: false };
+  return { menu: null, cocktailOption: null, grazing: false, proteins: [], style: "familyStyle", sides: 0, appetizers: 0, dessert: false };
 }
 
 function emptyAddOns() {
@@ -64,6 +65,8 @@ function cartPayload() {
     venue: { date: state.selected?.date || null, start: state.start, end: state.end },
     catering: {
       menu: state.menu,
+      cocktailOption: state.cocktailOption,
+      grazing: state.grazing,
       proteins: state.proteins,
       style: state.style,
       sides: state.sides,
@@ -282,6 +285,12 @@ function choice(pick, label, selected, disabled) {
   return `<button class="choice${selected ? " selected" : ""}" ${pickAttributes(pick, selected, disabled)}>${label}</button>`;
 }
 
+function countRow(pick, addOn, count, disabled) {
+  const step = (delta, label, off) => `<button class="choice" type="button" data-pick="${pick}:${delta}" aria-label="${label} ${addOn.name.toLowerCase()}"${off ? " disabled" : ""}>${delta > 0 ? "+" : "−"}</button>`;
+  return optionRow(addOn.name, `${whole(addOn.pricePerPerson)} <small>${addOn.unitLabel}</small>`, `Examples: ${addOn.examples.join(", ")}.`,
+    `${step(-1, "Fewer", disabled || count === 0)}<output class="addon-count">${count}</output>${step(1, "More", disabled || count === addOn.maximum)}`);
+}
+
 function renderCatering() {
   setGuestCount(state.guestCount);
   const { catering } = PRICING_PAGE;
@@ -298,17 +307,31 @@ function renderCatering() {
     `<span class="card-text">${style.description}</span>${includes(style.dishes)}`,
   )).join(""));
 
+  document.querySelectorAll('[data-pick^="view:"]').forEach((tab) => {
+    const active = tab.dataset.pick === `view:${state.view}`;
+    tab.classList.toggle("selected", active);
+    tab.setAttribute("aria-pressed", String(active));
+  });
+  document.getElementById("seated-options").hidden = state.view !== "seated";
+  document.getElementById("catering-reception").hidden = state.view !== "reception";
+
   const { sides, appetizers, dessert } = catering;
   draw("catering-addons", `<h2>Optional catering add-ons</h2>
     ${hasProtein ? "" : `<p class="fine">Choose a protein first to add these.</p>`}
-    ${optionRow(sides.name, `${whole(sides.pricePerPerson)} <small>${sides.unitLabel}</small>`, "", sides.options.map((name) => choice(`side:${name}`, name, state.sides.includes(name), !hasProtein)).join(""))}
-    ${optionRow(appetizers.name, `${whole(appetizers.pricePerPerson)} <small>${appetizers.unitLabel}</small>`, "", appetizers.options.map((name) => choice(`appetizer:${name}`, name, state.appetizers.includes(name), !hasProtein)).join(""))}
+    ${countRow("side", sides, state.sides, !hasProtein)}
+    ${countRow("appetizer", appetizers, state.appetizers, !hasProtein)}
+    ${optionRow(catering.grazing.name, `${whole(catering.grazing.pricePerPerson)} <small>per guest</small>`, "", choice("seatedGrazing:yes", "Add grazing station", !state.menu && state.grazing, !hasProtein))}
     ${optionRow(dessert.name, `${whole(dessert.pricePerPerson)} <small>${dessert.unitLabel}</small>`, dessert.description, choice("dessert:yes", "Add dessert course", state.dessert, !hasProtein))}`);
 
   const { cocktail, outsideCatering } = catering;
   const weekday = isWeekday(state.selected);
-  draw("catering-other", `<h2>Other ways to serve</h2>
-    ${optionRow(cocktail.name, `${cocktail.priceLabel} <small>per guest</small>`, cocktail.description, choice("menu:cocktail", "Choose the cocktail party", state.menu === "cocktail"))}
+  const { grazing } = catering;
+  const hasGrazing = state.menu === "cocktail" && state.grazing;
+  draw("catering-reception", `<h2>Passed appetizers</h2>
+    <p class="fine">${cocktail.description}</p>
+    <div class="choice-row">${cocktail.options.map((option) => choice(`cocktail:${option.id}`, `${option.name} · ${option.priceLabel}`, state.menu === "cocktail" && state.cocktailOption === option.id)).join("")}</div>
+    ${optionRow(grazing.name, `${whole(grazing.pricePerPerson)} <small>per guest</small>`, grazing.description, choice("grazing:yes", "Add grazing station", hasGrazing))}`);
+  draw("catering-other", `<h2>Bring your own caterer</h2>
     ${optionRow(outsideCatering.name, outsideCatering.priceLabel, weekday
       ? "On this weekday, you can bring an outside caterer for a $1,000 outside catering fee. No kitchen use is allowed. Plates and table settings are included only if you use our catering. Rental options are available."
       : "The $1,000 outside catering fee is for weekday dates only.", weekday ? choice("menu:outside", "Pay the $1,000 outside catering fee", state.menu === "outside") : "")}`);
@@ -352,22 +375,43 @@ function toggle(items, value, max = Infinity) {
   return [...(items.length >= max ? items.slice(1) : items), value];
 }
 
+function setReception(cocktailOption, grazing) {
+  const chosen = cocktailOption !== "none" || grazing;
+  Object.assign(state, emptyCatering(), chosen ? { menu: "cocktail", cocktailOption, grazing } : {});
+}
+
+/** A grazing station picked for a reception does not carry over to a seated dinner. */
+function leaveReception() {
+  if (state.menu === "cocktail") state.grazing = false;
+  state.menu = null;
+}
+
 const PICKS = {
   protein(id) {
-    state.menu = null;
+    leaveReception();
     state.proteins = toggle(state.proteins, id, 2);
-    if (!state.proteins.length) Object.assign(state, { sides: [], appetizers: [], dessert: false });
+    if (!state.proteins.length) Object.assign(state, { sides: 0, appetizers: 0, grazing: false, dessert: false });
   },
   style(id) {
-    state.menu = null;
+    leaveReception();
     state.style = id;
   },
-  side(name) { state.sides = toggle(state.sides, name); },
-  appetizer(name) { state.appetizers = toggle(state.appetizers, name); },
+  side(delta) { state.sides = addOnCount(state.sides + Number(delta), PRICING_PAGE.catering.sides.maximum); },
+  appetizer(delta) { state.appetizers = addOnCount(state.appetizers + Number(delta), PRICING_PAGE.catering.appetizers.maximum); },
+  seatedGrazing() { state.grazing = !state.grazing; },
   dessert() { state.dessert = !state.dessert; },
   menu(id) {
     const next = state.menu === id ? null : id;
     Object.assign(state, emptyCatering(), { menu: next });
+  },
+  view(id) { state.view = id; },
+  cocktail(id) {
+    const same = state.menu === "cocktail" && state.cocktailOption === id;
+    setReception(same ? "none" : id, state.menu === "cocktail" && state.grazing);
+  },
+  grazing() {
+    const reception = state.menu === "cocktail";
+    setReception(reception ? state.cocktailOption : "none", !(reception && state.grazing));
   },
   bar(id) { state.beverage = state.beverage === id ? null : id; },
   penthouse() { state.penthouse = !state.penthouse; },
@@ -624,11 +668,16 @@ function applyChoices({ guestCount, venue, catering, beverages, addOns }) {
     start,
     end,
     guestCount,
+    view: catering.menu === "cocktail" ? "reception" : "seated",
     menu: ["cocktail", "outside"].includes(catering.menu) ? catering.menu : null,
+    cocktailOption: catering.menu !== "cocktail" ? null
+      : catering.grazing && catering.cocktailOption === "none" ? "none"
+        : (offered.cocktail.options.find((item) => item.id === catering.cocktailOption) || offered.cocktail.options[0]).id,
+    grazing: catering.menu !== "outside" && catering.grazing === true,
     proteins: catering.proteins.filter((id) => known(offered.proteins, id)).slice(0, 2),
     style: known(offered.styles, catering.style) || "familyStyle",
-    sides: catering.sides.filter((name) => offered.sides.options.includes(name)),
-    appetizers: catering.appetizers.filter((name) => offered.appetizers.options.includes(name)),
+    sides: addOnCount(catering.sides, offered.sides.maximum),
+    appetizers: addOnCount(catering.appetizers, offered.appetizers.maximum),
     dessert: catering.dessert,
     beverage: known(PRICING_PAGE.beverages.packages, beverages.package),
     penthouse: ADD_ONS_OPEN && addOns.penthouse === true,
@@ -671,11 +720,40 @@ async function openProposalFromLink() {
   return true;
 }
 
+/** Reads a saved lead name and email from this visit, if the browser still has them. */
+function readSessionLead() {
+  const keys = ["sh_lead", "lead", "stonehouse_lead"];
+  for (const store of [sessionStorage, localStorage]) {
+    for (const key of keys) {
+      try {
+        const data = JSON.parse(store.getItem(key) || "null");
+        if (!data || typeof data !== "object") continue;
+        const name = String(data.name || [data.first_name, data.last_name].filter(Boolean).join(" ")).trim();
+        const email = String(data.email || "").trim();
+        if (name || email) return { name, email };
+      } catch {
+        /* Ignore unreadable session values and keep looking. */
+      }
+    }
+  }
+  return null;
+}
+
+/** Fills Book Now name and email from the lead saved for this visit, when they are still here. */
+function applySessionLead() {
+  const lead = readSessionLead();
+  if (!lead) return;
+  const form = document.getElementById("checkout-form");
+  if (lead.name && !form.elements.name.value) form.elements.name.value = lead.name;
+  if (lead.email && !form.elements.email.value) form.elements.email.value = lead.email;
+}
+
 async function start() {
   if (await openProposalFromLink()) return;
   if (await openContractFromLink()) return;
   const hold = await openHoldFromLink();
   if (hold) await startFromHold(hold);
+  else applySessionLead();
 }
 
 loadMonth().catch((error) => setStatus(calStatus, error.message, true)).then(start).catch((error) => setStatus(calStatus, error.message, true)).finally(startTracking);
