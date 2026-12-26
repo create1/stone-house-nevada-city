@@ -1,7 +1,8 @@
 import crypto from "node:crypto";
 import { postCrmIntake } from "../api/crm-lead.js";
 
-const TEAM_EMAIL = "bookings@stonehouse.io";
+// Ashtyn gives the tours, and Cal.com only puts them on the bookings@ calendar.
+const TEAM_EMAILS = ["bookings@stonehouse.io", "ashtyn@stonehouse.io"];
 const HEADINGS = {
   BOOKING_CREATED: "booked",
   BOOKING_RESCHEDULED: "rescheduled",
@@ -79,7 +80,7 @@ async function emailTeam(text) {
     },
     body: JSON.stringify({
       from: process.env.RESEND_FROM_EMAIL || "Stone House <bookings@stonehouse.io>",
-      to: [TEAM_EMAIL],
+      to: TEAM_EMAILS,
       subject: text.split("\n")[0],
       text,
     }),

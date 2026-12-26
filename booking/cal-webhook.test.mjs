@@ -39,18 +39,18 @@ async function send(raw, { signWith = "secret" } = {}) {
   }
 }
 
-test("a new tour goes to the command center and then emails bookings@", async () => {
+test("a new tour goes to the command center and then emails the team", async () => {
   const { status, calls } = await send(event("BOOKING_CREATED"));
   assert.equal(status, 200);
   assert.equal(calls.length, 2);
   assert.equal(calls[0].body.email, "test@example.com");
   assert.equal(calls[0].body.eventDate, "2027-06-12");
   assert.equal(calls[0].body.guestCount, "120");
-  assert.deepEqual(calls[1].body.to, ["bookings@stonehouse.io"]);
+  assert.deepEqual(calls[1].body.to, ["bookings@stonehouse.io", "ashtyn@stonehouse.io"]);
   assert.match(calls[1].body.text, /^Tour booked: Test Visitor\nTue, Jan 5, 2027, 11:00 AM PT/);
 });
 
-test("a cancellation only emails bookings@", async () => {
+test("a cancellation only emails the team", async () => {
   const { calls } = await send(event("BOOKING_CANCELLED"));
   assert.equal(calls.length, 1);
   assert.match(calls[0].body.text, /^Tour cancelled/);
