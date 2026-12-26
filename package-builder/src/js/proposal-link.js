@@ -14,6 +14,7 @@ function choices(cart) {
     venue: { date: text(cart?.venue?.date, 10), start: Number(cart?.venue?.start) || 0, end: Number(cart?.venue?.end) || 0 },
     catering: {
       menu: text(catering.menu, 20) || null,
+      cocktailOption: text(catering.cocktailOption, 20) || null,
       proteins: list(catering.proteins),
       style: text(catering.style, 30),
       sides: list(catering.sides),

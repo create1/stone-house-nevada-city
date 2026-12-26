@@ -27,7 +27,7 @@ const state = {
 };
 
 function emptyCatering() {
-  return { menu: null, proteins: [], style: "familyStyle", sides: [], appetizers: [], dessert: false };
+  return { menu: null, cocktailOption: null, proteins: [], style: "familyStyle", sides: [], appetizers: [], dessert: false };
 }
 
 function emptyAddOns() {
@@ -64,6 +64,7 @@ function cartPayload() {
     venue: { date: state.selected?.date || null, start: state.start, end: state.end },
     catering: {
       menu: state.menu,
+      cocktailOption: state.cocktailOption,
       proteins: state.proteins,
       style: state.style,
       sides: state.sides,
@@ -308,7 +309,7 @@ function renderCatering() {
   const { cocktail, outsideCatering } = catering;
   const weekday = isWeekday(state.selected);
   draw("catering-other", `<h2>Other ways to serve</h2>
-    ${optionRow(cocktail.name, `${cocktail.priceLabel} <small>per guest</small>`, cocktail.description, choice("menu:cocktail", "Choose the cocktail party", state.menu === "cocktail"))}
+    ${optionRow(cocktail.name, `${cocktail.priceLabel} <small>per guest</small>`, cocktail.description, cocktail.options.map((option) => choice(`cocktail:${option.id}`, `${option.name} · ${option.priceLabel}`, state.menu === "cocktail" && state.cocktailOption === option.id)).join(""))}
     ${optionRow(outsideCatering.name, outsideCatering.priceLabel, weekday
       ? "On this weekday, you can bring an outside caterer for a $1,000 outside catering fee. No kitchen use is allowed. Plates and table settings are included only if you use our catering. Rental options are available."
       : "The $1,000 outside catering fee is for weekday dates only.", weekday ? choice("menu:outside", "Pay the $1,000 outside catering fee", state.menu === "outside") : "")}`);
@@ -368,6 +369,10 @@ const PICKS = {
   menu(id) {
     const next = state.menu === id ? null : id;
     Object.assign(state, emptyCatering(), { menu: next });
+  },
+  cocktail(id) {
+    const next = state.menu === "cocktail" && state.cocktailOption === id ? null : id;
+    Object.assign(state, emptyCatering(), next ? { menu: "cocktail", cocktailOption: next } : {});
   },
   bar(id) { state.beverage = state.beverage === id ? null : id; },
   penthouse() { state.penthouse = !state.penthouse; },
@@ -613,6 +618,7 @@ function applyChoices({ guestCount, venue, catering, beverages, addOns }) {
     end,
     guestCount,
     menu: ["cocktail", "outside"].includes(catering.menu) ? catering.menu : null,
+    cocktailOption: catering.menu === "cocktail" && offered.cocktail.options.some((item) => item.id === catering.cocktailOption) ? catering.cocktailOption : catering.menu === "cocktail" ? "three" : null,
     proteins: catering.proteins.filter((id) => known(offered.proteins, id)).slice(0, 2),
     style: known(offered.styles, catering.style) || "familyStyle",
     sides: catering.sides.filter((name) => offered.sides.options.includes(name)),

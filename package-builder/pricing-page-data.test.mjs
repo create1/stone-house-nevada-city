@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildEstimate, venueRateForISO } from "./src/js/pricing-page-data.js";
+import { readFileSync } from "node:fs";
+import { buildEstimate, PRICING_PAGE, venueRateForISO } from "./src/js/pricing-page-data.js";
 import { contractLines } from "../booking/contract-db.mjs";
 import { quoteTotals } from "../booking/contract-document.mjs";
 
@@ -130,6 +131,38 @@ test("hours beyond 12 are $1,000 each, with no service fee or tax", () => {
   assert.equal(long.deposit, price().deposit + 1000);
   assert.equal(long.serviceFee + long.salesTax, 0);
   assert.equal(price(6, 30).hours.label, "11:00 AM – 11:00 PM");
+});
+
+test("menu dishes match the wedding pricing pamphlet", () => {
+  const pamphlet = readFileSync(new URL("../pricing-per-protein.html", import.meta.url), "utf8")
+    .replace(/&rsquo;/g, "’")
+    .replace(/&egrave;/g, "è")
+    .replace(/&amp;/g, "&");
+  const dishes = [
+    ...PRICING_PAGE.catering.proteins.flatMap((protein) => protein.examples.flatMap((dish) => [dish.name, dish.text].filter(Boolean))),
+    ...PRICING_PAGE.catering.styles.flatMap((style) => style.dishes),
+    "Saffron arancini with black garlic aioli",
+    "Bacon-wrapped dates stuffed with blue cheese",
+    "Za’atar chicken and red pepper skewers with tzatziki",
+    "Tuna tartare with avocado cream and a crispy wonton",
+    "Butter lettuce with spiced walnuts, apples, and Point Reyes blue cheese",
+  ];
+  for (const dish of dishes) {
+    const needle = dish.replace(/\.$/, "");
+    assert.ok(pamphlet.toLowerCase().includes(needle.toLowerCase()), dish);
+  }
+  assert.doesNotMatch(JSON.stringify(PRICING_PAGE.catering), /Roasted chicken|lemon thyme garlic jus|Salad/);
+});
+
+test("cocktail party offers the pamphlet’s three and five passed options", () => {
+  const three = priceFor({ menu: "cocktail", cocktailOption: "three" });
+  const five = priceFor({ menu: "cocktail", cocktailOption: "five" });
+  const fallback = priceFor({ menu: "cocktail" });
+  assert.equal(three.catering.priceFrom, 39);
+  assert.equal(three.catering.name, "Cocktail party · Three passed hors d’oeuvres");
+  assert.equal(five.catering.priceFrom, 49);
+  assert.equal(five.catering.total, 4900);
+  assert.equal(fallback.catering.priceFrom, 39);
 });
 
 test("half the venue rental is taxed only when food or drink is served", () => {

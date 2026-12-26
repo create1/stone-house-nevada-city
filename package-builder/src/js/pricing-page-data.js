@@ -7,12 +7,12 @@
 
 /** Comes with every protein, on top of the entrée. */
 const DINNER_INCLUDES = [
-  "3 hors d’oeuvres",
-  "Salad",
+  "Three passed hors d’oeuvres",
+  "Butter lettuce with spiced walnuts, apples, and Point Reyes blue cheese",
   "2 sides",
   "Table setting",
   "Cloth napkins",
-  "Coffee, tea, lemonade",
+  "Coffee, hot tea, iced tea, and lavender lemonade",
 ];
 
 export const PRICING_PAGE = {
@@ -60,8 +60,10 @@ export const PRICING_PAGE = {
         image: "/assets/images/per-protein/vegan.jpg",
         examples: [
           { name: "Thai green curry", text: "With eggplant, cauliflower, and basmati" },
-          { name: "Handmade agnolotti", text: "" },
-          { name: "Potato gnocchi", text: "" },
+          { name: "Charred squash and chickpeas", text: "In a warm spiced sauce, finished with herbs and chili oil." },
+          { name: "Handmade agnolotti", text: "On cool yogurt, with pomegranate, mint, and a ribbon of chili oil." },
+          { name: "Potato gnocchi", text: "On a golden puree, with roasted mushrooms, sage, and a toasted crumb." },
+          { name: "Roasted beets", text: "On a vivid beet cream, with citrus, herbs, seeds, and a little crunch." },
         ],
       },
       {
@@ -73,8 +75,8 @@ export const PRICING_PAGE = {
         includes: ["Chicken entrée", "Vegetarian option", ...DINNER_INCLUDES],
         image: "/assets/images/per-protein/chicken.jpg",
         examples: [
-          { name: "Za’atar chicken", text: "With roasted garlic jus" },
-          { name: "Roasted chicken", text: "With lemon thyme garlic jus, farro, butternut squash, and wild mushrooms" },
+          { name: "Za’atar chicken with roasted garlic jus", text: "" },
+          { name: "Za’atar chicken with farro, butternut squash, and wild mushrooms", text: "" },
         ],
       },
       {
@@ -86,8 +88,8 @@ export const PRICING_PAGE = {
         includes: ["Fish entrée", "Vegetarian option", ...DINNER_INCLUDES],
         image: "/assets/images/per-protein/fish.jpg",
         examples: [
-          { name: "Roasted salmon", text: "With lemon chive butter" },
-          { name: "Seared seabass", text: "With roasted cauliflower, tomato, olive, and garlic" },
+          { name: "Roasted salmon with lemon chive butter", text: "" },
+          { name: "Seared seabass with roasted cauliflower, tomato, olive, and garlic", text: "" },
         ],
       },
       {
@@ -99,9 +101,10 @@ export const PRICING_PAGE = {
         includes: ["Steak entrée", "Vegetarian option", ...DINNER_INCLUDES],
         image: "/assets/images/per-protein/steak.jpg",
         examples: [
-          { name: "Flat iron steak", text: "With grilled peppers and chimichurri" },
-          { name: "Beef short ribs", text: "With gremolata" },
-          { name: "Filet of beef", text: "With potato Gruyère gratin and red wine sauce" },
+          { name: "Flat iron steak with grilled peppers and chimichurri", text: "" },
+          { name: "Beef short ribs with gremolata", text: "" },
+          { name: "Filet of beef, potato Gruyère gratin, and red wine sauce", text: "" },
+          { name: "Beef short ribs with horseradish potato puree and onion rings", text: "" },
         ],
       },
     ],
@@ -112,7 +115,12 @@ export const PRICING_PAGE = {
         upcharge: 0,
         priceLabel: "Included",
         description: "Three passed hors d’oeuvres, one first course, two entrées, a seasonal vegetarian entrée, and two sides.",
-        dishes: ["Za’atar chicken with roasted garlic jus", "Beef short ribs with gremolata"],
+        dishes: [
+          "Za’atar chicken with roasted garlic jus",
+          "Beef short ribs with gremolata",
+          "Flat iron steak with grilled peppers and chimichurri",
+          "Roasted salmon with lemon chive butter",
+        ],
       },
       {
         id: "buffet",
@@ -120,7 +128,12 @@ export const PRICING_PAGE = {
         upcharge: 0,
         priceLabel: "Included",
         description: "Three passed hors d’oeuvres, one first course, two entrées, a seasonal vegetarian entrée, and two sides.",
-        dishes: ["Flat iron steak with grilled peppers and chimichurri", "Roasted salmon with lemon chive butter"],
+        dishes: [
+          "Za’atar chicken with roasted garlic jus",
+          "Beef short ribs with gremolata",
+          "Flat iron steak with grilled peppers and chimichurri",
+          "Roasted salmon with lemon chive butter",
+        ],
       },
       {
         // The pamphlet's plated range is $10 above family style and buffet ($79–$99 against $69–$89).
@@ -130,7 +143,12 @@ export const PRICING_PAGE = {
         priceLabel: "+$10 per guest",
         usesHighestProtein: true,
         description: "Three passed hors d’oeuvres, one first course, two entrées, and a seasonal vegetarian entrée. Each entrée is served with its accompaniments in place of the two sides. With two proteins, the higher price applies to every guest.",
-        dishes: ["Filet of beef, potato Gruyère gratin, and red wine sauce", "Seared seabass with roasted cauliflower, tomato, olive, and garlic"],
+        dishes: [
+          "Filet of beef, potato Gruyère gratin, and red wine sauce",
+          "Seared seabass with roasted cauliflower, tomato, olive, and garlic",
+          "Za’atar chicken with farro, butternut squash, and wild mushrooms",
+          "Beef short ribs with horseradish potato puree and onion rings",
+        ],
       },
     ],
     sides: {
@@ -157,7 +175,11 @@ export const PRICING_PAGE = {
       priceFrom: 39,
       priceTo: 69,
       priceLabel: "$39–$69",
-      description: "The reception. Passed hors d’oeuvres. Three are $39 per guest for each hour. Five are $49. The estimate uses the $39 starting price for one hour.",
+      description: "The reception. Passed hors d’oeuvres. Three are $39 per guest for each hour. Five are $49. A few from the menu: saffron arancini with black garlic aioli; bacon-wrapped dates stuffed with blue cheese; za’atar chicken and red pepper skewers with tzatziki; tuna tartare with avocado cream and a crispy wonton.",
+      options: [
+        { id: "three", name: "Three passed hors d’oeuvres", pricePerPerson: 39, priceLabel: "$39 per guest for each hour" },
+        { id: "five", name: "Five passed hors d’oeuvres", pricePerPerson: 49, priceLabel: "$49 per guest" },
+      ],
       image: "/assets/catering/stone-house-family-style-mediterranean-catering-table.jpg",
     },
     outsideCatering: {
@@ -306,6 +328,7 @@ export function buildEstimate(cart) {
 
   const outside = cart?.catering?.menu === "outside";
   const cocktail = !outside && cart?.catering?.menu === "cocktail";
+  const cocktailOption = catering.cocktail.options.find((item) => item.id === cart?.catering?.cocktailOption) || catering.cocktail.options[0];
   const proteins = outside || cocktail ? [] : cateringProteins(cart?.catering);
   const style = catering.styles.find((item) => item.id === cart?.catering?.style) || catering.styles[0];
   let cateringName = null;
@@ -315,8 +338,8 @@ export function buildEstimate(cart) {
     cateringName = catering.outsideCatering.name;
     cateringTotal = add("Catering", cateringName, 1, catering.outsideCatering.price);
   } else if (cocktail) {
-    cateringName = catering.cocktail.name;
-    pricePerGuest = catering.cocktail.priceFrom;
+    cateringName = `${catering.cocktail.name} · ${cocktailOption.name}`;
+    pricePerGuest = cocktailOption.pricePerPerson;
     cateringTotal = add("Catering", cateringName, guestCount, pricePerGuest, true);
   } else if (proteins.length) {
     const prices = proteins.map((item) => item.pricePerPerson);
