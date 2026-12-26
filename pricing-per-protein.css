@@ -161,7 +161,18 @@
 
 /* Body overflow-x:hidden turns the page into its own scroller on phones,
    so a fixed button rides up with the content. Clip sideways overflow on
-   the viewport instead, and keep Book a call on the screen. */
+   the viewport instead, and keep the quote button on the screen. */
+
+.pm-quote-cta {
+  margin-top: 28px;
+}
+
+.pm-quote-cta .btn-gold {
+  max-width: 100%;
+  text-align: center;
+  line-height: 1.3;
+  white-space: normal;
+}
 html:has(body.page-wedding-pamphlet) {
   overflow-x: clip;
 }
@@ -170,10 +181,9 @@ body.page-wedding-pamphlet {
   overflow: visible;
 }
 
-body.page-wedding-pamphlet #float-cta,
-body.page-wedding-pamphlet.pm-float-on #float-cta,
-body.page-wedding-pamphlet #float-cta:hover,
-body.page-wedding-pamphlet #float-cta:focus {
+html:has(body.page-wedding-pamphlet) #float-cta,
+html:has(body.page-wedding-pamphlet) #float-cta:hover,
+html:has(body.page-wedding-pamphlet) #float-cta:focus {
   position: fixed !important;
   top: auto !important;
   left: auto !important;
@@ -181,10 +191,49 @@ body.page-wedding-pamphlet #float-cta:focus {
   bottom: max(20px, env(safe-area-inset-bottom, 0px)) !important;
   margin: 0 !important;
   z-index: 200 !important;
+  max-width: min(320px, calc(100vw - 32px)) !important;
+  padding: 14px 18px !important;
+  font-size: 13px !important;
+  letter-spacing: 0.02em !important;
+  text-transform: none !important;
+  line-height: 1.3 !important;
+  white-space: normal !important;
+  background: #c9a86a !important;
+  color: #1a1714 !important;
+}
+
+html:has(body.page-wedding-pamphlet) #float-cta {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+html:has(body.page-wedding-pamphlet.pm-float-on) #float-cta {
   opacity: 1 !important;
   visibility: visible !important;
-  transform: none !important;
-  transition: none !important;
+  pointer-events: auto !important;
+}
+
+@media (max-width: 699px) {
+  html:has(body.page-wedding-pamphlet) #float-cta,
+  html:has(body.page-wedding-pamphlet) #float-cta:hover,
+  html:has(body.page-wedding-pamphlet) #float-cta:focus {
+    left: max(72px, env(safe-area-inset-left, 0px)) !important;
+    right: max(12px, env(safe-area-inset-right, 0px)) !important;
+    max-width: none !important;
+    text-align: center !important;
+  }
+}
+
+body.page-wedding-pamphlet .pm-spread,
+body.page-wedding-pamphlet .pm-catering,
+body.page-wedding-pamphlet .pm-bar,
+body.page-wedding-pamphlet .pm-faq-sec {
+  scroll-margin-bottom: 88px;
+}
+
+body.page-wedding-pamphlet .pm-quote-cta {
+  padding-bottom: 8px;
 }
 
 body.page-wedding-pamphlet .pm-hero-inner {
