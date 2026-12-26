@@ -183,15 +183,19 @@ function choosePackage(id) {
   document.getElementById("hours-note").hidden = !wedding;
   document.getElementById("outside-note").hidden = !wedding;
   document.getElementById("to-catering").hidden = !wedding;
-  document.getElementById("venue-only").textContent = wedding ? "Book the venue now" : "Book this package";
+  const choosesBar = Boolean(pkg?.choosesBar);
+  document.getElementById("venue-only").textContent = wedding ? "Book the venue now" : choosesBar ? "Choose your bar" : "Book this package";
   document.getElementById("booking-note").innerHTML = wedding
     ? "<strong>Book the venue now.</strong> All we need is your name, your email, your phone number, your signature, and the deposit. Guest count, catering, and everything else can come later."
-    : "<strong>Book this package.</strong> The guest count, hours, dinner, and bar are set by the package. All we need is your name, your email, your phone number, your signature, and the deposit.";
+    : choosesBar
+      ? "<strong>Choose your bar.</strong> Dinner is included. Pick Beer &amp; Wine, Premium Bar, or Top Shelf, then book. All we need is your name, your email, your phone number, your signature, and the deposit."
+      : "<strong>Book this package.</strong> The guest count, hours, and champagne toast are set by the package. All we need is your name, your email, your phone number, your signature, and the deposit.";
   document.getElementById("venue-fine").hidden = !wedding;
   const quote = currentQuote();
   document.getElementById("venue-price").textContent = quote ? money(quote.lines.reduce((sum, line) => sum + line.total, 0)) : "";
   renderPackages();
   renderHoursNote();
+  renderSteps();
   renderSummary();
 }
 
@@ -205,7 +209,8 @@ function renderHoursNote() {
 }
 
 function renderSteps() {
-  document.getElementById("steps").innerHTML = STEPS.map(([step, label], index) => {
+  const steps = packageChoice()?.choosesBar ? STEPS.filter(([step]) => step !== 2) : STEPS;
+  document.getElementById("steps").innerHTML = steps.map(([step, label], index) => {
     const cls = step === state.step ? "active" : step < state.step ? "done" : "";
     return `<li class="step-pill ${cls}"${step === state.step ? ' aria-current="step"' : ""}>${index + 1}<span class="step-name">. ${label}</span></li>`;
   }).join("");
@@ -223,6 +228,7 @@ function showStep(step) {
   });
   renderSteps();
   if (step === 2) renderCatering();
+  if (step === 3) renderBar();
   if (step === 5) renderReview();
   window.scrollTo({ top: 0, behavior: "instant" });
 }
@@ -403,11 +409,27 @@ function renderCatering() {
       : "The $1,000 outside catering fee is for weekday dates only.", weekday ? choice("menu:outside", "Pay the $1,000 outside catering fee", state.menu === "outside") : "")}`);
 }
 
+function packageChoice() {
+  return smallPackagesFor(state.selected?.date, state.today).find((item) => item.id === state.package) || null;
+}
+
 function renderBar() {
-  document.getElementById("bar-lead").textContent = PRICING_PAGE.beverages.lead;
-  draw("bar-grid", PRICING_PAGE.beverages.packages.map((pkg) => (
-    photoCard(`bar:${pkg.id}`, pkg, whole(pkg.pricePerPerson), "per guest", state.beverage === pkg.id)
+  const pkg = packageChoice();
+  const guests = pkg?.choosesBar ? pkg.guests : null;
+  document.getElementById("bar-lead").textContent = guests
+    ? `Choose Beer & Wine, Premium Bar, or Top Shelf. The price is per guest, for up to ${guests} guests.`
+    : PRICING_PAGE.beverages.lead;
+  draw("bar-grid", PRICING_PAGE.beverages.packages.map((bar) => (
+    photoCard(
+      `bar:${bar.id}`,
+      bar,
+      guests ? whole(bar.pricePerPerson * guests) : whole(bar.pricePerPerson),
+      guests ? `for up to ${guests} guests` : "per guest",
+      state.beverage === bar.id,
+    )
   )).join(""));
+  document.querySelector('.panel[data-step="3"] [data-back]').dataset.back = pkg ? "1" : "2";
+  if (state.beverage) setStatus(document.getElementById("bar-status"), "");
 }
 
 function renderAddOns() {
@@ -553,6 +575,10 @@ document.getElementById("venue-only").addEventListener("click", () => {
   renderBar();
   renderAddOns();
   renderSummary();
+  if (packageChoice()?.choosesBar) {
+    showStep(3);
+    return;
+  }
   document.querySelector('.panel[data-step="5"] [data-back]').dataset.back = state.package ? "1" : "3";
   showStep(5);
 });
@@ -563,7 +589,16 @@ document.getElementById("skip-catering").addEventListener("click", () => {
   showStep(3);
 });
 document.querySelectorAll("[data-next]").forEach((button) => {
-  button.addEventListener("click", () => showStep(Number(button.dataset.next)));
+  button.addEventListener("click", () => {
+    if (state.step === 3 && packageChoice()?.choosesBar && !state.beverage) {
+      setStatus(document.getElementById("bar-status"), "Choose a beverage package.", true);
+      return;
+    }
+    if (state.step === 3 && packageChoice()?.choosesBar) {
+      document.querySelector('.panel[data-step="5"] [data-back]').dataset.back = "3";
+    }
+    showStep(Number(button.dataset.next));
+  });
 });
 document.querySelectorAll("[data-back]").forEach((button) => {
   button.addEventListener("click", () => showStep(Number(button.dataset.back)));
@@ -767,11 +802,16 @@ async function startFromProposal({ cart, name, email }) {
   form.elements.email.value = email;
   const open = item && ["available", "hold", "weekend"].includes(item.state);
   if (open) selectDate(item);
-  if (open && cart.package) choosePackage(cart.package);
+  if (open && cart.package) {
+    choosePackage(cart.package);
+    const savedBar = cart.beverages?.package;
+    state.beverage = PRICING_PAGE.beverages.packages.some((item) => item.id === savedBar) ? savedBar : null;
+  }
   renderBar();
   renderAddOns();
   renderSummary();
   if (open) {
+    document.querySelector('.panel[data-step="5"] [data-back]').dataset.back = packageChoice()?.choosesBar ? "3" : state.package ? "1" : "3";
     showStep(5);
     return;
   }

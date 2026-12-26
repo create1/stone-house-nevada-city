@@ -44,9 +44,9 @@ export const PRICING_PAGE = {
     depositRate: 0.5,
   },
   catering: {
-    foodMinimum: 3500,
+    foodMinimum: 3000,
     lead:
-      "Choose one or two proteins. With two, the price per guest is the average of both. Prices are before tax and the 22% service fee. Food catering has a $3,500 minimum.",
+      "Choose one or two proteins. With two, the price per guest is the average of both. Prices are before tax and the 22% service fee. Food catering has a $3,000 minimum.",
     includesNote:
       "Family style, buffet, and plated include china, stemware, silverware, and cloth napkins. Those are included only with Stone House catering. Tablecloths are not included.",
     proteins: [
@@ -252,10 +252,11 @@ export const SMALL_PACKAGES = [
     guests: 15,
     hours: 3,
     windowDays: null,
-    food: 3500,
-    bar: 1200,
+    food: 3000,
+    bar: 0,
+    choosesBar: true,
     price: 2500,
-    summary: "Up to 15 guests · 3 hours · dinner and beer and wine",
+    summary: "Up to 15 guests · 3 hours · dinner included · bar chosen next",
   },
   {
     id: "micro-wedding",
@@ -263,10 +264,11 @@ export const SMALL_PACKAGES = [
     guests: 30,
     hours: 5,
     windowDays: null,
-    food: 3500,
-    bar: 1200,
+    food: 3000,
+    bar: 0,
+    choosesBar: true,
     price: 4500,
-    summary: "Up to 30 guests · 5 hours · dinner, cocktail hour, and beer and wine",
+    summary: "Up to 30 guests · 5 hours · dinner and cocktail hour · bar chosen next",
   },
 ];
 
@@ -304,6 +306,9 @@ export function smallPackageProblem(cart, today) {
     return pkg.windowDays
       ? `${pkg.name} is offered Monday through Thursday, within ${pkg.windowDays} days.`
       : `${pkg.name} is offered Monday through Thursday.`;
+  }
+  if (pkg.choosesBar && !PRICING_PAGE.beverages.packages.some((item) => item.id === cart?.beverages?.package)) {
+    return `Choose a beverage package for ${pkg.name}.`;
   }
   return "";
 }
@@ -362,7 +367,7 @@ export function rentalHours(venueCart) {
 /** How a booking can change after it is signed. This restates Sections 3, 3A, 3B, and 17 of the contract. */
 export const CHANGE_RULES = [
   ["Add guests", "You can raise your guest count until 14 days before your event. Your total goes up to match."],
-  ["Lower your guest count", "Tell us at least 14 days before your event and we lower the catering total to match. After that, you pay for the count on file. On Saturdays the count cannot go below 80. Food catering has a $3,500 minimum."],
+  ["Lower your guest count", "Tell us at least 14 days before your event and we lower the catering total to match. After that, you pay for the count on file. On Saturdays the count cannot go below 80. Food catering has a $3,000 minimum."],
   ["Change your menu", "You can change your menu choices until 14 business days before your event. Later changes may cost extra."],
   ["Add catering or bar later", "Choose your package at least 3 months before your event. If you book closer than that, choose it within the first third of the time between signing and your event."],
 ];
@@ -493,13 +498,16 @@ function packageEstimate(cart, pkg, date) {
   };
   const venueCost = add("Venue", `${pkg.name} · ${pkg.hours} ${pkg.hours === 1 ? "hour" : "hours"}`, 1, smallPackagePrice(pkg));
   if (pkg.food) add("Catering", `Dinner for up to ${pkg.guests} guests`, 1, pkg.food, true);
-  if (pkg.bar) add("Beverage", "Beer & Wine", 1, pkg.bar, true);
+  const bar = pkg.choosesBar
+    ? PRICING_PAGE.beverages.packages.find((item) => item.id === cart?.beverages?.package) || null
+    : null;
+  const beverageTotal = bar ? add("Beverage", bar.name, pkg.guests, bar.pricePerPerson, true) : 0;
   const start = Number(cart?.venue?.start) || 16;
   const end = start + pkg.hours;
   const sum = (list) => roundMoney(list.reduce((total, line) => total + line.total, 0));
   const foodAndBeverage = sum(lines.filter((line) => line.foodAndBeverage));
   const serviceFee = roundMoney(foodAndBeverage * fees.serviceFeeRate);
-  const served = pkg.food > 0 || pkg.bar > 0 || pkg.id === "just-us";
+  const served = pkg.food > 0 || beverageTotal > 0 || pkg.id === "just-us";
   const taxableVenue = served ? roundMoney(venueCost * fees.venueTaxableShare) : 0;
   const salesTax = Math.round(Math.round((foodAndBeverage + serviceFee + taxableVenue) * 100) * (fees.salesTaxRate * 100) / 100) / 100;
   return {
@@ -510,7 +518,7 @@ function packageEstimate(cart, pkg, date) {
     hours: { start, end, extra: 0, label: `${hourLabel(start)} – ${hourLabel(end)}` },
     penthouse: 0,
     catering: { menu: pkg.food ? "package" : null, proteins: [], style: null, name: pkg.food ? "Dinner" : null, priceFrom: null, total: pkg.food },
-    beverages: { package: pkg.bar ? "beer-wine" : null, name: pkg.bar ? "Beer & Wine" : null, total: pkg.bar },
+    beverages: { package: bar?.id || null, name: bar?.name || null, total: beverageTotal },
     serviceFee,
     salesTax,
     taxableVenue,
