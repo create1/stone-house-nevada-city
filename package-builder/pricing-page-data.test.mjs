@@ -159,13 +159,15 @@ test("small packages are Monday through Thursday, and Just Us stays inside 60 da
   assert.deepEqual(smallPackagesFor("2027-04-01", "2026-12-26").map((pkg) => pkg.id), ["inner-circle", "micro-wedding"]);
   assert.deepEqual(smallPackagesFor("2027-01-07", "2026-12-26").map((pkg) => pkg.id), ["just-us", "inner-circle", "micro-wedding"]);
   const weekday = buildEstimate({ package: "inner-circle", guestCount: 15, venue: { date: "2027-02-01", start: 16 }, beverages: { package: "beer-wine" } });
-  assert.equal(weekday.lines.reduce((sum, line) => sum + line.total, 0), 6100);
+  assert.equal(weekday.venue.cost, 3000);
+  assert.equal(weekday.lines.reduce((sum, line) => sum + line.total, 0), 6600);
   assert.equal(weekday.beverages.total, 600);
   assert.equal(weekday.hours.label, "4:00 PM – 7:00 PM");
   const premium = buildEstimate({ package: "inner-circle", guestCount: 15, venue: { date: "2027-02-01", start: 16 }, beverages: { package: "premium" } });
   assert.equal(premium.beverages.total, 750);
   const micro = buildEstimate({ package: "micro-wedding", guestCount: 30, venue: { date: "2027-02-04", start: 16 }, beverages: { package: "top-shelf" } });
-  assert.equal(micro.lines.reduce((sum, line) => sum + line.total, 0), 9300);
+  assert.equal(micro.venue.cost, 5000);
+  assert.equal(micro.lines.reduce((sum, line) => sum + line.total, 0), 9800);
   assert.equal(micro.beverages.total, 1800);
   assert.equal(smallPackageProblem({ package: "inner-circle", venue: { date: "2027-02-01" } }, "2026-12-26"), "Choose a beverage package for Inner Circle.");
   assert.match(smallPackageProblem({ package: "just-us", venue: { date: "2027-04-01" } }, "2026-12-26"), /60 days/);

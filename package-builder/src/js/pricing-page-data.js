@@ -255,8 +255,8 @@ export const SMALL_PACKAGES = [
     food: 3000,
     bar: 0,
     choosesBar: true,
-    price: 2500,
-    summary: "Up to 15 guests · 3 hours · dinner included · bar chosen next",
+    price: 3000,
+    summary: "Up to 15 guests · 3 hours · $1,000 an hour · dinner included · bar chosen next",
   },
   {
     id: "micro-wedding",
@@ -267,8 +267,8 @@ export const SMALL_PACKAGES = [
     food: 3000,
     bar: 0,
     choosesBar: true,
-    price: 4500,
-    summary: "Up to 30 guests · 5 hours · dinner and cocktail hour · bar chosen next",
+    price: 5000,
+    summary: "Up to 30 guests · 5 hours · $1,000 an hour · dinner and cocktail hour · bar chosen next",
   },
 ];
 
