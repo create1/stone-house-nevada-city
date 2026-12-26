@@ -17,6 +17,7 @@ function choices(cart) {
     catering: {
       menu: text(catering.menu, 20) || null,
       cocktailOption: text(catering.cocktailOption, 20) || null,
+      grazing: catering.grazing === true,
       proteins: list(catering.proteins),
       style: text(catering.style, 30),
       sides: addOnCount(catering.sides, 12),

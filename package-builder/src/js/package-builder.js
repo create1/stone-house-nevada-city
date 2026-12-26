@@ -28,7 +28,7 @@ const state = {
 };
 
 function emptyCatering() {
-  return { menu: null, cocktailOption: null, proteins: [], style: "familyStyle", sides: 0, appetizers: 0, dessert: false };
+  return { menu: null, cocktailOption: null, grazing: false, proteins: [], style: "familyStyle", sides: 0, appetizers: 0, dessert: false };
 }
 
 function emptyAddOns() {
@@ -66,6 +66,7 @@ function cartPayload() {
     catering: {
       menu: state.menu,
       cocktailOption: state.cocktailOption,
+      grazing: state.grazing,
       proteins: state.proteins,
       style: state.style,
       sides: state.sides,
@@ -323,9 +324,12 @@ function renderCatering() {
 
   const { cocktail, outsideCatering } = catering;
   const weekday = isWeekday(state.selected);
-  draw("catering-reception", `<h2>How many passed appetizers?</h2>
+  const { grazing } = catering;
+  const hasGrazing = state.menu === "cocktail" && state.grazing;
+  draw("catering-reception", `<h2>Passed appetizers</h2>
     <p class="fine">${cocktail.description}</p>
-    <div class="choice-row">${cocktail.options.map((option) => choice(`cocktail:${option.id}`, `${option.name} · ${option.priceLabel}`, state.menu === "cocktail" && state.cocktailOption === option.id)).join("")}</div>`);
+    <div class="choice-row">${cocktail.options.map((option) => choice(`cocktail:${option.id}`, `${option.name} · ${option.priceLabel}`, state.menu === "cocktail" && state.cocktailOption === option.id)).join("")}</div>
+    ${optionRow(grazing.name, `${whole(grazing.pricePerPerson)} <small>per guest</small>`, grazing.description, choice("grazing:yes", "Add grazing station", hasGrazing))}`);
   draw("catering-other", `<h2>Bring your own caterer</h2>
     ${optionRow(outsideCatering.name, outsideCatering.priceLabel, weekday
       ? "On this weekday, you can bring an outside caterer for a $1,000 outside catering fee. No kitchen use is allowed. Plates and table settings are included only if you use our catering. Rental options are available."
@@ -370,6 +374,11 @@ function toggle(items, value, max = Infinity) {
   return [...(items.length >= max ? items.slice(1) : items), value];
 }
 
+function setReception(cocktailOption, grazing) {
+  const chosen = cocktailOption !== "none" || grazing;
+  Object.assign(state, emptyCatering(), chosen ? { menu: "cocktail", cocktailOption, grazing } : {});
+}
+
 const PICKS = {
   protein(id) {
     state.menu = null;
@@ -389,8 +398,12 @@ const PICKS = {
   },
   view(id) { state.view = id; },
   cocktail(id) {
-    const next = state.menu === "cocktail" && state.cocktailOption === id ? null : id;
-    Object.assign(state, emptyCatering(), next ? { menu: "cocktail", cocktailOption: next } : {});
+    const same = state.menu === "cocktail" && state.cocktailOption === id;
+    setReception(same ? "none" : id, state.menu === "cocktail" && state.grazing);
+  },
+  grazing() {
+    const reception = state.menu === "cocktail";
+    setReception(reception ? state.cocktailOption : "none", !(reception && state.grazing));
   },
   bar(id) { state.beverage = state.beverage === id ? null : id; },
   penthouse() { state.penthouse = !state.penthouse; },
@@ -637,7 +650,10 @@ function applyChoices({ guestCount, venue, catering, beverages, addOns }) {
     guestCount,
     view: catering.menu === "cocktail" ? "reception" : "seated",
     menu: ["cocktail", "outside"].includes(catering.menu) ? catering.menu : null,
-    cocktailOption: catering.menu === "cocktail" ? (offered.cocktail.options.find((item) => item.id === catering.cocktailOption) || offered.cocktail.options[0]).id : null,
+    cocktailOption: catering.menu !== "cocktail" ? null
+      : catering.grazing && catering.cocktailOption === "none" ? "none"
+        : (offered.cocktail.options.find((item) => item.id === catering.cocktailOption) || offered.cocktail.options[0]).id,
+    grazing: catering.menu === "cocktail" && catering.grazing === true,
     proteins: catering.proteins.filter((id) => known(offered.proteins, id)).slice(0, 2),
     style: known(offered.styles, catering.style) || "familyStyle",
     sides: addOnCount(catering.sides, offered.sides.maximum),

@@ -100,6 +100,15 @@ test("add-on counts are capped, and proposals saved with dish names keep their p
   assert.equal(total({ sides: ["Rice Pilaf", "Grilled Asparagus"], appetizers: ["Bruschetta"] }), 6900 + 1200 + 500);
 });
 
+test("a reception can be passed appetizers, a grazing station, or both", () => {
+  const reception = (extras) => priceFor({ menu: "cocktail", ...extras }).catering;
+  assert.equal(reception({ cocktailOption: "five", grazing: true }).total, 4900 + 2500);
+  assert.equal(reception({ cocktailOption: "none", grazing: true }).name, "Grazing station");
+  // $2,500 of grazing alone is topped up to the food minimum.
+  assert.equal(reception({ cocktailOption: "none", grazing: true }).total, 3500);
+  assert.equal(reception({ cocktailOption: "three" }).total, 3900);
+});
+
 test("florals and vendor services carry no fee or tax", () => {
   const quote = buildEstimate({
     guestCount: 100,

@@ -166,6 +166,7 @@ export const PRICING_PAGE = {
       ],
       image: "/assets/catering/stone-house-family-style-mediterranean-catering-table.jpg",
     },
+    grazing: { name: "Grazing station", pricePerPerson: 25, description: "Book it on its own, or add it to your passed appetizers." },
     outsideCatering: {
       id: "outside",
       name: "Outside Catering",
@@ -318,7 +319,11 @@ export function buildEstimate(cart) {
 
   const outside = cart?.catering?.menu === "outside";
   const cocktail = !outside && cart?.catering?.menu === "cocktail";
-  const cocktailOption = catering.cocktail.options.find((item) => item.id === cart?.catering?.cocktailOption) || catering.cocktail.options[0];
+  // A reception is passed appetizers, a grazing station, or both.
+  const grazing = cocktail && cart.catering.grazing === true;
+  const cocktailOption = grazing && cart.catering.cocktailOption === "none"
+    ? null
+    : catering.cocktail.options.find((item) => item.id === cart?.catering?.cocktailOption) || catering.cocktail.options[0];
   const proteins = outside || cocktail ? [] : cateringProteins(cart?.catering);
   const style = catering.styles.find((item) => item.id === cart?.catering?.style) || catering.styles[0];
   let cateringName = null;
@@ -328,9 +333,13 @@ export function buildEstimate(cart) {
     cateringName = catering.outsideCatering.name;
     cateringTotal = add("Catering", cateringName, 1, catering.outsideCatering.price);
   } else if (cocktail) {
-    cateringName = `${catering.cocktail.name} · ${cocktailOption.name}`;
-    pricePerGuest = cocktailOption.pricePerPerson;
-    cateringTotal = add("Catering", cateringName, guestCount, pricePerGuest, true);
+    const parts = [
+      cocktailOption && { name: `${catering.cocktail.name} · ${cocktailOption.name}`, price: cocktailOption.pricePerPerson },
+      grazing && { name: catering.grazing.name, price: catering.grazing.pricePerPerson },
+    ].filter(Boolean);
+    cateringName = parts.map((part) => part.name).join(" + ");
+    pricePerGuest = parts.reduce((sum, part) => sum + part.price, 0);
+    for (const part of parts) cateringTotal += add("Catering", part.name, guestCount, part.price, true);
   } else if (proteins.length) {
     const prices = proteins.map((item) => item.pricePerPerson);
     const base = style.usesHighestProtein
