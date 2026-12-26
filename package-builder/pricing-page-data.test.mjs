@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildEstimate, venueRateForISO } from "./src/js/pricing-page-data.js";
+import { buildEstimate, smallPackageProblem, smallPackagesFor, venueRateForISO } from "./src/js/pricing-page-data.js";
 import { contractLines } from "../booking/contract-db.mjs";
 import { quoteTotals } from "../booking/contract-document.mjs";
 
@@ -105,7 +105,7 @@ test("a reception can be passed appetizers, a grazing station, or both", () => {
   assert.equal(reception({ cocktailOption: "five", grazing: true }).total, 4900 + 2500);
   assert.equal(reception({ cocktailOption: "none", grazing: true }).name, "Grazing station");
   // $2,500 of grazing alone is topped up to the food minimum.
-  assert.equal(reception({ cocktailOption: "none", grazing: true }).total, 3500);
+  assert.equal(reception({ cocktailOption: "none", grazing: true }).total, 3000);
   assert.equal(reception({ cocktailOption: "three" }).total, 3900);
 });
 
@@ -127,13 +127,13 @@ test("florals and vendor services carry no fee or tax", () => {
   assert.equal(quote.totals.grandTotal, 6500 + 2500 + 4500 + 2500 + 2500);
 });
 
-test("Stone House food catering has a $3,500 minimum", () => {
+test("Stone House food catering has a $3,000 minimum", () => {
   const cart = { guestCount: 20, venue: { date: "2027-02-01" }, beverages: { package: null }, addOns: {} };
   const small = buildEstimate({ ...cart, catering: { proteins: ["chicken"] } });
-  assert.equal(small.catering.total, 3500);
+  assert.equal(small.catering.total, 3000);
   assert.ok(small.lines.some((line) => line.name === "Food minimum adjustment"));
   const large = buildEstimate({ ...cart, guestCount: 200, catering: { proteins: ["chicken"] } });
-  assert.ok(large.catering.total > 3500);
+  assert.ok(large.catering.total > 3000);
   assert.ok(!large.lines.some((line) => line.name === "Food minimum adjustment"));
   for (const catering of [{}, { menu: "outside" }]) {
     assert.ok(!buildEstimate({ ...cart, catering }).lines.some((line) => line.name === "Food minimum adjustment"));
@@ -150,6 +150,26 @@ test("hours beyond 12 are $1,000 each, with no service fee or tax", () => {
   assert.equal(long.deposit, price().deposit + 1000);
   assert.equal(long.serviceFee + long.salesTax, 0);
   assert.equal(price(6, 30).hours.label, "11:00 AM – 11:00 PM");
+});
+
+test("small packages are Monday through Thursday, and Just Us stays inside 60 days", () => {
+  assert.deepEqual(smallPackagesFor("2027-02-05", "2026-12-26"), []);
+  assert.deepEqual(smallPackagesFor("2027-02-06", "2026-12-26"), []);
+  assert.deepEqual(smallPackagesFor("2027-02-07", "2026-12-26"), []);
+  assert.deepEqual(smallPackagesFor("2027-04-01", "2026-12-26").map((pkg) => pkg.id), ["inner-circle", "micro-wedding"]);
+  assert.deepEqual(smallPackagesFor("2027-01-07", "2026-12-26").map((pkg) => pkg.id), ["just-us", "inner-circle", "micro-wedding"]);
+  const weekday = buildEstimate({ package: "inner-circle", guestCount: 15, venue: { date: "2027-02-01", start: 16 }, beverages: { package: "beer-wine" } });
+  assert.equal(weekday.lines.reduce((sum, line) => sum + line.total, 0), 6100);
+  assert.equal(weekday.beverages.total, 600);
+  assert.equal(weekday.hours.label, "4:00 PM – 7:00 PM");
+  const premium = buildEstimate({ package: "inner-circle", guestCount: 15, venue: { date: "2027-02-01", start: 16 }, beverages: { package: "premium" } });
+  assert.equal(premium.beverages.total, 750);
+  const micro = buildEstimate({ package: "micro-wedding", guestCount: 30, venue: { date: "2027-02-04", start: 16 }, beverages: { package: "top-shelf" } });
+  assert.equal(micro.lines.reduce((sum, line) => sum + line.total, 0), 9300);
+  assert.equal(micro.beverages.total, 1800);
+  assert.equal(smallPackageProblem({ package: "inner-circle", venue: { date: "2027-02-01" } }, "2026-12-26"), "Choose a beverage package for Inner Circle.");
+  assert.match(smallPackageProblem({ package: "just-us", venue: { date: "2027-04-01" } }, "2026-12-26"), /60 days/);
+  assert.equal(smallPackageProblem({ package: "micro-wedding", venue: { date: "2027-02-07" }, beverages: { package: "beer-wine" } }, "2026-12-26"), "Micro Wedding is offered Monday through Thursday.");
 });
 
 test("half the venue rental is taxed only when food or drink is served", () => {
