@@ -568,8 +568,13 @@
       "permanent": true
     },
     {
+      "source": "/library",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/library.html",
-      "destination": "/library",
+      "destination": "/",
       "permanent": true
     },
     {
@@ -709,7 +714,7 @@
     },
     {
       "source": "/library/",
-      "destination": "/library",
+      "destination": "/",
       "permanent": true
     },
     {
@@ -991,10 +996,6 @@
     {
       "source": "/faq",
       "destination": "/faq.html"
-    },
-    {
-      "source": "/library",
-      "destination": "/library.html"
     },
     {
       "source": "/accommodations",
