@@ -213,6 +213,10 @@ body.page-book-now footer .footer-bottom { border-top-color: rgba(154, 125, 66, 
 .choice:hover:not(:disabled) { border-color: var(--gll); }
 .choice.selected { background: var(--gll); border-color: var(--gll); color: #1a1714; }
 .choice:disabled { opacity: 0.45; cursor: not-allowed; }
+.serving-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#seated-options { display: grid; gap: 20px; }
+.serving-tabs .choice { padding: 16px; font-size: 1.1rem; }
+#seated-options[hidden], #catering-reception[hidden] { display: none; }
 .addon-count { min-width: 2ch; align-self: center; text-align: center; color: var(--on-dark); font-size: 1.1rem; }
 
 /* Fold-out details */

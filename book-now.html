@@ -152,6 +152,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <h1>Catering <em>menus</em></h1>
           <p>Catering is optional. You can book the venue now and choose catering later.</p>
         </header>
+        <div class="serving-tabs" role="group" aria-label="Type of meal">
+          <button type="button" class="choice selected" data-pick="view:seated" aria-pressed="true">Seated Dinner</button>
+          <button type="button" class="choice" data-pick="view:reception" aria-pressed="false">Reception</button>
+        </div>
         <div class="box">
           <div class="guest-row">
             <label for="guest-count">Guest count: <strong id="guest-count-label">100</strong></label>
@@ -160,6 +164,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           </div>
           <p class="fine">Your best guess is fine. You can change it after you book. Seated meals are limited to 150 guests.</p>
         </div>
+        <div id="seated-options">
         <div class="box">
           <h2>Choose one or two proteins</h2>
           <p class="fine" id="catering-lead"></p>
@@ -171,6 +176,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <p class="fine">Family style, buffet, and plated include china, stemware, silverware, and cloth napkins, plus coffee, hot tea, iced tea, and lavender lemonade. Tablecloths are not included.</p>
         </div>
         <div class="box" id="catering-addons"></div>
+        </div>
+        <div class="box" id="catering-reception" hidden></div>
         <div class="box" id="catering-other"></div>
         <div class="actions">
           <button type="button" class="btn btn-secondary" data-back="1">Back</button>

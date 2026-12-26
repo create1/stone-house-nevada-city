@@ -159,7 +159,11 @@ export const PRICING_PAGE = {
       priceFrom: 39,
       priceTo: 69,
       priceLabel: "$39–$69",
-      description: "The reception. Passed hors d’oeuvres. Three are $39 per guest for each hour. Five are $49. The estimate uses the $39 starting price for one hour.",
+      description: "The reception. Passed hors d’oeuvres. Three are $39 per guest for each hour. Five are $49. A few from the menu: saffron arancini with black garlic aioli; bacon-wrapped dates stuffed with blue cheese; za’atar chicken and red pepper skewers with tzatziki; tuna tartare with avocado cream and a crispy wonton.",
+      options: [
+        { id: "three", name: "Three passed hors d’oeuvres", pricePerPerson: 39, priceLabel: "$39 per guest for each hour" },
+        { id: "five", name: "Five passed hors d’oeuvres", pricePerPerson: 49, priceLabel: "$49 per guest" },
+      ],
       image: "/assets/catering/stone-house-family-style-mediterranean-catering-table.jpg",
     },
     outsideCatering: {
@@ -314,6 +318,7 @@ export function buildEstimate(cart) {
 
   const outside = cart?.catering?.menu === "outside";
   const cocktail = !outside && cart?.catering?.menu === "cocktail";
+  const cocktailOption = catering.cocktail.options.find((item) => item.id === cart?.catering?.cocktailOption) || catering.cocktail.options[0];
   const proteins = outside || cocktail ? [] : cateringProteins(cart?.catering);
   const style = catering.styles.find((item) => item.id === cart?.catering?.style) || catering.styles[0];
   let cateringName = null;
@@ -323,8 +328,8 @@ export function buildEstimate(cart) {
     cateringName = catering.outsideCatering.name;
     cateringTotal = add("Catering", cateringName, 1, catering.outsideCatering.price);
   } else if (cocktail) {
-    cateringName = catering.cocktail.name;
-    pricePerGuest = catering.cocktail.priceFrom;
+    cateringName = `${catering.cocktail.name} · ${cocktailOption.name}`;
+    pricePerGuest = cocktailOption.pricePerPerson;
     cateringTotal = add("Catering", cateringName, guestCount, pricePerGuest, true);
   } else if (proteins.length) {
     const prices = proteins.map((item) => item.pricePerPerson);

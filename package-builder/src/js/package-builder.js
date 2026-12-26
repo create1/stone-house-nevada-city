@@ -11,6 +11,7 @@ const STEPS = [[1, "Check date"], [2, "Catering"], [3, "Bar service"], [4, "Add-
   .filter(([step]) => ADD_ONS_OPEN || step !== 4);
 
 const state = {
+  view: "seated",
   step: 1,
   year: 0,
   month: 0,
@@ -27,7 +28,7 @@ const state = {
 };
 
 function emptyCatering() {
-  return { menu: null, proteins: [], style: "familyStyle", sides: 0, appetizers: 0, dessert: false };
+  return { menu: null, cocktailOption: null, proteins: [], style: "familyStyle", sides: 0, appetizers: 0, dessert: false };
 }
 
 function emptyAddOns() {
@@ -64,6 +65,7 @@ function cartPayload() {
     venue: { date: state.selected?.date || null, start: state.start, end: state.end },
     catering: {
       menu: state.menu,
+      cocktailOption: state.cocktailOption,
       proteins: state.proteins,
       style: state.style,
       sides: state.sides,
@@ -304,6 +306,14 @@ function renderCatering() {
     `<span class="card-text">${style.description}</span>${includes(style.dishes)}`,
   )).join(""));
 
+  document.querySelectorAll('[data-pick^="view:"]').forEach((tab) => {
+    const active = tab.dataset.pick === `view:${state.view}`;
+    tab.classList.toggle("selected", active);
+    tab.setAttribute("aria-pressed", String(active));
+  });
+  document.getElementById("seated-options").hidden = state.view !== "seated";
+  document.getElementById("catering-reception").hidden = state.view !== "reception";
+
   const { sides, appetizers, dessert } = catering;
   draw("catering-addons", `<h2>Optional catering add-ons</h2>
     ${hasProtein ? "" : `<p class="fine">Choose a protein first to add these.</p>`}
@@ -313,8 +323,10 @@ function renderCatering() {
 
   const { cocktail, outsideCatering } = catering;
   const weekday = isWeekday(state.selected);
-  draw("catering-other", `<h2>Other ways to serve</h2>
-    ${optionRow(cocktail.name, `${cocktail.priceLabel} <small>per guest</small>`, cocktail.description, choice("menu:cocktail", "Choose the cocktail party", state.menu === "cocktail"))}
+  draw("catering-reception", `<h2>How many passed appetizers?</h2>
+    <p class="fine">${cocktail.description}</p>
+    <div class="choice-row">${cocktail.options.map((option) => choice(`cocktail:${option.id}`, `${option.name} · ${option.priceLabel}`, state.menu === "cocktail" && state.cocktailOption === option.id)).join("")}</div>`);
+  draw("catering-other", `<h2>Bring your own caterer</h2>
     ${optionRow(outsideCatering.name, outsideCatering.priceLabel, weekday
       ? "On this weekday, you can bring an outside caterer for a $1,000 outside catering fee. No kitchen use is allowed. Plates and table settings are included only if you use our catering. Rental options are available."
       : "The $1,000 outside catering fee is for weekday dates only.", weekday ? choice("menu:outside", "Pay the $1,000 outside catering fee", state.menu === "outside") : "")}`);
@@ -374,6 +386,11 @@ const PICKS = {
   menu(id) {
     const next = state.menu === id ? null : id;
     Object.assign(state, emptyCatering(), { menu: next });
+  },
+  view(id) { state.view = id; },
+  cocktail(id) {
+    const next = state.menu === "cocktail" && state.cocktailOption === id ? null : id;
+    Object.assign(state, emptyCatering(), next ? { menu: "cocktail", cocktailOption: next } : {});
   },
   bar(id) { state.beverage = state.beverage === id ? null : id; },
   penthouse() { state.penthouse = !state.penthouse; },
@@ -618,7 +635,9 @@ function applyChoices({ guestCount, venue, catering, beverages, addOns }) {
     start,
     end,
     guestCount,
+    view: catering.menu === "cocktail" ? "reception" : "seated",
     menu: ["cocktail", "outside"].includes(catering.menu) ? catering.menu : null,
+    cocktailOption: catering.menu === "cocktail" ? (offered.cocktail.options.find((item) => item.id === catering.cocktailOption) || offered.cocktail.options[0]).id : null,
     proteins: catering.proteins.filter((id) => known(offered.proteins, id)).slice(0, 2),
     style: known(offered.styles, catering.style) || "familyStyle",
     sides: addOnCount(catering.sides, offered.sides.maximum),
