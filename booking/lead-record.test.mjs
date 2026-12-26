@@ -9,13 +9,14 @@ const cart = {
   beverages: {},
   addOns: {},
 };
-const contact = { name: "Ada Lane", email: "ada@example.com" };
+const contact = { name: "Ada Lane", email: "ada@example.com", phone: "530-555-0142" };
 
 test("the lead note carries what the visitor chose", () => {
   const lead = bookNowNote("went to checkout", { cart, contact });
   assert.equal(lead.guests, 100);
   assert.equal(lead.date, "2027-06-05");
-  for (const text of ["Ada Lane", "ada@example.com", "Rental time:", "Chicken", "Estimated total:", "Deposit:"]) {
+  assert.equal(lead.phone, "530-555-0142");
+  for (const text of ["Ada Lane", "ada@example.com", "530-555-0142", "Rental time:", "Chicken", "Estimated total:", "Deposit:"]) {
     assert.match(lead.note, new RegExp(text));
   }
 });
