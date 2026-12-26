@@ -415,6 +415,29 @@ body.page-wedding-pamphlet.pm-over-hero #nav::before {
   color: #1a1714;
 }
 
+.pm-toc a.pm-toc-quote {
+  background: var(--pm-gold);
+  color: #1a1714;
+}
+
+.pm-quote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin: 36px 0 0;
+  padding: 22px 24px;
+  border: 1px solid var(--pm-gold);
+  background: rgba(14, 12, 10, 0.35);
+}
+
+.pm-quote p {
+  margin: 0;
+  max-width: 36rem;
+  color: var(--pm-head);
+}
+
 /* ── Sections ── */
 .pm-spread,
 .pm-spaces,
