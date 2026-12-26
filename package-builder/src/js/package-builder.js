@@ -1,4 +1,4 @@
-import { CHANGE_RULES, PRICING_PAGE, addOnCount, buildEstimate, formatUSD, hourLabel, isSaturday, packageQuantities, packageStart, rentalHours, smallPackageTotal, smallPackagesFor, venueRateForISO } from "./pricing-page-data.js";
+import { CHANGE_RULES, PRICING_PAGE, addOnCount, buildEstimate, formatUSD, hourLabel, isSaturday, packageQuantities, packageStart, rentalHours, smallPackagePrice, smallPackagesFor, venueRateForISO } from "./pricing-page-data.js";
 import { readProposal } from "./proposal-link.js";
 import { openContractFromLink, openHoldFromLink, savedContractToken, showSigning } from "./signing.js";
 import { escapeHtml } from "./contract-view.js";
@@ -151,7 +151,7 @@ function renderPackages() {
     ...offered.map((pkg) => optionCard(
       `package:${pkg.id}`,
       pkg.name,
-      pkg.hourly ? `From ${whole(smallPackageTotal(pkg))}` : whole(smallPackageTotal(pkg)),
+      pkg.hourly ? `From ${whole(smallPackagePrice(pkg))}` : whole(smallPackagePrice(pkg)),
       state.package === pkg.id,
       `<span class="card-text">${pkg.summary}</span>`,
     )),
@@ -184,13 +184,10 @@ function choosePackage(id) {
   document.getElementById("hours-note").hidden = !wedding;
   document.getElementById("outside-note").hidden = !open;
   document.getElementById("to-catering").hidden = !open;
-  const choosesBar = Boolean(pkg?.choosesBar);
-  document.getElementById("venue-only").textContent = open ? "Book the venue now" : choosesBar ? "Choose your bar" : "Book this package";
+  document.getElementById("venue-only").textContent = open ? "Book the venue now" : "Book this package";
   document.getElementById("booking-note").innerHTML = open
     ? "<strong>Book the venue now.</strong> All we need is your name, your email, your phone number, your signature, and the deposit. Guest count, catering, and everything else can come later."
-    : choosesBar
-      ? "<strong>Choose your bar.</strong> Dinner is the $3,000 food minimum. Set your guests and hours, pick Beer &amp; Wine, Premium Bar, or Top Shelf, then book. All we need is your name, your email, your phone number, your signature, and the deposit."
-      : "<strong>Book this package.</strong> The guest count, hours, and champagne toast are set by the package. All we need is your name, your email, your phone number, your signature, and the deposit.";
+    : "<strong>Book this package.</strong> The guest count, hours, and champagne toast are set by the package. All we need is your name, your email, your phone number, your signature, and the deposit.";
   document.getElementById("venue-fine").hidden = !wedding;
   renderPackageSliders();
   renderVenuePrice();
@@ -217,7 +214,7 @@ function renderPackageSliders() {
   document.getElementById("package-sliders").hidden = !adjustable;
   if (!adjustable) return;
   const { guests, hours } = packageQuantities(cartPayload(), pkg);
-  const maxGuests = pkg.hourly && state.proteins.length && !state.menu ? PRICING_PAGE.venue.seatedMaximumGuests : pkg.guests;
+  const maxGuests = pkg.hourly && state.proteins.length && !state.menu ? Math.min(pkg.guests, PRICING_PAGE.venue.seatedMaximumGuests) : pkg.guests;
   for (const [id, min, max, value] of [["package-guests", pkg.minGuests, maxGuests, guests], ["package-hours", pkg.hours, pkg.maxHours, hours]]) {
     const input = document.getElementById(id);
     // The limits go in first, or the browser clamps the value to the last package's range.
@@ -226,9 +223,9 @@ function renderPackageSliders() {
     input.value = value;
     document.getElementById(`${id}-label`).textContent = id === "package-hours" ? `${value} (${hourLabel(state.start)} – ${hourLabel(state.end)})` : value;
   }
-  document.getElementById("package-sliders-note").textContent = pkg.hourly
-    ? `For more than ${pkg.minGuests - 1} guests. ${whole(PRICING_PAGE.venue.hours.extraRate)} an hour, ${pkg.hours} hours or more. Catering and bar can be added.`
-    : `Up to ${pkg.guests} guests. Dinner stays at the ${whole(PRICING_PAGE.catering.foodMinimum)} minimum, and the bar has a ${whole(PRICING_PAGE.beverages.barMinimum)} minimum. Each extra hour is ${whole(PRICING_PAGE.venue.hours.extraRate)}.`;
+  const { extraRate } = PRICING_PAGE.venue.hours;
+  const who = pkg.minGuests > 30 ? `For more than ${pkg.minGuests - 1} guests.` : `Up to ${pkg.guests} guests.`;
+  document.getElementById("package-sliders-note").textContent = `${who} ${whole(extraRate)} an hour, ${pkg.hours} hours or more. Add catering and bar next: food has a ${whole(PRICING_PAGE.catering.foodMinimum)} minimum and the bar ${whole(PRICING_PAGE.beverages.barMinimum)}.`;
 }
 
 for (const id of ["package-guests", "package-hours"]) {
@@ -253,8 +250,7 @@ function renderHoursNote() {
 }
 
 function renderSteps() {
-  const steps = packageChoice()?.choosesBar ? STEPS.filter(([step]) => step !== 2) : STEPS;
-  document.getElementById("steps").innerHTML = steps.map(([step, label], index) => {
+  document.getElementById("steps").innerHTML = STEPS.map(([step, label], index) => {
     const cls = step === state.step ? "active" : step < state.step ? "done" : "";
     return `<li class="step-pill ${cls}"${step === state.step ? ' aria-current="step"' : ""}>${index + 1}<span class="step-name">. ${label}</span></li>`;
   }).join("");
@@ -460,21 +456,16 @@ function packageChoice() {
 }
 
 function renderBar() {
-  const pkg = packageChoice();
-  const guests = pkg?.choosesBar ? state.guestCount : null;
-  document.getElementById("bar-lead").textContent = guests
-    ? `Choose Beer & Wine, Premium Bar, or Top Shelf. The price is per guest, for your ${guests} guests, with a ${whole(PRICING_PAGE.beverages.barMinimum)} minimum.`
-    : PRICING_PAGE.beverages.lead;
+  document.getElementById("bar-lead").textContent = PRICING_PAGE.beverages.lead;
   draw("bar-grid", PRICING_PAGE.beverages.packages.map((bar) => (
     photoCard(
       `bar:${bar.id}`,
       bar,
-      guests ? whole(Math.max(bar.pricePerPerson * guests, PRICING_PAGE.beverages.barMinimum)) : whole(bar.pricePerPerson),
-      guests ? `for ${guests} guests` : "per guest",
+      whole(bar.pricePerPerson),
+      "per guest",
       state.beverage === bar.id,
     )
   )).join(""));
-  document.querySelector('.panel[data-step="3"] [data-back]').dataset.back = pkg && !pkg.hourly ? "1" : "2";
   if (state.beverage) setStatus(document.getElementById("bar-status"), "");
 }
 
@@ -576,7 +567,9 @@ grid.addEventListener("click", (event) => {
 });
 
 function setGuestCount(value) {
-  const max = state.proteins.length && !state.menu ? PRICING_PAGE.venue.seatedMaximumGuests : PRICING_PAGE.venue.maximumGuests;
+  const pkg = packageChoice();
+  const limit = pkg?.hourly ? pkg.guests : PRICING_PAGE.venue.maximumGuests;
+  const max = state.proteins.length && !state.menu ? Math.min(limit, PRICING_PAGE.venue.seatedMaximumGuests) : limit;
   document.getElementById("guest-count").min = String(minimumGuests());
   document.getElementById("guest-count-input").min = String(minimumGuests());
   document.getElementById("guest-count").max = String(max);
@@ -627,10 +620,6 @@ document.getElementById("venue-only").addEventListener("click", () => {
   renderBar();
   renderAddOns();
   renderSummary();
-  if (packageChoice()?.choosesBar) {
-    showStep(3);
-    return;
-  }
   document.querySelector('.panel[data-step="5"] [data-back]').dataset.back = state.package && !packageChoice()?.hourly ? "1" : "3";
   showStep(5);
 });
@@ -642,13 +631,6 @@ document.getElementById("skip-catering").addEventListener("click", () => {
 });
 document.querySelectorAll("[data-next]").forEach((button) => {
   button.addEventListener("click", () => {
-    if (state.step === 3 && packageChoice()?.choosesBar && !state.beverage) {
-      setStatus(document.getElementById("bar-status"), "Choose a beverage package.", true);
-      return;
-    }
-    if (state.step === 3 && packageChoice()?.choosesBar) {
-      document.querySelector('.panel[data-step="5"] [data-back]').dataset.back = "3";
-    }
     showStep(Number(button.dataset.next));
   });
 });
@@ -873,7 +855,7 @@ async function startFromProposal({ cart, name, email }) {
   renderAddOns();
   renderSummary();
   if (open) {
-    document.querySelector('.panel[data-step="5"] [data-back]').dataset.back = state.package && !packageChoice()?.choosesBar && !packageChoice()?.hourly ? "1" : "3";
+    document.querySelector('.panel[data-step="5"] [data-back]').dataset.back = state.package && !packageChoice()?.hourly ? "1" : "3";
     showStep(5);
     return;
   }
