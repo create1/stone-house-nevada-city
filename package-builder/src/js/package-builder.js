@@ -320,6 +320,7 @@ function renderCatering() {
     ${hasProtein ? "" : `<p class="fine">Choose a protein first to add these.</p>`}
     ${countRow("side", sides, state.sides, !hasProtein)}
     ${countRow("appetizer", appetizers, state.appetizers, !hasProtein)}
+    ${optionRow(catering.grazing.name, `${whole(catering.grazing.pricePerPerson)} <small>per guest</small>`, "", choice("seatedGrazing:yes", "Add grazing station", !state.menu && state.grazing, !hasProtein))}
     ${optionRow(dessert.name, `${whole(dessert.pricePerPerson)} <small>${dessert.unitLabel}</small>`, dessert.description, choice("dessert:yes", "Add dessert course", state.dessert, !hasProtein))}`);
 
   const { cocktail, outsideCatering } = catering;
@@ -379,18 +380,25 @@ function setReception(cocktailOption, grazing) {
   Object.assign(state, emptyCatering(), chosen ? { menu: "cocktail", cocktailOption, grazing } : {});
 }
 
+/** A grazing station picked for a reception does not carry over to a seated dinner. */
+function leaveReception() {
+  if (state.menu === "cocktail") state.grazing = false;
+  state.menu = null;
+}
+
 const PICKS = {
   protein(id) {
-    state.menu = null;
+    leaveReception();
     state.proteins = toggle(state.proteins, id, 2);
-    if (!state.proteins.length) Object.assign(state, { sides: 0, appetizers: 0, dessert: false });
+    if (!state.proteins.length) Object.assign(state, { sides: 0, appetizers: 0, grazing: false, dessert: false });
   },
   style(id) {
-    state.menu = null;
+    leaveReception();
     state.style = id;
   },
   side(delta) { state.sides = addOnCount(state.sides + Number(delta), PRICING_PAGE.catering.sides.maximum); },
   appetizer(delta) { state.appetizers = addOnCount(state.appetizers + Number(delta), PRICING_PAGE.catering.appetizers.maximum); },
+  seatedGrazing() { state.grazing = !state.grazing; },
   dessert() { state.dessert = !state.dessert; },
   menu(id) {
     const next = state.menu === id ? null : id;
@@ -653,7 +661,7 @@ function applyChoices({ guestCount, venue, catering, beverages, addOns }) {
     cocktailOption: catering.menu !== "cocktail" ? null
       : catering.grazing && catering.cocktailOption === "none" ? "none"
         : (offered.cocktail.options.find((item) => item.id === catering.cocktailOption) || offered.cocktail.options[0]).id,
-    grazing: catering.menu === "cocktail" && catering.grazing === true,
+    grazing: catering.menu !== "outside" && catering.grazing === true,
     proteins: catering.proteins.filter((id) => known(offered.proteins, id)).slice(0, 2),
     style: known(offered.styles, catering.style) || "familyStyle",
     sides: addOnCount(catering.sides, offered.sides.maximum),

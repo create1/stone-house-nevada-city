@@ -352,6 +352,9 @@ export function buildEstimate(cart) {
       const count = addOnCount(addOn === catering.sides ? cart.catering.sides : cart.catering.appetizers, addOn.maximum);
       if (count) cateringTotal += add("Catering", `${addOn.name} (${count})`, guestCount, addOn.pricePerPerson * count, true);
     }
+    if (cart.catering.grazing === true) {
+      cateringTotal += add("Catering", catering.grazing.name, guestCount, catering.grazing.pricePerPerson, true);
+    }
     if (cart.catering.dessert === true) {
       cateringTotal += add("Catering", catering.dessert.name, guestCount, catering.dessert.pricePerPerson, true);
     }

@@ -109,6 +109,11 @@ test("a reception can be passed appetizers, a grazing station, or both", () => {
   assert.equal(reception({ cocktailOption: "three" }).total, 3900);
 });
 
+test("a seated dinner can add a grazing station once a protein is chosen", () => {
+  assert.equal(priceFor({ proteins: ["chicken"], style: "buffet", grazing: true }).catering.total, 6900 + 2500);
+  assert.equal(priceFor({ proteins: [], grazing: true }).catering.total, 0);
+});
+
 test("florals and vendor services carry no fee or tax", () => {
   const quote = buildEstimate({
     guestCount: 100,
