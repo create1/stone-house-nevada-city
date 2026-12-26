@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildEstimate, smallPackageProblem, smallPackagesFor, venueRateForISO } from "./src/js/pricing-page-data.js";
+import { buildEstimate, packageStart, smallPackageProblem, smallPackagesFor, venueRateForISO } from "./src/js/pricing-page-data.js";
 import { contractLines } from "../booking/contract-db.mjs";
 import { quoteTotals } from "../booking/contract-document.mjs";
 
@@ -212,4 +212,10 @@ test("half the venue rental is taxed only when food or drink is served", () => {
     assert.equal(totals.serviceFeeCents, Math.round(quote.serviceFee * 100));
     assert.equal(totals.totalCents, Math.round(quote.totals.grandTotal * 100));
   }
+});
+
+test("longer packages start earlier so they end by 10 PM", () => {
+  assert.deepEqual([3, 6, 7, 13].map(packageStart), [16, 16, 15, 9]);
+  const cart = { package: "micro-wedding", guestCount: 10, venue: { date: "2027-02-01", start: packageStart(13), end: 22 } };
+  assert.equal(smallPackageProblem(cart, "2026-12-26"), "");
 });
