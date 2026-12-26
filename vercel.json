@@ -997,6 +997,10 @@
       "destination": "/library.html"
     },
     {
+      "source": "/testimonials",
+      "destination": "/testimonials.html"
+    },
+    {
       "source": "/accommodations",
       "destination": "/accommodations.html"
     },
