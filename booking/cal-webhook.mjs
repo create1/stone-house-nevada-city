@@ -70,35 +70,27 @@ export function summary(booking) {
     .join("\n");
 }
 
-async function tellTeam(text) {
-  const chat = process.env.TOUR_CHAT_WEBHOOK_URL;
-  const response = chat
-    ? await fetch(chat, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
-        signal: AbortSignal.timeout(10000),
-      })
-    : await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: process.env.RESEND_FROM_EMAIL || "Stone House <bookings@stonehouse.io>",
-          to: [TEAM_EMAIL],
-          subject: text.split("\n")[0],
-          text,
-        }),
-        signal: AbortSignal.timeout(10000),
-      });
-  if (!response.ok) throw new Error(`team notice returned ${response.status}`);
+async function emailTeam(text) {
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: process.env.RESEND_FROM_EMAIL || "Stone House <bookings@stonehouse.io>",
+      to: [TEAM_EMAIL],
+      subject: text.split("\n")[0],
+      text,
+    }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) throw new Error(`team email returned ${response.status}`);
 }
 
 export async function handleBooking(booking) {
   const results = {};
-  // The command center takes leads, not appointment changes, so later changes only notify the team.
+  // The command center takes leads, not appointment changes, so later changes only email the team.
   if (booking.status === "booked") {
     const crm = await postCrmIntake({
       form_type: "Tour and call booking",
@@ -118,7 +110,7 @@ export async function handleBooking(booking) {
   }
   const failed = results.crm && results.crm !== "ok";
   const warning = failed ? "\nNOT saved to the command center. Please add it by hand." : "";
-  await tellTeam(summary(booking) + warning);
+  await emailTeam(summary(booking) + warning);
   results.team = "ok";
   return results;
 }

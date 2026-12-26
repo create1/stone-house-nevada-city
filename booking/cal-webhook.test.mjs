@@ -25,7 +25,6 @@ async function send(raw, { signWith = "secret" } = {}) {
     return Response.json({ success: true, tripleseat: "ok" });
   };
   process.env.CALCOM_WEBHOOK_SECRET = "secret";
-  process.env.TOUR_CHAT_WEBHOOK_URL = "https://chat.example/hook";
   try {
     const signature = crypto.createHmac("sha256", signWith).update(raw).digest("hex");
     const response = await POST(new Request("https://www.stonehouse.io/api/cal-booking", {
@@ -37,21 +36,21 @@ async function send(raw, { signWith = "secret" } = {}) {
   } finally {
     globalThis.fetch = realFetch;
     delete process.env.CALCOM_WEBHOOK_SECRET;
-    delete process.env.TOUR_CHAT_WEBHOOK_URL;
   }
 }
 
-test("a new tour goes to the command center and then tells the team", async () => {
+test("a new tour goes to the command center and then emails bookings@", async () => {
   const { status, calls } = await send(event("BOOKING_CREATED"));
   assert.equal(status, 200);
   assert.equal(calls.length, 2);
   assert.equal(calls[0].body.email, "test@example.com");
   assert.equal(calls[0].body.eventDate, "2027-06-12");
   assert.equal(calls[0].body.guestCount, "120");
+  assert.deepEqual(calls[1].body.to, ["bookings@stonehouse.io"]);
   assert.match(calls[1].body.text, /^Tour booked: Test Visitor\nTue, Jan 5, 2027, 11:00 AM PT/);
 });
 
-test("a cancellation only tells the team", async () => {
+test("a cancellation only emails bookings@", async () => {
   const { calls } = await send(event("BOOKING_CANCELLED"));
   assert.equal(calls.length, 1);
   assert.match(calls[0].body.text, /^Tour cancelled/);
