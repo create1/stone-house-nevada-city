@@ -74,7 +74,7 @@ FOOTER = <<~'HTML'
       <div class="footer-links">
         <a href="https://premiervenuepricing.com/pricing-pamphlet-stone-house" target="_blank" rel="noopener" class="footer-link">Check Your Date</a>
         <a href="floor-plans.html" class="footer-link">Floor Plans</a>
-        <a href="menus.html" class="footer-link">Menus</a>
+        <a href="catering.html" class="footer-link">Catering</a>
         <a href="vendors.html" class="footer-link">Vendors</a>
       </div>
     </div>
