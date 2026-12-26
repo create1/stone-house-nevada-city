@@ -337,10 +337,6 @@ body.page-wedding-pamphlet.pm-over-hero #nav::before {
   text-align: right;
 }
 
-.pm-glance-rates > div:only-child {
-  text-align: left;
-}
-
 .pm-glance-rates dt {
   font-size: 10.5px;
   font-weight: 500;
@@ -356,6 +352,13 @@ body.page-wedding-pamphlet.pm-over-hero #nav::before {
   font-size: clamp(1.6rem, 8.4cqi, 2.75rem);
   line-height: 1.05;
   color: var(--pm-gold);
+}
+
+.pm-glance-rates dd.pm-glance-note {
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(245, 240, 232, 0.78);
 }
 
 .pm-hero .pm-fine {
@@ -1444,6 +1447,7 @@ body.page-wedding-pamphlet #btt:focus-visible {
   .pm-hero .pm-fine,
   .pm-glance-label,
   .pm-glance-rates dt,
+  .pm-glance-rates dd.pm-glance-note,
   .pm-chapter-text p {
     color: #2b2621;
   }
