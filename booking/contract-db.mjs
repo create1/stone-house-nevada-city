@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { buildEstimate, isSaturday, PRICING_PAGE } from "../package-builder/src/js/pricing-page-data.js";
+import { buildEstimate, isSaturday, PRICING_PAGE, smallPackageProblem } from "../package-builder/src/js/pricing-page-data.js";
 import { isISODate, pacificToday } from "./availability.mjs";
 import {
   buildVenueContract,
@@ -241,8 +241,12 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
   if (name.length < 2) throw fail("Enter your name.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw fail("Enter a valid email.");
   if (phone.replace(/\D/g, "").length < 10) throw fail("Enter a phone number.");
-  const guests = pricedPerGuest(quote) ? quote.guestCount : null;
-  if (guests !== null) {
+  const packageProblem = smallPackageProblem(cart, pacificToday());
+  if (packageProblem) throw fail(packageProblem);
+  const guests = quote.package ? quote.guestCount : pricedPerGuest(quote) ? quote.guestCount : null;
+  if (quote.package) {
+    if (guests !== quote.package.guests) throw fail("That package has a fixed guest count.");
+  } else if (guests !== null) {
     if (!Number.isInteger(guests) || guests < 20 || guests > PRICING_PAGE.venue.maximumGuests) throw fail("Guest count must be from 20 to 300.");
     if (guests > quote.maximumGuests) throw fail(`Seated meals are limited to ${quote.maximumGuests} guests.`);
     if (isSaturday(date) && guests < PRICING_PAGE.venue.saturdayMinimumGuests) throw fail("Saturday needs at least 80 guests.");

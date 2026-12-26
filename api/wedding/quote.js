@@ -9,7 +9,8 @@ import { escapeHtml, senderAddress } from '../../booking/contract-mail.mjs';
 import { pricedPerGuest } from '../../booking/contract-db.mjs';
 import { siteUrl } from '../../booking/hold-line.mjs';
 import { bookNowNote, recordLead } from '../../booking/lead-record.mjs';
-import { buildEstimate, CHANGE_RULES, formatUSD, isSaturday, PRICING_PAGE } from '../../package-builder/src/js/pricing-page-data.js';
+import { buildEstimate, CHANGE_RULES, formatUSD, isSaturday, PRICING_PAGE, smallPackageProblem } from '../../package-builder/src/js/pricing-page-data.js';
+import { pacificToday } from '../../booking/availability.mjs';
 import { proposalHash } from '../../package-builder/src/js/proposal-link.js';
 
 function formatEventDate(value) {
@@ -53,7 +54,7 @@ export function buildRequestEmail({ cart, contact, quoteNumber, kind, link }) {
     )),
     quote.catering.name ? '' : row('Catering', 'None selected'),
     quote.catering.menu === 'outside'
-      ? row('Outside catering terms', '', 'No kitchen use is allowed. Plates and table settings are included only with Stone House catering. Rental options are available.')
+      ? row('Outside catering terms', '', 'No use of our kitchen, plates, flatware, or napkins.')
       : '',
     quote.serviceFee ? row('22% service fee', money(quote.serviceFee), 'Food and beverage. Not a tip.') : '',
     quote.salesTax ? row('Sales tax 8.875%', money(quote.salesTax), quote.taxableVenue
@@ -109,6 +110,8 @@ export async function handleWeddingRequest(req, res, kind) {
     }
     const quote = buildEstimate(cart);
     if (!quote) return res.status(400).json({ error: 'Choose a date first.' });
+    const packageProblem = smallPackageProblem(cart, pacificToday());
+    if (packageProblem) return res.status(400).json({ error: packageProblem });
     if (pricedPerGuest(quote) && quote.guestCount > quote.maximumGuests) {
       return res.status(400).json({ error: `Seated meals are limited to ${quote.maximumGuests} guests.` });
     }
