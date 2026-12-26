@@ -1,6 +1,6 @@
 import { CHANGE_RULES, PRICING_PAGE, addOnCount, buildEstimate, formatUSD, hourLabel, isSaturday, packageQuantities, packageStart, rentalHours, smallPackagePrice, smallPackagesFor, venueRateForISO } from "./pricing-page-data.js";
 import { readProposal } from "./proposal-link.js";
-import { openContractFromLink, openHoldFromLink, savedContractToken, showSigning } from "./signing.js";
+import { openContractFromLink, openHoldFromLink, saveToken, savedContractToken, showSigning } from "./signing.js";
 import { escapeHtml } from "./contract-view.js";
 import { startTracking, track } from "./tracking.js";
 
@@ -125,7 +125,7 @@ function renderSummary() {
     ? onHold() ? `Deposit ${money(quote.deposit)}, 50% of the quote before tax. Nothing is due until your date is confirmed.`
     : `Deposit ${money(quote.deposit)}, 50% of the quote before tax. The date is not reserved until the deposit is paid.`
     : "";
-  document.querySelectorAll("button[data-save], button[data-hold]").forEach((button) => { button.disabled = !quote; });
+  document.querySelectorAll("button[data-save], button[data-hold], button[data-book]").forEach((button) => { button.disabled = !quote; });
   const lines = document.getElementById("quote-lines");
   if (!quote) {
     lines.innerHTML = `<p class="quote-empty">Choose a date to see the venue price and running total.</p>`;
@@ -698,21 +698,32 @@ document.getElementById("checkout-form").addEventListener("submit", async (event
   const form = event.currentTarget;
   const status = document.getElementById("checkout-status");
   const contact = contactFrom(form);
+  const holdOnly = event.submitter?.id === "submit-hold";
   if (phoneDigits(contact.phone).length < 10) {
     setStatus(status, "Enter a phone number.", true);
     form.elements.phone.focus();
     return;
   }
-  setStatus(status, "Opening the contract…");
+  setStatus(status, holdOnly ? "Holding your date…" : "Opening the contract…");
   try {
     const data = await postBooking("/api/wedding/checkout", {
       contractToken: savedContractToken(),
       holdToken: state.holdToken,
       cart: cartPayload(),
       contact,
+      intent: holdOnly ? "hold" : "book",
     });
     setStatus(status, data.message || "");
-    if (!data.existing) showSigning(data);
+    if (data.existing) return;
+    if (!holdOnly) {
+      showSigning(data);
+      return;
+    }
+    // Keeps Book Now on this visit opening the contract this hold made.
+    saveToken(data.contractToken);
+    setStatus(status, data.contractStatus === "signed"
+      ? "You have already signed a contract for this date."
+      : `Your date is on hold. There is nothing to sign or pay yet.${data.emailed ? ` We emailed ${contact.email} how holds work.` : " Email bookings@stonehouse.io for your hold details."}`);
   } catch (error) {
     setStatus(status, error.message, true);
   }
@@ -736,20 +747,22 @@ function openSave() {
 
 document.querySelectorAll("button[data-save]").forEach((button) => button.addEventListener("click", openSave));
 
-/** The hold is placed by the checkout form, so this goes there first and submits once the client is on it. */
-function holdDate() {
+/** Both buttons submit the checkout form, so this goes there first and submits once the client is on it. */
+function submitFromEstimate(submitId) {
   const form = document.getElementById("checkout-form");
+  const submit = document.getElementById(submitId);
   if (state.step === 5) {
-    form.requestSubmit();
+    form.requestSubmit(submit);
     return;
   }
   showStep(5);
   const empty = [...form.querySelectorAll("input")].find((input) => !input.value.trim());
-  (empty || document.getElementById("submit-checkout")).focus({ preventScroll: true });
+  (empty || submit).focus({ preventScroll: true });
   form.scrollIntoView({ block: "center" });
 }
 
-document.querySelectorAll("button[data-hold]").forEach((button) => button.addEventListener("click", holdDate));
+document.querySelectorAll("button[data-book]").forEach((button) => button.addEventListener("click", () => submitFromEstimate("submit-checkout")));
+document.querySelectorAll("button[data-hold]").forEach((button) => button.addEventListener("click", () => submitFromEstimate("submit-hold")));
 document.getElementById("save-close").addEventListener("click", () => saveDialog.close());
 
 saveForm.addEventListener("submit", async (event) => {

@@ -33,6 +33,7 @@ function currentStep() {
 
 function clickName(target) {
   if (target.dataset.pick) return `pick_${slug(target.dataset.pick)}`;
+  if (target.matches("[data-book]")) return "book_now";
   if (target.matches("[data-hold]")) return "hold_your_date";
   if (target.matches("[data-save]")) return "save_proposal";
   if (target.matches("[data-print]")) return "print";

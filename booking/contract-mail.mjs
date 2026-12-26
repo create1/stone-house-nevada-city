@@ -76,6 +76,32 @@ function toClient(email, subject, html) {
   return send({ to: [email], reply_to: bookingsInbox()[0], subject, html });
 }
 
+/** Sent for Hold Your Date. No contract goes out until the client chooses to book. */
+export function sendHoldPlaced({ email, name, date, url, ahead = false }) {
+  return toClient(email, `Your hold on ${longDate(date)} at Stone House`, `${greeting(name)}
+    <p>You have a hold on <strong>${longDate(date)}</strong>. There is nothing to sign or pay for a hold.</p>
+    <ul>
+      <li>A hold is not a booking. The date is yours once you book: sign your contract and pay the deposit.</li>
+      <li>Someone else can still book the same date. If they sign, we email you right away.</li>
+      <li>You then have <strong>24 hours from that email</strong> to book.</li>
+      <li>If you don’t book in time, your hold ends and the date goes to them.</li>
+    </ul>
+    ${ahead ? "<p><strong>Another party has an earlier hold on this date.</strong> Their hold comes first.</p>" : ""}
+    <p>When you’re ready, use this link to book.</p>
+    ${button(url, "Book your date")}${privateLink}${signoff}`);
+}
+
+export function sendHoldNotice({ contact, date, ahead }) {
+  return send({
+    to: bookingsInbox(),
+    reply_to: contact.email,
+    subject: `Book Now hold: ${contact.name} — ${date}`,
+    html: `<p>${escapeHtml(contact.name)} put a hold on ${longDate(date)}. They have not been sent a contract.</p>
+      ${ahead ? "<p>Another party already has a hold on this date.</p>" : ""}
+      <p>${escapeHtml(contact.email)}${contact.phone ? `<br>${escapeHtml(contact.phone)}` : ""}</p>`,
+  });
+}
+
 /** Sent when a hold is made. */
 export function sendHoldRules({ email, name, date, url, ahead = false }) {
   return toClient(email, `Your hold on ${longDate(date)} at Stone House`, `${greeting(name)}

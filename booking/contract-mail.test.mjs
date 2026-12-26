@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { sendHoldDeadline, sendHoldRules, sendSignedCopies } from "./contract-mail.mjs";
+import { sendHoldDeadline, sendHoldPlaced, sendHoldRules, sendSignedCopies } from "./contract-mail.mjs";
 
 const contract = {
   contractToken: "a".repeat(36), contractBody: "EVENT CONTRACT\nFull text", signedByName: "Ada <b>Lovelace</b>",
@@ -64,4 +64,12 @@ test("the hold emails state the 24-hour rule, the deadline, and the private link
   assert.match(sent[0].html, /date goes to them/);
   assert.match(sent[1].html, /by <strong>Thursday, December 31 at 7:30 PM Pacific/);
   for (const mail of sent) assert.match(mail.html, /book-now#hold=x/);
+});
+
+test("the Hold Your Date email sends no contract to sign", async () => {
+  const { sent } = await capture(() => sendHoldPlaced({ email: "ada@example.com", name: "Ada Lovelace", date: "2027-01-02", url: "https://example.com/book-now#hold=x" }));
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].html, /nothing to sign or pay/);
+  assert.match(sent[0].html, />Book your date</);
+  assert.doesNotMatch(sent[0].html, /Sign your contract<\/a>/);
 });
