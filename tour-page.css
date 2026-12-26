@@ -11,6 +11,8 @@
   align-items: start;
 }
 
+#float-cta { display: none; }
+
 .tour-head { grid-area: head; text-align: center; }
 .tour-head h1 {
   font-family: var(--serif);

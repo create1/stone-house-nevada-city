@@ -26,7 +26,8 @@
 
   // The keys are the question identifiers on the Cal.com tour event.
   function calConfig() {
-    var config = { layout: 'month_view', theme: 'light' };
+    // Tours are in person, so times are always shown in the venue's zone.
+    var config = { layout: 'month_view', theme: 'light', 'cal.tz': 'America/Los_Angeles' };
     var v = savedVisitor();
     if (!v) return config;
     var fields = {
@@ -60,7 +61,7 @@
 
   window.Cal('init', 'tour', { origin: 'https://app.cal.com' });
   window.Cal.ns.tour('inline', { elementOrSelector: '#tour-calendar', calLink: CAL_LINK, config: calConfig() });
-  window.Cal.ns.tour('ui', { theme: 'light', layout: 'month_view', cssVarsPerTheme: { light: { 'cal-brand': '#7d6433' } } });
+  window.Cal.ns.tour('ui', { theme: 'light', layout: 'month_view', hideEventTypeDetails: true, cssVarsPerTheme: { light: { 'cal-brand': '#7d6433' } } });
   window.Cal.ns.tour('on', { action: 'bookingSuccessfulV2', callback: function () { track('tour_booked'); } });
 
   track('tour_page_view');
