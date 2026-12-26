@@ -220,6 +220,10 @@ body.page-book-now footer .footer-bottom { border-top-color: rgba(154, 125, 66, 
 #seated-options { display: grid; gap: 20px; }
 .serving-tabs .choice { padding: 16px; font-size: 1.1rem; }
 #seated-options[hidden], #catering-reception[hidden] { display: none; }
+.reception-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.reception-photos figure { margin: 0; }
+.reception-photos img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.reception-photos figcaption { margin-top: 6px; font-size: 0.85rem; opacity: 0.75; }
 .addon-count { min-width: 2ch; align-self: center; text-align: center; color: var(--on-dark); font-size: 1.1rem; }
 
 /* Fold-out details */
