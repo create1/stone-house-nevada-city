@@ -210,8 +210,10 @@ function renderVenuePrice() {
 
 function renderPackageSliders() {
   const pkg = packageChoice();
-  document.getElementById("package-sliders").hidden = !pkg;
-  if (!pkg) return;
+  // A package with one set guest count and length, like Just Us, has nothing to slide.
+  const adjustable = Boolean(pkg) && (pkg.minGuests < pkg.guests || pkg.hours < pkg.maxHours);
+  document.getElementById("package-sliders").hidden = !adjustable;
+  if (!adjustable) return;
   const { guests, hours } = packageQuantities(cartPayload(), pkg);
   for (const [id, min, max, value] of [["package-guests", pkg.minGuests, pkg.guests, guests], ["package-hours", pkg.hours, pkg.maxHours, hours]]) {
     const input = document.getElementById(id);
@@ -219,12 +221,9 @@ function renderPackageSliders() {
     input.min = min;
     input.max = max;
     input.value = value;
-    input.disabled = min === max;
     document.getElementById(`${id}-label`).textContent = id === "package-hours" ? `${value} (${hourLabel(state.start)} – ${hourLabel(state.end)})` : value;
   }
-  document.getElementById("package-sliders-note").textContent = pkg.maxHours > pkg.hours
-    ? `Up to ${pkg.guests} guests. Dinner stays at the ${whole(PRICING_PAGE.catering.foodMinimum)} minimum, and the bar has a ${whole(PRICING_PAGE.beverages.barMinimum)} minimum. Each extra hour is ${whole(PRICING_PAGE.venue.hours.extraRate)}.`
-    : "Set by the package.";
+  document.getElementById("package-sliders-note").textContent = `Up to ${pkg.guests} guests. Dinner stays at the ${whole(PRICING_PAGE.catering.foodMinimum)} minimum, and the bar has a ${whole(PRICING_PAGE.beverages.barMinimum)} minimum. Each extra hour is ${whole(PRICING_PAGE.venue.hours.extraRate)}.`;
 }
 
 for (const id of ["package-guests", "package-hours"]) {
