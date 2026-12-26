@@ -308,6 +308,12 @@ body.page-wedding-pamphlet.pm-over-hero #nav::before {
   margin-bottom: 10px;
 }
 
+.pm-glance-label--more {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(201, 168, 106, 0.38);
+}
+
 .pm-glance-rates {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -329,6 +335,10 @@ body.page-wedding-pamphlet.pm-over-hero #nav::before {
 .pm-glance-rates > div:last-child {
   padding-right: 0;
   text-align: right;
+}
+
+.pm-glance-rates > div:only-child {
+  text-align: left;
 }
 
 .pm-glance-rates dt {
@@ -855,20 +865,6 @@ body.page-wedding-pamphlet.pm-over-hero #nav::before {
   font-size: 15.5px;
 }
 
-.pm-hourly {
-  scroll-margin-top: 76px;
-  padding: clamp(56px, 9vw, 120px) 0;
-}
-
-.pm-hourly .pm-tiers {
-  padding-top: 40px;
-}
-
-.pm-hourly .pm-fine {
-  margin-top: 32px;
-  max-width: 720px;
-}
-
 .pm-extra {
   max-width: 560px;
   margin-top: clamp(48px, 7vw, 88px);
@@ -1210,10 +1206,6 @@ body.page-wedding-pamphlet #btt:focus-visible {
   .pm-menu:last-child,
   .pm-tier:last-child {
     padding-right: 0;
-  }
-
-  .pm-tiers--two {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .pm-triptych img {
