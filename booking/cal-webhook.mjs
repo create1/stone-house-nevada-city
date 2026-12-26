@@ -1,8 +1,8 @@
 import crypto from "node:crypto";
-import { postCrmIntake } from "../api/crm-lead.js";
 
 // Ashtyn gives the tours, and Cal.com only puts them on the bookings@ calendar.
 const TEAM_EMAILS = ["bookings@stonehouse.io", "ashtyn@stonehouse.io"];
+const CRM_URL = process.env.CRM_APPOINTMENT_URL || "https://crm.stonehouse.io/api/webhooks/appointment";
 const HEADINGS = {
   BOOKING_CREATED: "booked",
   BOOKING_RESCHEDULED: "rescheduled",
@@ -28,6 +28,8 @@ export function readBooking(event) {
   const guest = booking.attendees?.[0] || {};
   return {
     status,
+    uid: String(booking.uid || ""),
+    previousUid: String(booking.rescheduleUid || ""),
     kind: /\b(call|phone)\b/i.test(`${booking.type} ${booking.title}`) ? "Call" : "Tour",
     name: String(guest.name || "").trim(),
     email: String(guest.email || "").trim().toLowerCase(),
@@ -95,28 +97,49 @@ async function emailTeam(text) {
   if (!response.ok) throw new Error(`team email returned ${response.status}`);
 }
 
-export async function handleBooking(booking) {
-  const results = {};
-  // The command center takes leads, not appointment changes, so later changes only email the team.
-  if (booking.status === "booked") {
-    const crm = await postCrmIntake({
-      form_type: "Tour and call booking",
-      source: "Website tour booking",
-      page_url: "https://www.stonehouse.io/tour",
+// The command center finds or creates the guest's lead and keeps their tour or call time current.
+async function saveToCommandCenter(booking) {
+  const secret = process.env.CRM_LEAD_INTAKE_SECRET || process.env.LEAD_INTAKE_SECRET;
+  const response = await fetch(CRM_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(secret ? { Authorization: `Bearer ${secret}` } : {}),
+    },
+    body: JSON.stringify({
+      source: "website-booking",
+      action: booking.status,
+      kind: booking.kind.toLowerCase(),
+      uid: booking.uid,
+      rescheduleUid: booking.previousUid,
+      start: booking.start,
       name: booking.name,
       email: booking.email,
       phone: booking.phone,
-      event_type: booking.eventType,
-      event_date: booking.eventDate,
-      guest_count: booking.guestCount,
+      eventType: booking.eventType,
+      eventDate: booking.eventDate,
+      guestCount: booking.guestCount,
       budget: booking.budget,
       notes: summary(booking),
-    }).catch((error) => ({ crm: `error: ${error.message}` }));
-    results.crm = crm.crm;
-    results.tripleseat = crm.tripleseat || "skipped";
+    }),
+    signal: AbortSignal.timeout(25000),
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || data?.saved !== true) throw new Error(`command center returned ${response.status}`);
+  return data;
+}
+
+export async function handleBooking(booking) {
+  const results = {};
+  try {
+    const saved = await saveToCommandCenter(booking);
+    results.crm = "ok";
+    results.tripleseat = saved.tripleseat || "skipped";
+  } catch (error) {
+    console.error("Command center did not save the booking:", error.message);
+    results.crm = `error: ${error.message}`;
   }
-  const failed = results.crm && results.crm !== "ok";
-  const warning = failed ? "\nNOT saved to the command center. Please add it by hand." : "";
+  const warning = results.crm === "ok" ? "" : "\nNOT saved to the command center. Please update it by hand.";
   await emailTeam(summary(booking) + warning);
   results.team = "ok";
   return results;

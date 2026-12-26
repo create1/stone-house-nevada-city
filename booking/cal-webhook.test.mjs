@@ -17,12 +17,12 @@ const event = (triggerEvent) => JSON.stringify({
   },
 });
 
-async function send(raw, { signWith = "secret" } = {}) {
+async function send(raw, { signWith = "secret", crm = { saved: true, tripleseat: "ok" } } = {}) {
   const calls = [];
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (url, options) => {
     calls.push({ url: String(url), body: JSON.parse(options.body) });
-    return Response.json({ success: true, tripleseat: "ok" });
+    return Response.json(String(url).includes("crm.") ? crm : { id: "email" });
   };
   process.env.CALCOM_WEBHOOK_SECRET = "secret";
   try {
@@ -43,6 +43,10 @@ test("a new tour goes to the command center and then emails the team", async () 
   const { status, calls } = await send(event("BOOKING_CREATED"));
   assert.equal(status, 200);
   assert.equal(calls.length, 2);
+  assert.match(calls[0].url, /\/api\/webhooks\/appointment$/);
+  assert.equal(calls[0].body.source, "website-booking");
+  assert.equal(calls[0].body.action, "booked");
+  assert.equal(calls[0].body.kind, "tour");
   assert.equal(calls[0].body.email, "test@example.com");
   assert.equal(calls[0].body.eventDate, "2027-06-12");
   assert.equal(calls[0].body.guestCount, "120");
@@ -50,10 +54,25 @@ test("a new tour goes to the command center and then emails the team", async () 
   assert.match(calls[1].body.text, /^Tour booked: Test Visitor\nTue, Jan 5, 2027, 11:00 AM PT/);
 });
 
-test("a cancellation only emails the team", async () => {
+test("a cancellation is removed in the command center and emails the team", async () => {
   const { calls } = await send(event("BOOKING_CANCELLED"));
-  assert.equal(calls.length, 1);
-  assert.match(calls[0].body.text, /^Tour cancelled/);
+  assert.equal(calls[0].body.action, "cancelled");
+  assert.match(calls[1].body.text, /^Tour cancelled/);
+  assert.doesNotMatch(calls[1].body.text, /NOT saved/);
+});
+
+test("a reschedule tells the command center both booking ids", async () => {
+  const raw = JSON.parse(event("BOOKING_RESCHEDULED"));
+  Object.assign(raw.payload, { uid: "new-uid", rescheduleUid: "old-uid" });
+  const { calls } = await send(JSON.stringify(raw));
+  assert.equal(calls[0].body.uid, "new-uid");
+  assert.equal(calls[0].body.rescheduleUid, "old-uid");
+});
+
+test("the team is warned when the command center does not save", async () => {
+  const { status, calls } = await send(event("BOOKING_CREATED"), { crm: { texted: false } });
+  assert.equal(status, 200);
+  assert.match(calls[1].body.text, /NOT saved to the command center/);
 });
 
 test("an unsigned or forged request does nothing", async () => {
