@@ -244,9 +244,7 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
   const packageProblem = smallPackageProblem(cart, pacificToday());
   if (packageProblem) throw fail(packageProblem);
   const guests = quote.package ? quote.guestCount : pricedPerGuest(quote) ? quote.guestCount : null;
-  if (quote.package) {
-    if (guests !== quote.package.guests) throw fail("That package has a fixed guest count.");
-  } else if (guests !== null) {
+  if (!quote.package && guests !== null) {
     if (!Number.isInteger(guests) || guests < 20 || guests > PRICING_PAGE.venue.maximumGuests) throw fail("Guest count must be from 20 to 300.");
     if (guests > quote.maximumGuests) throw fail(`Seated meals are limited to ${quote.maximumGuests} guests.`);
     if (isSaturday(date) && guests < PRICING_PAGE.venue.saturdayMinimumGuests) throw fail("Saturday needs at least 80 guests.");

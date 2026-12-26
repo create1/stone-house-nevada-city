@@ -174,6 +174,20 @@ test("small packages are Monday through Thursday, and Just Us stays inside 60 da
   assert.equal(smallPackageProblem({ package: "micro-wedding", venue: { date: "2027-02-07" }, beverages: { package: "beer-wine" } }, "2026-12-26"), "Micro Wedding is offered Monday through Thursday.");
 });
 
+test("package sliders set the bar by guest count and charge $1,000 for an extra hour", () => {
+  const cart = (guestCount, end, id = "micro-wedding") => ({ package: id, guestCount, venue: { date: "2027-02-01", start: 16, end }, beverages: { package: "beer-wine" } });
+  const quote = buildEstimate(cart(20, 22));
+  assert.equal(quote.beverages.total, 800);
+  assert.equal(quote.venue.cost, 6000);
+  assert.equal(quote.taxableVenue, 3000);
+  assert.equal(quote.catering.total, 3000);
+  assert.equal(quote.hours.label, "4:00 PM – 10:00 PM");
+  assert.equal(quote.guestCount, 20);
+  assert.equal(smallPackageProblem(cart(20, 22), "2026-12-26"), "");
+  assert.equal(smallPackageProblem(cart(31, 21), "2026-12-26"), "Micro Wedding is for 2 to 30 guests.");
+  assert.equal(smallPackageProblem(cart(10, 21, "inner-circle"), "2026-12-26"), "Inner Circle is 3 to 4 hours.");
+});
+
 test("half the venue rental is taxed only when food or drink is served", () => {
   const cart = (extra) => ({ guestCount: 100, venue: { date: "2027-02-01" }, catering: {}, beverages: {}, addOns: {}, ...extra });
   const venueOnly = buildEstimate(cart());
