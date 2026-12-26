@@ -228,6 +228,10 @@ body.page-book-now footer .footer-bottom { border-top-color: rgba(154, 125, 66, 
 .folds summary { padding: 14px 0; font-family: var(--serif); font-size: 1.35rem; color: #faf7f2; cursor: pointer; }
 .folds summary::marker { color: var(--gll); }
 .folds details > :not(summary) { margin-bottom: 12px; }
+.wine-fold { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 20px; align-items: start; }
+.wine-fold img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 35%; }
+.wine-fold p { margin-bottom: 12px; }
+@media (max-width: 640px) { .wine-fold { grid-template-columns: minmax(0, 1fr); } .wine-fold img { aspect-ratio: 1; } }
 .folds table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
 .folds :is(th, td) { padding: 8px 10px 8px 0; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(154, 125, 66, 0.2); }
 .folds th { font-weight: 500; }
