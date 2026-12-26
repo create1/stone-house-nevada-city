@@ -131,7 +131,18 @@ function renderSummary() {
     lines.innerHTML = `<p class="quote-empty">Choose a date to see the venue price and running total.</p>`;
     return;
   }
-  lines.innerHTML = lineRows(quote);
+  lines.innerHTML = lineRows(quote) + minimumPlaceholders(quote);
+}
+
+/** On the catering and bar pages, holds a spot in the estimate for what is not chosen yet. Not added to the total. */
+function minimumPlaceholders(quote) {
+  if (state.step !== 2 && state.step !== 3) return "";
+  return [
+    !quote.catering.name && ["Food", PRICING_PAGE.catering.foodMinimum],
+    !quote.beverages.package && ["Bar", PRICING_PAGE.beverages.barMinimum],
+  ].filter(Boolean).map(([label, minimum]) => (
+    `<div class="quote-line is-placeholder"><span>${label}<small>Not added yet</small></span><span>${whole(minimum)} minimum</span></div>`
+  )).join("");
 }
 
 function renderPackages() {
@@ -269,6 +280,7 @@ function showStep(step) {
   renderSteps();
   if (step === 2) renderCatering();
   if (step === 3) renderBar();
+  renderSummary();
   if (step === 5) renderReview();
   window.scrollTo({ top: 0, behavior: "instant" });
 }

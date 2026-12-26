@@ -249,6 +249,7 @@ body.page-book-now footer .footer-bottom { border-top-color: rgba(154, 125, 66, 
 .quote-line { display: flex; justify-content: space-between; gap: 12px; font-size: 0.9rem; line-height: 1.4; border-bottom: 1px solid rgba(154, 125, 66, 0.22); padding-bottom: 8px; }
 .quote-line small { display: block; font-size: 0.8rem; color: var(--soft); }
 .quote-line span:last-child { white-space: nowrap; }
+.quote-line.is-placeholder { color: var(--soft); font-style: italic; border-bottom-style: dashed; }
 .quote-total { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
 .quote-total span { font-size: 0.76rem; letter-spacing: 0.1em; text-transform: uppercase; }
 .quote-total strong { font-size: 1.9rem; }
