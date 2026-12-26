@@ -126,6 +126,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <p class="status" id="cal-status" role="status">Loading dates…</p>
           <div class="price-reveal" id="price-reveal" hidden>
             <p id="selected-date-label"></p>
+            <div class="option-grid package-grid" id="package-grid" hidden></div>
+            <p class="fine" id="package-note" hidden></p>
             <div class="amount" id="venue-price"></div>
             <div class="time-row">
               <label>Start time<select id="start-time"></select></label>
@@ -133,7 +135,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             </div>
             <p class="fine" id="hours-note"></p>
             <p class="outside-note" id="outside-note"></p>
-            <p class="fine">Venue rental · 12-hour full building with a day-of coordinator. Plates and table settings are included only if you use our catering. Rental options are available.</p>
+            <p class="fine" id="venue-fine">Venue rental · 12-hour full building with a day-of coordinator. Plates and table settings are included only if you use our catering. Rental options are available.</p>
             <p class="hold-note" id="hold-note" hidden>Another party has a hold on this date. You can still sign for it, and you pay nothing until it is confirmed.</p>
             <p class="hold-note" id="saturday-note" hidden>Saturday bookings are for at least 80 adult guests.</p>
           </div>
@@ -143,7 +145,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           </div>
         </div>
         <div class="box booking-note">
-          <p><strong>Book the venue now.</strong> All we need is your name, your email, your phone number, your signature, and the deposit. Guest count, catering, and everything else can come later.</p>
+          <p id="booking-note"><strong>Book the venue now.</strong> All we need is your name, your email, your phone number, your signature, and the deposit. Guest count, catering, and everything else can come later.</p>
         </div>
       </section>
 

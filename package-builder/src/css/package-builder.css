@@ -135,6 +135,8 @@ body.page-book-now footer .footer-bottom { border-top-color: rgba(154, 125, 66, 
 
 /* Selected date and guest count */
 .price-reveal { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 18px; }
+.package-grid { margin: 14px 0 16px; }
+#package-note { margin-bottom: 12px; }
 .amount,
 .card-price,
 .ppa-price,
@@ -177,7 +179,8 @@ body.page-book-now footer .footer-bottom { border-top-color: rgba(154, 125, 66, 
 .box > :is(.photo-card-grid, .option-grid) + .fine { margin-top: 16px; }
 .photo-card-grid.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .option-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.option-grid.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.option-grid.c4,
+.package-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .photo-card,
 .option-card { position: relative; display: flex; flex-direction: column; justify-content: flex-start; width: 100%; background: #2a241f; border: 1px solid var(--line); color: var(--on-dark); font-size: 1rem; text-align: left; cursor: pointer; transition: border-color 0.2s; }
 .photo-card { padding: 0; }
@@ -371,6 +374,7 @@ body.page-book-now footer .footer-bottom { border-top-color: rgba(154, 125, 66, 
   .photo-card-grid.c3,
   .option-grid,
   .option-grid.c4,
+  .package-grid,
   .pamphlet-grid,
   .pamphlet-grid:has(> :nth-child(4)),
   .rate-row { grid-template-columns: minmax(0, 1fr); }

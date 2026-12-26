@@ -1,4 +1,4 @@
-import { CHANGE_RULES, PRICING_PAGE, addOnCount, buildEstimate, formatUSD, hourLabel, isSaturday, rentalHours, venueRateForISO } from "./pricing-page-data.js";
+import { CHANGE_RULES, PRICING_PAGE, addOnCount, buildEstimate, formatUSD, hourLabel, isSaturday, rentalHours, smallPackageTotal, smallPackagesFor, venueRateForISO } from "./pricing-page-data.js";
 import { readProposal } from "./proposal-link.js";
 import { openContractFromLink, openHoldFromLink, savedContractToken, showSigning } from "./signing.js";
 import { escapeHtml } from "./contract-view.js";
@@ -18,6 +18,7 @@ const state = {
   today: "",
   dates: new Map(),
   selected: null,
+  package: null,
   holdToken: "",
   start: PRICING_PAGE.venue.hours.start,
   end: PRICING_PAGE.venue.hours.end,
@@ -61,6 +62,7 @@ function isWeekday(item) {
 
 function cartPayload() {
   return {
+    package: state.package,
     guestCount: state.guestCount,
     venue: { date: state.selected?.date || null, start: state.start, end: state.end },
     catering: {
@@ -132,7 +134,69 @@ function renderSummary() {
   lines.innerHTML = lineRows(quote);
 }
 
+function renderPackages() {
+  const gridNode = document.getElementById("package-grid");
+  const note = document.getElementById("package-note");
+  const offered = state.selected ? smallPackagesFor(state.selected.date, state.today) : [];
+  gridNode.hidden = !offered.length;
+  note.hidden = !state.selected || offered.length > 0 || !["Monday", "Tuesday", "Wednesday", "Thursday"].includes(state.selected.weekday);
+  if (!offered.length) {
+    gridNode.innerHTML = "";
+    note.textContent = "";
+    return;
+  }
+  const weddingPrice = venueRateForISO(state.selected.date);
+  const cards = [
+    optionCard("package:wedding", "Full wedding", whole(weddingPrice), !state.package, `<span class="card-text">12-hour full building. Catering and bar can be added.</span>`),
+    ...offered.map((pkg) => optionCard(
+      `package:${pkg.id}`,
+      pkg.name,
+      whole(smallPackageTotal(pkg)),
+      state.package === pkg.id,
+      `<span class="card-text">${pkg.summary}</span>`,
+    )),
+  ];
+  gridNode.innerHTML = cards.join("");
+  const justUsLater = state.selected && ["Monday", "Tuesday", "Wednesday", "Thursday"].includes(state.selected.weekday)
+    && !offered.some((pkg) => pkg.id === "just-us");
+  note.hidden = !justUsLater;
+  note.textContent = justUsLater ? "Just Us is offered when the date is within 60 days." : "";
+}
+
+function choosePackage(id) {
+  const pkg = smallPackagesFor(state.selected?.date, state.today).find((item) => item.id === id) || null;
+  state.package = pkg?.id || null;
+  if (pkg) {
+    state.guestCount = pkg.guests;
+    state.start = 16;
+    state.end = 16 + pkg.hours;
+    Object.assign(state, emptyCatering(), emptyAddOns(), { beverage: null });
+  } else {
+    state.guestCount = 100;
+    state.start = PRICING_PAGE.venue.hours.start;
+    state.end = PRICING_PAGE.venue.hours.end;
+    document.getElementById("start-time").value = state.start;
+    document.getElementById("end-time").value = state.end;
+  }
+  const wedding = !state.package;
+  document.querySelector(".time-row").hidden = !wedding;
+  document.getElementById("hours-note").hidden = !wedding;
+  document.getElementById("outside-note").hidden = !wedding;
+  document.getElementById("to-catering").hidden = !wedding;
+  document.getElementById("venue-only").textContent = wedding ? "Book the venue now" : "Book this package";
+  document.getElementById("booking-note").innerHTML = wedding
+    ? "<strong>Book the venue now.</strong> All we need is your name, your email, your phone number, your signature, and the deposit. Guest count, catering, and everything else can come later."
+    : "<strong>Book this package.</strong> The guest count, hours, dinner, and bar are set by the package. All we need is your name, your email, your phone number, your signature, and the deposit.";
+  document.getElementById("venue-fine").hidden = !wedding;
+  const quote = currentQuote();
+  document.getElementById("venue-price").textContent = quote ? money(quote.lines.reduce((sum, line) => sum + line.total, 0)) : "";
+  renderPackages();
+  renderHoursNote();
+  renderSummary();
+}
+
 function renderHoursNote() {
+  if (state.package) return;
   const { extraRate } = PRICING_PAGE.venue.hours;
   const { extra } = rentalHours(state);
   document.getElementById("hours-note").textContent = `12 hours are included. Each extra hour is ${money(extraRate)}.${extra
@@ -214,6 +278,7 @@ function minimumGuests() {
 
 function selectDate(item) {
   state.selected = item;
+  state.package = null;
   closeContract();
   if (!isWeekday(item) && state.menu === "outside") Object.assign(state, emptyCatering());
   document.getElementById("price-reveal").hidden = false;
@@ -228,6 +293,7 @@ function selectDate(item) {
   document.getElementById("venue-only").disabled = false;
   renderCalendar();
   setGuestCount(state.guestCount);
+  choosePackage(null);
 }
 
 /** Rebuilds a group of buttons and keeps keyboard focus on the one just pressed. */
@@ -413,6 +479,7 @@ const PICKS = {
     const reception = state.menu === "cocktail";
     setReception(reception ? state.cocktailOption : "none", !(reception && state.grazing));
   },
+  package(id) { choosePackage(id === "wedding" ? null : id); },
   bar(id) { state.beverage = state.beverage === id ? null : id; },
   penthouse() { state.penthouse = !state.penthouse; },
   floral(id) { state.floral = state.floral === id ? null : id; },
@@ -482,10 +549,11 @@ if (!ADD_ONS_OPEN) {
 document.getElementById("to-catering").addEventListener("click", () => showStep(2));
 document.getElementById("venue-only").addEventListener("click", () => {
   closeContract();
-  Object.assign(state, emptyCatering(), emptyAddOns(), { beverage: null });
+  if (!state.package) Object.assign(state, emptyCatering(), emptyAddOns(), { beverage: null });
   renderBar();
   renderAddOns();
   renderSummary();
+  document.querySelector('.panel[data-step="5"] [data-back]').dataset.back = state.package ? "1" : "3";
   showStep(5);
 });
 document.getElementById("skip-catering").addEventListener("click", () => {
@@ -658,7 +726,7 @@ async function startFromHold(hold) {
 }
 
 /** Puts a saved proposal's choices back, keeping only ones still offered. */
-function applyChoices({ guestCount, venue, catering, beverages, addOns }) {
+function applyChoices({ package: packageId, guestCount, venue, catering, beverages, addOns }) {
   const offered = PRICING_PAGE.catering;
   const known = (items, id) => (items.some((item) => item.id === id) ? id : null);
   const { start, end } = rentalHours(venue);
@@ -699,6 +767,7 @@ async function startFromProposal({ cart, name, email }) {
   form.elements.email.value = email;
   const open = item && ["available", "hold", "weekend"].includes(item.state);
   if (open) selectDate(item);
+  if (open && cart.package) choosePackage(cart.package);
   renderBar();
   renderAddOns();
   renderSummary();

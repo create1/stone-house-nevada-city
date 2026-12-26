@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildEstimate, venueRateForISO } from "./src/js/pricing-page-data.js";
+import { buildEstimate, smallPackageProblem, smallPackagesFor, venueRateForISO } from "./src/js/pricing-page-data.js";
 import { contractLines } from "../booking/contract-db.mjs";
 import { quoteTotals } from "../booking/contract-document.mjs";
 
@@ -150,6 +150,21 @@ test("hours beyond 12 are $1,000 each, with no service fee or tax", () => {
   assert.equal(long.deposit, price().deposit + 1000);
   assert.equal(long.serviceFee + long.salesTax, 0);
   assert.equal(price(6, 30).hours.label, "11:00 AM – 11:00 PM");
+});
+
+test("small packages are Monday through Thursday, and Just Us stays inside 60 days", () => {
+  assert.deepEqual(smallPackagesFor("2027-02-05", "2026-12-26"), []);
+  assert.deepEqual(smallPackagesFor("2027-02-06", "2026-12-26"), []);
+  assert.deepEqual(smallPackagesFor("2027-02-07", "2026-12-26"), []);
+  assert.deepEqual(smallPackagesFor("2027-04-01", "2026-12-26").map((pkg) => pkg.id), ["inner-circle", "micro-wedding"]);
+  assert.deepEqual(smallPackagesFor("2027-01-07", "2026-12-26").map((pkg) => pkg.id), ["just-us", "inner-circle", "micro-wedding"]);
+  const weekday = buildEstimate({ package: "inner-circle", guestCount: 15, venue: { date: "2027-02-01", start: 16 } });
+  assert.equal(weekday.lines.reduce((sum, line) => sum + line.total, 0), 7200);
+  assert.equal(weekday.hours.label, "4:00 PM – 7:00 PM");
+  const micro = buildEstimate({ package: "micro-wedding", guestCount: 30, venue: { date: "2027-02-04", start: 16 } });
+  assert.equal(micro.lines.reduce((sum, line) => sum + line.total, 0), 9200);
+  assert.match(smallPackageProblem({ package: "just-us", venue: { date: "2027-04-01" } }, "2026-12-26"), /60 days/);
+  assert.equal(smallPackageProblem({ package: "micro-wedding", venue: { date: "2027-02-07" } }, "2026-12-26"), "Micro Wedding is offered Monday through Thursday.");
 });
 
 test("half the venue rental is taxed only when food or drink is served", () => {
