@@ -210,7 +210,7 @@ function choosePackage(id) {
   renderSummary();
 }
 
-/** Swaps a long Hourly Rental for the full wedding, keeping the guests, food, and bar already chosen. */
+/** Swaps a long by-the-hour booking for the full wedding, keeping the guests, food, and bar already chosen. */
 function moveToFullWedding(hours) {
   const { guestCount } = state;
   choosePackage(null);
@@ -249,7 +249,7 @@ function renderPackageSliders() {
   const { extraRate } = PRICING_PAGE.venue.hours;
   const who = pkg.minGuests > 30 ? `For more than ${pkg.minGuests - 1} guests.` : `Up to ${pkg.guests} guests.`;
   const length = pkg.fullWeddingAfterMax
-    ? `for ${pkg.hours} or ${pkg.maxHours} hours. At ${pkg.maxHours + 1} hours it becomes the full wedding.`
+    ? `for ${pkg.hours} to ${pkg.maxHours} hours. At ${pkg.maxHours + 1} hours it becomes the full wedding.`
     : `, ${pkg.hours} hours or more.`;
   document.getElementById("package-sliders-note").textContent = `${who} ${whole(extraRate)} an hour${pkg.fullWeddingAfterMax ? " " : ""}${length} Add catering and bar next: food has a ${whole(PRICING_PAGE.catering.foodMinimum)} minimum and the bar ${whole(PRICING_PAGE.beverages.barMinimum)}. ${HOURLY_NOT_INCLUDED}`;
 }
@@ -885,6 +885,8 @@ async function startFromProposal({ cart, name, email }) {
   const asked = SMALL_PACKAGES.find((item) => item.id === cart.package);
   // A proposal saved with more hours than the package now takes opens as the full wedding.
   const outgrown = asked?.fullWeddingAfterMax && packageQuantities(cart, asked).hours > asked.maxHours;
+  // The full wedding takes at least 20 guests, more than a small Micro Wedding has.
+  if (open && outgrown) setGuestCount(state.guestCount);
   if (open && cart.package && !outgrown) {
     choosePackage(cart.package);
     const pkg = packageChoice();

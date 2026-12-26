@@ -174,13 +174,14 @@ test("Micro Wedding starts at 3 hours, with catering and bar optional at their m
   assert.equal(served.catering.total, 3000);
   assert.equal(served.beverages.total, 800);
   assert.equal(served.taxableVenue, 1500);
-  const long = cart({}, { start: 11, end: 24 });
-  assert.equal(buildEstimate(long).venue.cost, 13000);
-  assert.equal(smallPackageProblem(long, "2026-12-26"), "");
+  const longest = cart({}, { end: 22 });
+  assert.equal(buildEstimate(longest).venue.cost, 6000);
+  assert.equal(smallPackageProblem(longest, "2026-12-26"), "");
+  assert.equal(smallPackageProblem(cart({}, { start: 15, end: 22 }), "2026-12-26"), "Micro Wedding is 3 to 6 hours.");
   assert.equal(smallPackageProblem(cart(), "2026-12-26"), "");
   assert.equal(smallPackageProblem({ ...cart(), guestCount: 31 }, "2026-12-26"), "Micro Wedding is for 2 to 30 guests.");
-  assert.equal(smallPackageProblem(cart({}, { end: 18 }), "2026-12-26"), "Micro Wedding is 3 to 13 hours.");
-  assert.match(smallPackageProblem(cart({}, { end: 25 }), "2026-12-26"), /between/);
+  assert.equal(smallPackageProblem(cart({}, { end: 18 }), "2026-12-26"), "Micro Wedding is 3 to 6 hours.");
+  assert.match(smallPackageProblem(cart({}, { start: 21, end: 25 }), "2026-12-26"), /between/);
 });
 
 test("Hourly Rental charges by the hour for more than 30 guests, with catering and bar optional", () => {
@@ -218,6 +219,6 @@ test("half the venue rental is taxed only when food or drink is served", () => {
 
 test("longer packages start earlier so they end by 10 PM", () => {
   assert.deepEqual([3, 6, 7, 13].map(packageStart), [16, 16, 15, 9]);
-  const cart = { package: "micro-wedding", guestCount: 10, venue: { date: "2027-02-01", start: packageStart(13), end: 22 } };
+  const cart = { package: "micro-wedding", guestCount: 10, venue: { date: "2027-02-01", start: packageStart(6), end: 22 } };
   assert.equal(smallPackageProblem(cart, "2026-12-26"), "");
 });

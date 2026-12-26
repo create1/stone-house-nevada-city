@@ -257,10 +257,11 @@ export const SMALL_PACKAGES = [
     guests: 30,
     minGuests: 2,
     hours: 3,
-    maxHours: 13,
+    maxHours: 6,
+    fullWeddingAfterMax: true,
     windowDays: null,
     price: 3000,
-    summary: "Up to 30 guests · 3 to 13 hours · $1,000 an hour · add catering and bar",
+    summary: "Up to 30 guests · 3 to 6 hours · $1,000 an hour · 7 hours or more is the full wedding",
   },
   {
     // Venue only, by the hour. Catering and bar are chosen and priced as they are for a full wedding.
