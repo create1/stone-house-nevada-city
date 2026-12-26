@@ -54,7 +54,7 @@ export function buildRequestEmail({ cart, contact, quoteNumber, kind, link }) {
     )),
     quote.catering.name ? '' : row('Catering', 'None selected'),
     quote.catering.menu === 'outside'
-      ? row('Outside catering terms', '', 'No kitchen use is allowed. Plates and table settings are included only with Stone House catering. Rental options are available.')
+      ? row('Outside catering terms', '', 'No use of our kitchen, plates, flatware, or napkins.')
       : '',
     quote.serviceFee ? row('22% service fee', money(quote.serviceFee), 'Food and beverage. Not a tip.') : '',
     quote.salesTax ? row('Sales tax 8.875%', money(quote.salesTax), quote.taxableVenue

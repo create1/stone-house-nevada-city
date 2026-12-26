@@ -172,7 +172,7 @@ export const PRICING_PAGE = {
       name: "Outside Catering",
       price: 1000,
       priceLabel: "$1,000 flat",
-      description: "Weekday option. $1,000 outside catering fee. No kitchen use. Plates and table settings are not included. Rental options are available.",
+      description: "Weekday option. $1,000 outside catering fee. No use of our kitchen, plates, flatware, or napkins.",
     },
   },
   beverages: {
