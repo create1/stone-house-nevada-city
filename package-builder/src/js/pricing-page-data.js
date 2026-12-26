@@ -271,10 +271,12 @@ export const SMALL_PACKAGES = [
     minGuests: 31,
     defaultGuests: 50,
     hours: 5,
-    maxHours: 13,
+    // Sliding past this moves the booking to the full wedding, which costs less than 7 hours would.
+    maxHours: 6,
+    fullWeddingAfterMax: true,
     windowDays: null,
     price: 5000,
-    summary: "Over 30 guests · 5 to 13 hours · $1,000 an hour · add catering and bar",
+    summary: "Over 30 guests · 5 or 6 hours · $1,000 an hour · 7 hours or more is the full wedding",
   },
 ];
 

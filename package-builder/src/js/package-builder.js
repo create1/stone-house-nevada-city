@@ -1,4 +1,4 @@
-import { CHANGE_RULES, HOURLY_NOT_INCLUDED, PRICING_PAGE, addOnCount, buildEstimate, formatUSD, hourLabel, isSaturday, packageQuantities, packageStart, rentalHours, smallPackagePrice, smallPackagesFor, venueRateForISO } from "./pricing-page-data.js";
+import { CHANGE_RULES, HOURLY_NOT_INCLUDED, PRICING_PAGE, SMALL_PACKAGES, addOnCount, buildEstimate, formatUSD, hourLabel, isSaturday, packageQuantities, packageStart, rentalHours, smallPackagePrice, smallPackagesFor, venueRateForISO } from "./pricing-page-data.js";
 import { readProposal } from "./proposal-link.js";
 import { openContractFromLink, openHoldFromLink, saveToken, savedContractToken, showSigning } from "./signing.js";
 import { escapeHtml } from "./contract-view.js";
@@ -176,6 +176,7 @@ function renderPackages() {
 }
 
 function choosePackage(id) {
+  document.getElementById("moved-note").hidden = true;
   const pkg = smallPackagesFor(state.selected?.date, state.today).find((item) => item.id === id) || null;
   state.package = pkg?.id || null;
   if (pkg) {
@@ -209,6 +210,16 @@ function choosePackage(id) {
   renderSummary();
 }
 
+/** Swaps a long Hourly Rental for the full wedding, keeping the guests, food, and bar already chosen. */
+function moveToFullWedding(hours) {
+  const { guestCount } = state;
+  choosePackage(null);
+  setGuestCount(guestCount);
+  const note = document.getElementById("moved-note");
+  note.textContent = `${hours} hours or more is the full wedding: ${whole(venueRateForISO(state.selected.date))} for 12 hours, with a day-of coordinator and an AV technician.`;
+  note.hidden = false;
+}
+
 function setPackageHours(hours) {
   state.start = packageStart(hours);
   state.end = state.start + hours;
@@ -227,7 +238,7 @@ function renderPackageSliders() {
   if (!adjustable) return;
   const { guests, hours } = packageQuantities(cartPayload(), pkg);
   const maxGuests = pkg.hourly && state.proteins.length && !state.menu ? Math.min(pkg.guests, PRICING_PAGE.venue.seatedMaximumGuests) : pkg.guests;
-  for (const [id, min, max, value] of [["package-guests", pkg.minGuests, maxGuests, guests], ["package-hours", pkg.hours, pkg.maxHours, hours]]) {
+  for (const [id, min, max, value] of [["package-guests", pkg.minGuests, maxGuests, guests], ["package-hours", pkg.hours, pkg.maxHours + (pkg.fullWeddingAfterMax ? 1 : 0), hours]]) {
     const input = document.getElementById(id);
     // The limits go in first, or the browser clamps the value to the last package's range.
     input.min = min;
@@ -237,14 +248,21 @@ function renderPackageSliders() {
   }
   const { extraRate } = PRICING_PAGE.venue.hours;
   const who = pkg.minGuests > 30 ? `For more than ${pkg.minGuests - 1} guests.` : `Up to ${pkg.guests} guests.`;
-  document.getElementById("package-sliders-note").textContent = `${who} ${whole(extraRate)} an hour, ${pkg.hours} hours or more. Add catering and bar next: food has a ${whole(PRICING_PAGE.catering.foodMinimum)} minimum and the bar ${whole(PRICING_PAGE.beverages.barMinimum)}. ${HOURLY_NOT_INCLUDED}`;
+  const length = pkg.fullWeddingAfterMax
+    ? `for ${pkg.hours} or ${pkg.maxHours} hours. At ${pkg.maxHours + 1} hours it becomes the full wedding.`
+    : `, ${pkg.hours} hours or more.`;
+  document.getElementById("package-sliders-note").textContent = `${who} ${whole(extraRate)} an hour${pkg.fullWeddingAfterMax ? " " : ""}${length} Add catering and bar next: food has a ${whole(PRICING_PAGE.catering.foodMinimum)} minimum and the bar ${whole(PRICING_PAGE.beverages.barMinimum)}. ${HOURLY_NOT_INCLUDED}`;
 }
 
 for (const id of ["package-guests", "package-hours"]) {
   document.getElementById(id).addEventListener("input", (event) => {
     if (id === "package-guests" && packageChoice()?.hourly) setGuestCount(event.target.value);
     else if (id === "package-guests") state.guestCount = Number(event.target.value);
-    else setPackageHours(Number(event.target.value));
+    else if (packageChoice()?.fullWeddingAfterMax && Number(event.target.value) > packageChoice().maxHours) {
+      closeContract();
+      moveToFullWedding(Number(event.target.value));
+      return;
+    } else setPackageHours(Number(event.target.value));
     closeContract();
     renderPackageSliders();
     renderVenuePrice();
@@ -340,6 +358,7 @@ function minimumGuests() {
 function selectDate(item) {
   state.selected = item;
   state.package = null;
+  document.getElementById("moved-note").hidden = true;
   closeContract();
   if (!isWeekday(item) && state.menu === "outside") Object.assign(state, emptyCatering());
   document.getElementById("price-reveal").hidden = false;
@@ -863,7 +882,10 @@ async function startFromProposal({ cart, name, email }) {
   form.elements.email.value = email;
   const open = item && ["available", "hold", "weekend"].includes(item.state);
   if (open) selectDate(item);
-  if (open && cart.package) {
+  const asked = SMALL_PACKAGES.find((item) => item.id === cart.package);
+  // A proposal saved with more hours than the package now takes opens as the full wedding.
+  const outgrown = asked?.fullWeddingAfterMax && packageQuantities(cart, asked).hours > asked.maxHours;
+  if (open && cart.package && !outgrown) {
     choosePackage(cart.package);
     const pkg = packageChoice();
     if (pkg) {
