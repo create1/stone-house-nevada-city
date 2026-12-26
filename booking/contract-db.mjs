@@ -3,6 +3,7 @@ import { buildEstimate, isSaturday, PRICING_PAGE, smallPackageProblem } from "..
 import { isISODate, pacificToday } from "./availability.mjs";
 import {
   buildVenueContract,
+  HOURLY_CONTRACT_NOTICE,
   CONTRACT_SALES_TAX_RATE,
   CONTRACT_SERVICE_FEE_RATE,
 } from "./contract-document.mjs";
@@ -321,6 +322,7 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
       salesTaxRate: CONTRACT_SALES_TAX_RATE,
       hotelTaxRate: 0,
       terms: await sharedTerms(client),
+      notice: quote.hourly ? HOURLY_CONTRACT_NOTICE : "",
     });
     body = built.body;
     depositTotal = moneyFromCents(built.depositCents);

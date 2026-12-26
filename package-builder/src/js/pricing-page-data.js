@@ -15,6 +15,9 @@ const DINNER_INCLUDES = [
   "Coffee, tea, lemonade",
 ];
 
+/** Micro Wedding and Hourly Rental are venue time only. */
+export const HOURLY_NOT_INCLUDED = "A day-of coordinator and an AV technician are not included with by-the-hour bookings. They are extra.";
+
 export const PRICING_PAGE = {
   source: "pricing-per-protein.html",
   venue: {
@@ -243,7 +246,7 @@ export const SMALL_PACKAGES = [
     minGuests: 2,
     hours: 1,
     maxHours: 1,
-    windowDays: 60,
+    windowDays: 90,
     price: 1800,
     summary: "2 guests · 1 hour · ceremony and champagne toast",
   },
@@ -254,10 +257,11 @@ export const SMALL_PACKAGES = [
     guests: 30,
     minGuests: 2,
     hours: 3,
-    maxHours: 13,
+    maxHours: 6,
+    fullWeddingAfterMax: true,
     windowDays: null,
     price: 3000,
-    summary: "Up to 30 guests · 3 to 13 hours · $1,000 an hour · add catering and bar",
+    summary: "Up to 30 guests · 3 to 6 hours · $1,000 an hour · 7 hours or more is the full wedding",
   },
   {
     // Venue only, by the hour. Catering and bar are chosen and priced as they are for a full wedding.
@@ -268,10 +272,12 @@ export const SMALL_PACKAGES = [
     minGuests: 31,
     defaultGuests: 50,
     hours: 5,
-    maxHours: 13,
+    // Sliding past this moves the booking to the full wedding, which costs less than 7 hours would.
+    maxHours: 6,
+    fullWeddingAfterMax: true,
     windowDays: null,
     price: 5000,
-    summary: "Over 30 guests · 5 to 13 hours · $1,000 an hour · add catering and bar",
+    summary: "Over 30 guests · 5 or 6 hours · $1,000 an hour · 7 hours or more is the full wedding",
   },
 ];
 

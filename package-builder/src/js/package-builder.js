@@ -1,4 +1,4 @@
-import { CHANGE_RULES, PRICING_PAGE, addOnCount, buildEstimate, formatUSD, hourLabel, isSaturday, packageQuantities, packageStart, rentalHours, smallPackagePrice, smallPackagesFor, venueRateForISO } from "./pricing-page-data.js";
+import { CHANGE_RULES, HOURLY_NOT_INCLUDED, PRICING_PAGE, SMALL_PACKAGES, addOnCount, buildEstimate, formatUSD, hourLabel, isSaturday, packageQuantities, packageStart, rentalHours, smallPackagePrice, smallPackagesFor, venueRateForISO } from "./pricing-page-data.js";
 import { readProposal } from "./proposal-link.js";
 import { openContractFromLink, openHoldFromLink, saveToken, savedContractToken, showSigning } from "./signing.js";
 import { escapeHtml } from "./contract-view.js";
@@ -131,7 +131,8 @@ function renderSummary() {
     lines.innerHTML = `<p class="quote-empty">Choose a date to see the venue price and running total.</p>`;
     return;
   }
-  lines.innerHTML = lineRows(quote) + minimumPlaceholders(quote);
+  lines.innerHTML = lineRows(quote) + minimumPlaceholders(quote)
+    + (quote.hourly ? `<p class="fine">${HOURLY_NOT_INCLUDED}</p>` : "");
 }
 
 /** On the catering and bar pages, holds a spot in the estimate for what is not chosen yet. Not added to the total. */
@@ -171,10 +172,11 @@ function renderPackages() {
   const justUsLater = state.selected && ["Monday", "Tuesday", "Wednesday", "Thursday"].includes(state.selected.weekday)
     && !offered.some((pkg) => pkg.id === "just-us");
   note.hidden = !justUsLater;
-  note.textContent = justUsLater ? "Just Us is offered when the date is within 60 days." : "";
+  note.textContent = justUsLater ? "Just Us is offered when the date is within 90 days." : "";
 }
 
 function choosePackage(id) {
+  document.getElementById("moved-note").hidden = true;
   const pkg = smallPackagesFor(state.selected?.date, state.today).find((item) => item.id === id) || null;
   state.package = pkg?.id || null;
   if (pkg) {
@@ -208,6 +210,16 @@ function choosePackage(id) {
   renderSummary();
 }
 
+/** Swaps a long by-the-hour booking for the full wedding, keeping the guests, food, and bar already chosen. */
+function moveToFullWedding(hours) {
+  const { guestCount } = state;
+  choosePackage(null);
+  setGuestCount(guestCount);
+  const note = document.getElementById("moved-note");
+  note.textContent = `${hours} hours or more is the full wedding: ${whole(venueRateForISO(state.selected.date))} for 12 hours, with a day-of coordinator and an AV technician.`;
+  note.hidden = false;
+}
+
 function setPackageHours(hours) {
   state.start = packageStart(hours);
   state.end = state.start + hours;
@@ -226,7 +238,7 @@ function renderPackageSliders() {
   if (!adjustable) return;
   const { guests, hours } = packageQuantities(cartPayload(), pkg);
   const maxGuests = pkg.hourly && state.proteins.length && !state.menu ? Math.min(pkg.guests, PRICING_PAGE.venue.seatedMaximumGuests) : pkg.guests;
-  for (const [id, min, max, value] of [["package-guests", pkg.minGuests, maxGuests, guests], ["package-hours", pkg.hours, pkg.maxHours, hours]]) {
+  for (const [id, min, max, value] of [["package-guests", pkg.minGuests, maxGuests, guests], ["package-hours", pkg.hours, pkg.maxHours + (pkg.fullWeddingAfterMax ? 1 : 0), hours]]) {
     const input = document.getElementById(id);
     // The limits go in first, or the browser clamps the value to the last package's range.
     input.min = min;
@@ -236,14 +248,21 @@ function renderPackageSliders() {
   }
   const { extraRate } = PRICING_PAGE.venue.hours;
   const who = pkg.minGuests > 30 ? `For more than ${pkg.minGuests - 1} guests.` : `Up to ${pkg.guests} guests.`;
-  document.getElementById("package-sliders-note").textContent = `${who} ${whole(extraRate)} an hour, ${pkg.hours} hours or more. Add catering and bar next: food has a ${whole(PRICING_PAGE.catering.foodMinimum)} minimum and the bar ${whole(PRICING_PAGE.beverages.barMinimum)}.`;
+  const length = pkg.fullWeddingAfterMax
+    ? `for ${pkg.hours} to ${pkg.maxHours} hours. At ${pkg.maxHours + 1} hours it becomes the full wedding.`
+    : `, ${pkg.hours} hours or more.`;
+  document.getElementById("package-sliders-note").textContent = `${who} ${whole(extraRate)} an hour${pkg.fullWeddingAfterMax ? " " : ""}${length} Add catering and bar next: food has a ${whole(PRICING_PAGE.catering.foodMinimum)} minimum and the bar ${whole(PRICING_PAGE.beverages.barMinimum)}. ${HOURLY_NOT_INCLUDED}`;
 }
 
 for (const id of ["package-guests", "package-hours"]) {
   document.getElementById(id).addEventListener("input", (event) => {
     if (id === "package-guests" && packageChoice()?.hourly) setGuestCount(event.target.value);
     else if (id === "package-guests") state.guestCount = Number(event.target.value);
-    else setPackageHours(Number(event.target.value));
+    else if (packageChoice()?.fullWeddingAfterMax && Number(event.target.value) > packageChoice().maxHours) {
+      closeContract();
+      moveToFullWedding(Number(event.target.value));
+      return;
+    } else setPackageHours(Number(event.target.value));
     closeContract();
     renderPackageSliders();
     renderVenuePrice();
@@ -339,6 +358,7 @@ function minimumGuests() {
 function selectDate(item) {
   state.selected = item;
   state.package = null;
+  document.getElementById("moved-note").hidden = true;
   closeContract();
   if (!isWeekday(item) && state.menu === "outside") Object.assign(state, emptyCatering());
   document.getElementById("price-reveal").hidden = false;
@@ -503,6 +523,7 @@ function renderReview() {
   document.getElementById("review-list").innerHTML = `
     <div class="quote-line"><span>${eventLabel(quote)}<small>${quote.hours.label}</small>${isSaturday(state.selected.date) ? `<small>Saturday minimum: ${PRICING_PAGE.venue.saturdayMinimumGuests} guests</small>` : ""}</span></div>
     ${lineRows(quote)}
+    ${quote.hourly ? `<p class="fine">${HOURLY_NOT_INCLUDED}</p>` : ""}
     <div class="quote-line is-total"><span>Estimated total</span><span>${money(quote.totals.grandTotal)}</span></div>
     <div class="quote-line"><span>${onHold() ? "Deposit due once your date is confirmed" : "Deposit due after signing"}<small>50% of the quote before tax</small></span><span>${money(quote.deposit)}</span></div>`;
 }
@@ -861,7 +882,12 @@ async function startFromProposal({ cart, name, email }) {
   form.elements.email.value = email;
   const open = item && ["available", "hold", "weekend"].includes(item.state);
   if (open) selectDate(item);
-  if (open && cart.package) {
+  const asked = SMALL_PACKAGES.find((item) => item.id === cart.package);
+  // A proposal saved with more hours than the package now takes opens as the full wedding.
+  const outgrown = asked?.fullWeddingAfterMax && packageQuantities(cart, asked).hours > asked.maxHours;
+  // The full wedding takes at least 20 guests, more than a small Micro Wedding has.
+  if (open && outgrown) setGuestCount(state.guestCount);
+  if (open && cart.package && !outgrown) {
     choosePackage(cart.package);
     const pkg = packageChoice();
     if (pkg) {
