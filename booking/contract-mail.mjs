@@ -110,13 +110,13 @@ export async function sendDateWon({ email, name, date, url, afterHold }) {
   const [sent] = await Promise.all([
     toClient(email, `${longDate(date)} is yours: pay your deposit`, `${greeting(name)}
       <p>${afterHold ? "The other party didn’t sign in time" : "The other party’s hold has ended"}, so <strong>${longDate(date)}</strong> is confirmed for you.</p>
-      <p>Please pay your deposit within 72 hours to reserve it.</p>
+      <p>Please pay your deposit within 7 days of signing to reserve it.</p>
       ${button(url, "Pay your deposit")}${privateLink}${signoff}`),
     send({
       to: bookingsInbox(),
       reply_to: email,
       subject: `Date confirmed: ${name} — ${date}`,
-      html: `<p>The hold ahead of ${escapeHtml(name)} ended, so ${longDate(date)} is now booked for them. Their deposit is due within 72 hours.</p>
+      html: `<p>The hold ahead of ${escapeHtml(name)} ended, so ${longDate(date)} is now booked for them. Their deposit is due within 7 days of signing.</p>
         <p>${escapeHtml(email)}</p>`,
     }),
   ]);

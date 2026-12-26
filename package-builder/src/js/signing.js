@@ -116,7 +116,7 @@ function render() {
       const note = document.createElement("p");
       note.textContent = contract.dateOnHold
         ? `We’ll email you as soon as the date is yours. Your ${facts.deposit} deposit is due then.`
-        : `Your ${facts.deposit} deposit is due within 72 hours. The date is not reserved until we receive it. After you pay, come back to this page to tell us about your day.`;
+        : `Your ${facts.deposit} deposit is due within 7 days of signing. The date is not reserved until we receive it. After you pay, come back to this page to tell us about your day.`;
       next.append(note);
     }
   }
