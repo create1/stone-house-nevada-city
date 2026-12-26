@@ -391,8 +391,37 @@ body.page-article .tl-space {
 body.page-article .tl-item.highlight .tl-title {
   color: var(--gll);
 }
-body.page-article .amenity-list {
+body.page-article .amenity-list,
+body.page-article .amenity-list li,
+body.page-article .inc-list li {
   color: rgba(208, 204, 198, 0.72);
+}
+body.page-article .feature-grid {
+  background: #1a1714;
+  border-color: rgba(154, 125, 66, 0.18);
+}
+body.page-article .feature {
+  background: #1c1916;
+}
+body.page-article .feature h3 {
+  color: var(--on-dark);
+}
+body.page-article .feature p {
+  color: rgba(208, 204, 198, 0.72);
+}
+body.page-article .feature a {
+  color: var(--gll);
+}
+/* Inline cream-era colors beat ordinary rules, so these overrides use !important. */
+body.page-article [style*="color:var(--m)"],
+body.page-article [style*="color: var(--m)"],
+body.page-article [style*="color:var(--muted)"],
+body.page-article [style*="color: var(--muted)"] {
+  color: rgba(208, 204, 198, 0.72) !important;
+}
+body.page-article [style*="color:var(--c)"],
+body.page-article [style*="color: var(--c)"] {
+  color: var(--on-dark) !important;
 }
 body.page-article .oil-compare {
   display: grid;
