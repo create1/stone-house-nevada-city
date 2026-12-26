@@ -188,7 +188,7 @@ function choosePackage(id) {
   document.getElementById("booking-note").innerHTML = wedding
     ? "<strong>Book the venue now.</strong> All we need is your name, your email, your phone number, your signature, and the deposit. Guest count, catering, and everything else can come later."
     : choosesBar
-      ? "<strong>Choose your bar.</strong> Dinner is included. Pick Beer &amp; Wine, Premium Bar, or Top Shelf, then book. All we need is your name, your email, your phone number, your signature, and the deposit."
+      ? "<strong>Choose your bar.</strong> Dinner is the $3,000 food minimum. Pick Beer &amp; Wine, Premium Bar, or Top Shelf, then book. All we need is your name, your email, your phone number, your signature, and the deposit."
       : "<strong>Book this package.</strong> The guest count, hours, and champagne toast are set by the package. All we need is your name, your email, your phone number, your signature, and the deposit.";
   document.getElementById("venue-fine").hidden = !wedding;
   const quote = currentQuote();
@@ -289,8 +289,8 @@ function selectDate(item) {
   if (!isWeekday(item) && state.menu === "outside") Object.assign(state, emptyCatering());
   document.getElementById("price-reveal").hidden = false;
   document.getElementById("outside-note").textContent = isWeekday(item)
-    ? "Want your own food caterer? Pay a $1,000 outside catering fee to bring them in. No kitchen use."
-    : "Bringing in your own food caterer for a $1,000 fee is available on weekday dates only.";
+    ? "Food catering has a $3,000 minimum. Outside catering is a $1,000 option. It has no use of our kitchen, plates, flatware, or napkins."
+    : "Food catering has a $3,000 minimum. The $1,000 outside catering option is for weekday dates only.";
   document.getElementById("selected-date-label").textContent = dateLabel(item.date);
   document.getElementById("venue-price").textContent = money(venueRateForISO(item.date));
   document.getElementById("hold-note").hidden = item.state !== "hold";
@@ -405,7 +405,7 @@ function renderCatering() {
     ${optionRow(grazing.name, `${whole(grazing.pricePerPerson)} <small>per guest</small>`, grazing.description, choice("grazing:yes", "Add grazing station", hasGrazing))}`);
   draw("catering-other", `<h2>Bring your own caterer</h2>
     ${optionRow(outsideCatering.name, outsideCatering.priceLabel, weekday
-      ? "On this weekday, you can bring an outside caterer for a $1,000 outside catering fee. No kitchen use is allowed. Plates and table settings are included only if you use our catering. Rental options are available."
+      ? "On this weekday, outside catering is a $1,000 option. It has no use of our kitchen, plates, flatware, or napkins."
       : "The $1,000 outside catering fee is for weekday dates only.", weekday ? choice("menu:outside", "Pay the $1,000 outside catering fee", state.menu === "outside") : "")}`);
 }
 

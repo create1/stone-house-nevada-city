@@ -115,7 +115,7 @@ export const WEDDING_PRICING_CONFIG = {
         price: 1000,
         isFlat: true,
         description: 'Approved vendors only',
-        note: 'Weekday option. $1,000 outside catering fee. No kitchen use is allowed. Plates and table settings are included only with Stone House catering. Rental options are available.',
+        note: 'Weekday option. $1,000 outside catering fee. No use of our kitchen, plates, flatware, or napkins.',
         image: null
       }
     ],
