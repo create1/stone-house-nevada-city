@@ -152,7 +152,7 @@ test("hours beyond 12 are $1,000 each, with no service fee or tax", () => {
   assert.equal(price(6, 30).hours.label, "11:00 AM – 11:00 PM");
 });
 
-test("small packages are Monday through Thursday, and Just Us stays inside 60 days", () => {
+test("small packages are Monday through Thursday, and Just Us stays inside 90 days", () => {
   assert.deepEqual(smallPackagesFor("2027-02-05", "2026-12-26"), []);
   assert.deepEqual(smallPackagesFor("2027-02-06", "2026-12-26"), []);
   assert.deepEqual(smallPackagesFor("2027-02-07", "2026-12-26"), []);
@@ -160,7 +160,7 @@ test("small packages are Monday through Thursday, and Just Us stays inside 60 da
   assert.deepEqual(smallPackagesFor("2027-01-07", "2026-12-26").map((pkg) => pkg.id), ["just-us", "micro-wedding", "hourly"]);
   const toast = buildEstimate({ package: "just-us", guestCount: 2, venue: { date: "2027-02-01", start: 16 } });
   assert.equal(toast.totals.grandTotal, 1879.88);
-  assert.match(smallPackageProblem({ package: "just-us", venue: { date: "2027-04-01" } }, "2026-12-26"), /60 days/);
+  assert.match(smallPackageProblem({ package: "just-us", venue: { date: "2027-04-01" } }, "2026-12-26"), /90 days/);
   assert.equal(smallPackageProblem({ package: "micro-wedding", venue: { date: "2027-02-07" } }, "2026-12-26"), "Micro Wedding is offered Monday through Thursday.");
 });
 

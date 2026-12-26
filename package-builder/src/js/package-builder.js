@@ -171,7 +171,7 @@ function renderPackages() {
   const justUsLater = state.selected && ["Monday", "Tuesday", "Wednesday", "Thursday"].includes(state.selected.weekday)
     && !offered.some((pkg) => pkg.id === "just-us");
   note.hidden = !justUsLater;
-  note.textContent = justUsLater ? "Just Us is offered when the date is within 60 days." : "";
+  note.textContent = justUsLater ? "Just Us is offered when the date is within 90 days." : "";
 }
 
 function choosePackage(id) {
