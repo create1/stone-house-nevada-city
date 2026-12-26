@@ -58,5 +58,5 @@ test("the contract says how guest count and menu can change", () => {
   const { summary } = contractHTML(contract());
   assert.match(summary, /<h3>WHAT YOU CAN CHANGE AFTER SIGNING<\/h3>/);
   assert.match(summary, /<li>Add guests: You can raise your guest count until 14 days before/);
-  assert.match(summary, /<li>Change your menu: You can change your menu choices until 14 business days before/);
+  assert.match(summary, /<li>Change your menu: You can change your menu choices until 30 days before/);
 });
