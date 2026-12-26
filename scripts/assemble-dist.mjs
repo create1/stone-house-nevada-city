@@ -114,6 +114,7 @@ for (const name of topLevel) {
     cp(p, path.join(dist, name));
   }
 }
+fs.copyFileSync(path.join(root, "testimonials.html"), path.join(dist, "testimonials.html"));
 
 // Keep legal navigation available from every page footer.
 for (const file of walkHtmlFiles(dist)) {

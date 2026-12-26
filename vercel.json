@@ -1002,6 +1002,10 @@
       "destination": "/accommodations.html"
     },
     {
+      "source": "/testimonials",
+      "destination": "/testimonials.html"
+    },
+    {
       "source": "/vendors",
       "destination": "/vendors.html"
     },
