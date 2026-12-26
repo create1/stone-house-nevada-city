@@ -1,4 +1,4 @@
-import { CHANGE_RULES, PRICING_PAGE, buildEstimate, formatUSD, hourLabel, isSaturday, rentalHours, venueRateForISO } from "./pricing-page-data.js";
+import { CHANGE_RULES, PRICING_PAGE, addOnCount, buildEstimate, formatUSD, hourLabel, isSaturday, rentalHours, venueRateForISO } from "./pricing-page-data.js";
 import { readProposal } from "./proposal-link.js";
 import { openContractFromLink, openHoldFromLink, savedContractToken, showSigning } from "./signing.js";
 import { escapeHtml } from "./contract-view.js";
@@ -27,7 +27,7 @@ const state = {
 };
 
 function emptyCatering() {
-  return { menu: null, proteins: [], style: "familyStyle", sides: [], appetizers: [], dessert: false };
+  return { menu: null, proteins: [], style: "familyStyle", sides: 0, appetizers: 0, dessert: false };
 }
 
 function emptyAddOns() {
@@ -282,6 +282,12 @@ function choice(pick, label, selected, disabled) {
   return `<button class="choice${selected ? " selected" : ""}" ${pickAttributes(pick, selected, disabled)}>${label}</button>`;
 }
 
+function countRow(pick, addOn, count, disabled) {
+  const step = (delta, label, off) => `<button class="choice" type="button" data-pick="${pick}:${delta}" aria-label="${label} ${addOn.name.toLowerCase()}"${off ? " disabled" : ""}>${delta > 0 ? "+" : "−"}</button>`;
+  return optionRow(addOn.name, `${whole(addOn.pricePerPerson)} <small>${addOn.unitLabel}</small>`, `Examples: ${addOn.examples.join(", ")}.`,
+    `${step(-1, "Fewer", disabled || count === 0)}<output class="addon-count">${count}</output>${step(1, "More", disabled || count === addOn.maximum)}`);
+}
+
 function renderCatering() {
   setGuestCount(state.guestCount);
   const { catering } = PRICING_PAGE;
@@ -301,8 +307,8 @@ function renderCatering() {
   const { sides, appetizers, dessert } = catering;
   draw("catering-addons", `<h2>Optional catering add-ons</h2>
     ${hasProtein ? "" : `<p class="fine">Choose a protein first to add these.</p>`}
-    ${optionRow(sides.name, `${whole(sides.pricePerPerson)} <small>${sides.unitLabel}</small>`, "", sides.options.map((name) => choice(`side:${name}`, name, state.sides.includes(name), !hasProtein)).join(""))}
-    ${optionRow(appetizers.name, `${whole(appetizers.pricePerPerson)} <small>${appetizers.unitLabel}</small>`, "", appetizers.options.map((name) => choice(`appetizer:${name}`, name, state.appetizers.includes(name), !hasProtein)).join(""))}
+    ${countRow("side", sides, state.sides, !hasProtein)}
+    ${countRow("appetizer", appetizers, state.appetizers, !hasProtein)}
     ${optionRow(dessert.name, `${whole(dessert.pricePerPerson)} <small>${dessert.unitLabel}</small>`, dessert.description, choice("dessert:yes", "Add dessert course", state.dessert, !hasProtein))}`);
 
   const { cocktail, outsideCatering } = catering;
@@ -356,14 +362,14 @@ const PICKS = {
   protein(id) {
     state.menu = null;
     state.proteins = toggle(state.proteins, id, 2);
-    if (!state.proteins.length) Object.assign(state, { sides: [], appetizers: [], dessert: false });
+    if (!state.proteins.length) Object.assign(state, { sides: 0, appetizers: 0, dessert: false });
   },
   style(id) {
     state.menu = null;
     state.style = id;
   },
-  side(name) { state.sides = toggle(state.sides, name); },
-  appetizer(name) { state.appetizers = toggle(state.appetizers, name); },
+  side(delta) { state.sides = addOnCount(state.sides + Number(delta), PRICING_PAGE.catering.sides.maximum); },
+  appetizer(delta) { state.appetizers = addOnCount(state.appetizers + Number(delta), PRICING_PAGE.catering.appetizers.maximum); },
   dessert() { state.dessert = !state.dessert; },
   menu(id) {
     const next = state.menu === id ? null : id;
@@ -615,8 +621,8 @@ function applyChoices({ guestCount, venue, catering, beverages, addOns }) {
     menu: ["cocktail", "outside"].includes(catering.menu) ? catering.menu : null,
     proteins: catering.proteins.filter((id) => known(offered.proteins, id)).slice(0, 2),
     style: known(offered.styles, catering.style) || "familyStyle",
-    sides: catering.sides.filter((name) => offered.sides.options.includes(name)),
-    appetizers: catering.appetizers.filter((name) => offered.appetizers.options.includes(name)),
+    sides: addOnCount(catering.sides, offered.sides.maximum),
+    appetizers: addOnCount(catering.appetizers, offered.appetizers.maximum),
     dessert: catering.dessert,
     beverage: known(PRICING_PAGE.beverages.packages, beverages.package),
     penthouse: ADD_ONS_OPEN && addOns.penthouse === true,

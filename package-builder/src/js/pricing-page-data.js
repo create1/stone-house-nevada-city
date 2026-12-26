@@ -135,15 +135,17 @@ export const PRICING_PAGE = {
     ],
     sides: {
       name: "Additional side dishes",
+      maximum: 5,
       pricePerPerson: 6,
       unitLabel: "per guest, per side",
-      options: ["Garlic Mashed Potatoes", "Truffle Mac & Cheese", "Roasted Vegetables", "Rice Pilaf", "Grilled Asparagus"],
+      examples: ["Garlic Mashed Potatoes", "Truffle Mac & Cheese", "Roasted Vegetables", "Rice Pilaf", "Grilled Asparagus"],
     },
     appetizers: {
       name: "Additional passed appetizers",
+      maximum: 6,
       pricePerPerson: 5,
       unitLabel: "per guest, per appetizer",
-      options: ["Bruschetta", "Shrimp Cocktail", "Caprese Skewers", "Mini Sliders", "Stuffed Mushrooms", "Spring Rolls"],
+      examples: ["Bruschetta", "Shrimp Cocktail", "Caprese Skewers", "Mini Sliders", "Stuffed Mushrooms", "Spring Rolls"],
     },
     dessert: {
       name: "Dessert course",
@@ -263,6 +265,12 @@ export function hourLabel(hour) {
   return `${clock}:00 ${hour % 24 < 12 ? "AM" : "PM"}`;
 }
 
+/** How many of an add-on a cart asks for. Proposals saved before counts listed the dishes by name. */
+export function addOnCount(value, maximum) {
+  const count = Array.isArray(value) ? value.length : Math.floor(Number(value) || 0);
+  return Math.min(Math.max(count, 0), maximum);
+}
+
 /** The chosen start and end, falling back to 11 AM to 11 PM, and the hours billed beyond 12. */
 export function rentalHours(venueCart) {
   const { hours } = PRICING_PAGE.venue;
@@ -326,11 +334,9 @@ export function buildEstimate(cart) {
     cateringName = `${proteins.map((item) => item.name).join(" and ")} · ${style.name}`;
     pricePerGuest = base + style.upcharge;
     cateringTotal = add("Catering", cateringName, guestCount, pricePerGuest, true);
-    for (const side of chosen(catering.sides.options, cart.catering.sides)) {
-      cateringTotal += add("Catering", `Side: ${side}`, guestCount, catering.sides.pricePerPerson, true);
-    }
-    for (const appetizer of chosen(catering.appetizers.options, cart.catering.appetizers)) {
-      cateringTotal += add("Catering", `Appetizer: ${appetizer}`, guestCount, catering.appetizers.pricePerPerson, true);
+    for (const addOn of [catering.sides, catering.appetizers]) {
+      const count = addOnCount(addOn === catering.sides ? cart.catering.sides : cart.catering.appetizers, addOn.maximum);
+      if (count) cateringTotal += add("Catering", `${addOn.name} (${count})`, guestCount, addOn.pricePerPerson * count, true);
     }
     if (cart.catering.dessert === true) {
       cateringTotal += add("Catering", catering.dessert.name, guestCount, catering.dessert.pricePerPerson, true);

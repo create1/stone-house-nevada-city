@@ -213,6 +213,7 @@ body.page-book-now footer .footer-bottom { border-top-color: rgba(154, 125, 66, 
 .choice:hover:not(:disabled) { border-color: var(--gll); }
 .choice.selected { background: var(--gll); border-color: var(--gll); color: #1a1714; }
 .choice:disabled { opacity: 0.45; cursor: not-allowed; }
+.addon-count { min-width: 2ch; align-self: center; text-align: center; color: var(--on-dark); font-size: 1.1rem; }
 
 /* Fold-out details */
 .folds { padding-block: 8px; line-height: 1.6; font-size: 0.95rem; }

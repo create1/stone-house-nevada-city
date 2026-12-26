@@ -3,6 +3,8 @@
  * The link holds only the client's choices. Prices are worked out again when it opens.
  */
 
+import { addOnCount } from "./pricing-page-data.js";
+
 const text = (value, max) => String(value ?? "").trim().slice(0, max);
 const list = (value) => (Array.isArray(value) ? value : []).slice(0, 12).map((item) => text(item, 60));
 
@@ -16,8 +18,8 @@ function choices(cart) {
       menu: text(catering.menu, 20) || null,
       proteins: list(catering.proteins),
       style: text(catering.style, 30),
-      sides: list(catering.sides),
-      appetizers: list(catering.appetizers),
+      sides: addOnCount(catering.sides, 12),
+      appetizers: addOnCount(catering.appetizers, 12),
       dessert: catering.dessert === true,
     },
     beverages: { package: text(cart?.beverages?.package, 30) || null },
