@@ -855,6 +855,20 @@ body.page-wedding-pamphlet.pm-over-hero #nav::before {
   font-size: 15.5px;
 }
 
+.pm-hourly {
+  scroll-margin-top: 76px;
+  padding: clamp(56px, 9vw, 120px) 0;
+}
+
+.pm-hourly .pm-tiers {
+  padding-top: 40px;
+}
+
+.pm-hourly .pm-fine {
+  margin-top: 32px;
+  max-width: 720px;
+}
+
 .pm-extra {
   max-width: 560px;
   margin-top: clamp(48px, 7vw, 88px);
@@ -1196,6 +1210,10 @@ body.page-wedding-pamphlet #btt:focus-visible {
   .pm-menu:last-child,
   .pm-tier:last-child {
     padding-right: 0;
+  }
+
+  .pm-tiers--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .pm-triptych img {
