@@ -22,7 +22,7 @@ export function savedContractToken() {
   }
 }
 
-function saveToken(token) {
+export function saveToken(token) {
   try {
     sessionStorage.setItem(TOKEN_KEY, token);
   } catch {

@@ -9,7 +9,7 @@ import { escapeHtml, senderAddress } from '../../booking/contract-mail.mjs';
 import { pricedPerGuest } from '../../booking/contract-db.mjs';
 import { siteUrl } from '../../booking/hold-line.mjs';
 import { bookNowNote, recordLead } from '../../booking/lead-record.mjs';
-import { buildEstimate, CHANGE_RULES, formatUSD, isSaturday, PRICING_PAGE, smallPackageProblem } from '../../package-builder/src/js/pricing-page-data.js';
+import { buildEstimate, CHANGE_RULES, formatUSD, HOURLY_NOT_INCLUDED, isSaturday, PRICING_PAGE, smallPackageProblem } from '../../package-builder/src/js/pricing-page-data.js';
 import { pacificToday } from '../../booking/availability.mjs';
 import { proposalHash } from '../../package-builder/src/js/proposal-link.js';
 
@@ -44,7 +44,7 @@ export function buildRequestEmail({ cart, contact, quoteNumber, kind, link }) {
     row('Email', escapeHtml(contact.email)),
     row('Event date', eventDate),
     row('Rental time', quote.hours.label),
-    row('Guest count', pricedPerGuest(quote) ? `${quote.guestCount} guests` : 'To be confirmed after booking'),
+    row('Guest count', quote.hourly || pricedPerGuest(quote) ? `${quote.guestCount} guests` : 'To be confirmed after booking'),
     isSaturday(cart?.venue?.date) ? row('Saturday minimum', `${PRICING_PAGE.venue.saturdayMinimumGuests} guests`) : '',
     ...quote.lines.map((line) => row(
       line.name,
@@ -60,6 +60,7 @@ export function buildRequestEmail({ cart, contact, quoteNumber, kind, link }) {
     quote.salesTax ? row('Sales tax 8.875%', money(quote.salesTax), quote.taxableVenue
       ? `Food, beverage, the service fee, and half the venue rental (${money(quote.taxableVenue)}), because food or beverage is served there.`
       : 'Food, beverage, and the service fee.') : '',
+    quote.hourly ? row('Not included', '', HOURLY_NOT_INCLUDED) : '',
     row('Estimated total', money(quote.totals.grandTotal)),
     checkout ? row('Deposit', money(quote.deposit), '50% of the quote before sales tax. The date is secured when the deposit is paid.') : '',
   ].join('');

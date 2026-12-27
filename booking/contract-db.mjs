@@ -3,6 +3,7 @@ import { buildEstimate, isSaturday, PRICING_PAGE, smallPackageProblem } from "..
 import { isISODate, pacificToday } from "./availability.mjs";
 import {
   buildVenueContract,
+  HOURLY_CONTRACT_NOTICE,
   CONTRACT_SALES_TAX_RATE,
   CONTRACT_SERVICE_FEE_RATE,
 } from "./contract-document.mjs";
@@ -243,11 +244,10 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
   if (phone.replace(/\D/g, "").length < 10) throw fail("Enter a phone number.");
   const packageProblem = smallPackageProblem(cart, pacificToday());
   if (packageProblem) throw fail(packageProblem);
-  const guests = quote.package ? quote.guestCount : pricedPerGuest(quote) ? quote.guestCount : null;
-  if (quote.package) {
-    if (guests !== quote.package.guests) throw fail("That package has a fixed guest count.");
-  } else if (guests !== null) {
-    if (!Number.isInteger(guests) || guests < 20 || guests > PRICING_PAGE.venue.maximumGuests) throw fail("Guest count must be from 20 to 300.");
+  const guests = quote.package || quote.hourly ? quote.guestCount : pricedPerGuest(quote) ? quote.guestCount : null;
+  if (!quote.package && guests !== null) {
+    // The by-the-hour options set their own guest range, which smallPackageProblem has checked.
+    if (!Number.isInteger(guests) || (!quote.hourly && guests < 20) || guests > PRICING_PAGE.venue.maximumGuests) throw fail("Guest count must be from 20 to 300.");
     if (guests > quote.maximumGuests) throw fail(`Seated meals are limited to ${quote.maximumGuests} guests.`);
     if (isSaturday(date) && guests < PRICING_PAGE.venue.saturdayMinimumGuests) throw fail("Saturday needs at least 80 guests.");
   }
@@ -322,6 +322,7 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
       salesTaxRate: CONTRACT_SALES_TAX_RATE,
       hotelTaxRate: 0,
       terms: await sharedTerms(client),
+      notice: quote.hourly ? HOURLY_CONTRACT_NOTICE : "",
     });
     body = built.body;
     depositTotal = moneyFromCents(built.depositCents);

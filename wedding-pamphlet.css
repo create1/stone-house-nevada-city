@@ -308,6 +308,12 @@ body.page-wedding-pamphlet.pm-over-hero #nav::before {
   margin-bottom: 10px;
 }
 
+.pm-glance-label--more {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(201, 168, 106, 0.38);
+}
+
 .pm-glance-rates {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -346,6 +352,13 @@ body.page-wedding-pamphlet.pm-over-hero #nav::before {
   font-size: clamp(1.6rem, 8.4cqi, 2.75rem);
   line-height: 1.05;
   color: var(--pm-gold);
+}
+
+.pm-glance-rates dd.pm-glance-note {
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(245, 240, 232, 0.78);
 }
 
 .pm-hero .pm-fine {
@@ -1434,6 +1447,7 @@ body.page-wedding-pamphlet #btt:focus-visible {
   .pm-hero .pm-fine,
   .pm-glance-label,
   .pm-glance-rates dt,
+  .pm-glance-rates dd.pm-glance-note,
   .pm-chapter-text p {
     color: #2b2621;
   }

@@ -79,6 +79,9 @@ function rate(value) {
   return value;
 }
 
+/** The terms promise both with the full venue, so a by-the-hour contract has to say it gets neither. */
+export const HOURLY_CONTRACT_NOTICE = "NOT INCLUDED IN THIS BOOKING: This by-the-hour booking does not include a day-of coordinator or a sound and lighting (AV) technician. Each is an additional fee, confirmed in writing. This controls over anything below that says either is included.";
+
 /** Fills the Venue Marketing contract layout. The deposit is half the quote before sales and hotel tax. */
 export function buildVenueContract(input) {
   const priced = input.lines.filter((line) => line.quantity != null && line.unitPrice != null);
@@ -132,6 +135,7 @@ export function buildVenueContract(input) {
     input.areas ? `Areas: ${input.areas}` : "",
     `Event type: ${input.eventType}`,
     input.guests ? `Guests: ${input.guests}` : "",
+    ...(input.notice ? ["", input.notice] : []),
     ...sections,
     "",
     "ESTIMATED BILLING",

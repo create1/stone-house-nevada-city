@@ -8,7 +8,7 @@ import { randomBytes } from "node:crypto";
 import { occupancyFromEvents } from "./availability.mjs";
 import { publicShowOn } from "./public-events.mjs";
 import {
-  sendDateLost, sendDateWon, sendHoldDeadline, sendHoldEnded, sendHoldRules, sendPaid,
+  sendDateLost, sendDateWon, sendHoldDeadline, sendHoldEnded, sendHoldPlaced, sendHoldRules, sendPaid,
 } from "./contract-mail.mjs";
 import { getPool, LOCK_KEY } from "./venue-db.mjs";
 
@@ -234,10 +234,17 @@ export function sendRules(party, date, host, { ahead = false } = {}) {
   }));
 }
 
+/** The email for Hold Your Date. It counts as the rules email, so the scheduled run does not send a contract link too. */
+export function sendHoldConfirmation(party, date, host, { ahead = false } = {}) {
+  return notifyOnce(party.eventId, "rules", party.email, ({ token }) => sendHoldPlaced({
+    ...party, date, ahead, url: siteUrl(host, `hold=${token}`),
+  }));
+}
+
 /** Emails a client the private link to the hold they already have. */
-export async function sendOwnHoldLink(party, date, host) {
+export async function sendOwnHoldLink(party, date, host, send = sendHoldRules) {
   const token = await noticeToken(getPool(), party.eventId, "rules");
-  return sendHoldRules({ ...party, date, url: siteUrl(host, `hold=${token}`) });
+  return send({ ...party, date, url: siteUrl(host, `hold=${token}`) });
 }
 
 /** The hold behind a private link. */
