@@ -159,7 +159,7 @@ function renderPackages() {
   }
   const weddingPrice = venueRateForISO(state.selected.date);
   const cards = [
-    optionCard("package:wedding", "Full wedding", whole(weddingPrice), !state.package, `<span class="card-text">12-hour full building. Catering and bar can be added.</span>`),
+    optionCard("package:wedding", "Full Day", whole(weddingPrice), !state.package, `<span class="card-text">12-hour full building. Catering and bar can be added.</span>`),
     ...offered.map((pkg) => optionCard(
       `package:${pkg.id}`,
       pkg.name,
@@ -216,7 +216,7 @@ function moveToFullWedding(hours) {
   choosePackage(null);
   setGuestCount(guestCount);
   const note = document.getElementById("moved-note");
-  note.textContent = `${hours} hours or more is the full wedding: ${whole(venueRateForISO(state.selected.date))} for 12 hours, with a day-of coordinator and an AV technician.`;
+  note.textContent = `${hours} hours or more is the Full Day: ${whole(venueRateForISO(state.selected.date))} for 12 hours, with a day-of coordinator and an AV technician.`;
   note.hidden = false;
 }
 
@@ -249,7 +249,7 @@ function renderPackageSliders() {
   const { extraRate } = PRICING_PAGE.venue.hours;
   const who = pkg.minGuests > 30 ? `For more than ${pkg.minGuests - 1} guests.` : `Up to ${pkg.guests} guests.`;
   const length = pkg.fullWeddingAfterMax
-    ? `for ${pkg.hours} to ${pkg.maxHours} hours. At ${pkg.maxHours + 1} hours it becomes the full wedding.`
+    ? `for ${pkg.hours} to ${pkg.maxHours} hours. At ${pkg.maxHours + 1} hours it becomes the Full Day.`
     : `, ${pkg.hours} hours or more.`;
   document.getElementById("package-sliders-note").textContent = `${who} ${whole(extraRate)} an hour${pkg.fullWeddingAfterMax ? " " : ""}${length} Add catering and bar next: food has a ${whole(PRICING_PAGE.catering.foodMinimum)} minimum and the bar ${whole(PRICING_PAGE.beverages.barMinimum)}. ${HOURLY_NOT_INCLUDED}`;
 }
