@@ -171,10 +171,6 @@ const PAGE_META = {
     title: "Grass Valley Wedding Venues | Stone House",
     desc: "Grass Valley wedding venues nearby: Stone House in Nevada City is a short drive with a private buyout, seven spaces, and seed-oil-free catering.",
   },
-  "menus.html": {
-    title: "Sample Wedding Menus — Stone House Nevada City",
-    desc: "Sample wedding menus and catering packages at Stone House Nevada City — seed-oil-free cuisine, reception tiers, and private event dining examples.",
-  },
   "pricing.html": {
     title: "Wedding & Private Event Rates — Stone House",
     desc: "Wedding and private event rates at Stone House Nevada City — pamphlet downloads for couple celebrations and corporate or other private buyouts.",
