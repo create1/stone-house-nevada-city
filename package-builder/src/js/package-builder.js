@@ -306,7 +306,8 @@ function showStep(step) {
 
 function dayTag(item) {
   if (item.state === "booked") return "Booked";
-  if (item.state === "hold") return "Hold";
+  // A held date can still be signed for, so it keeps its price.
+  if (item.state === "hold" && !item.price) return "Hold";
   if (item.state === "past") return "Past";
   if (item.price) return priceRange(item);
   return "";
@@ -329,7 +330,7 @@ function renderCalendar() {
     const item = state.dates.get(iso) || { date: iso, state: "past", weekday: "" };
     const selectable = item.state === "available" || item.state === "hold" || item.state === "weekend";
     const selected = state.selected?.date === iso ? " is-selected" : "";
-    cells.push(`<button type="button" class="cal-day is-${item.state}${selected}" data-date="${iso}" ${selectable ? "" : "disabled"} aria-label="${item.weekday || ""} ${iso}, ${dayTag(item)}${item.event ? `, ${escapeHtml(item.event)}` : ""}"${item.event ? ` title="${escapeHtml(item.event)}"` : ""}><span class="num">${day}</span><span class="tag">${dayTag(item).split("–").map((part) => `<span>${part}</span>`).join("–<wbr>")}</span>${item.event ? `<span class="show">${escapeHtml(item.event)}</span>` : ""}</button>`);
+    cells.push(`<button type="button" class="cal-day is-${item.state}${selected}" data-date="${iso}" ${selectable ? "" : "disabled"} aria-label="${item.weekday || ""} ${iso}, ${item.state === "hold" && item.price ? "Hold, " : ""}${dayTag(item)}${item.event ? `, ${escapeHtml(item.event)}` : ""}"${item.event ? ` title="${escapeHtml(item.event)}"` : ""}><span class="num">${day}</span><span class="tag">${dayTag(item).split("–").map((part) => `<span>${part}</span>`).join("–<wbr>")}</span>${item.state === "hold" && item.price ? `<span class="tag">Hold</span>` : ""}${item.event ? `<span class="show">${escapeHtml(item.event)}</span>` : ""}</button>`);
   }
   grid.innerHTML = cells.join("");
   // Day cells are too narrow on a phone for a show's name, so each is also listed in full.
