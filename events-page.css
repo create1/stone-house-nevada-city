@@ -189,7 +189,49 @@ body.page-events footer .footer-bottom {
   line-height: 1.7;
   color: rgba(208, 204, 198, 0.75);
 }
-.split-review figcaption a {
+.review-track {
+  display: flex;
+  margin: 0 -6px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.review-track::-webkit-scrollbar {
+  display: none;
+}
+.review-slide {
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 6px;
+  scroll-snap-align: start;
+}
+.review-dots {
+  display: flex;
+  margin: 8px 0 0 -8px;
+}
+.review-more {
+  font-size: 12px;
   color: var(--gll);
   text-decoration: underline;
+}
+.review-dots button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.review-dots button::before {
+  content: "";
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: auto;
+  border-radius: 50%;
+  border: 1px solid var(--gll);
+}
+.review-dots button[aria-current="true"]::before {
+  background: var(--gll);
 }
