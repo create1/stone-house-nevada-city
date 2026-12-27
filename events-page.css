@@ -163,3 +163,33 @@ body.page-events footer .footer-col-title {
 body.page-events footer .footer-bottom {
   border-top-color: rgba(154, 125, 66, 0.12);
 }
+
+.split-review {
+  margin: 32px 0 0;
+  padding-top: 24px;
+  max-width: 22rem;
+  border-top: 1px solid rgba(226, 192, 136, 0.3);
+}
+.split-review-stars {
+  color: var(--gll);
+  font-size: 18px;
+  letter-spacing: 0.18em;
+  margin-bottom: 10px;
+}
+.split-review blockquote {
+  margin: 0 0 12px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 22px;
+  line-height: 1.4;
+  color: var(--on-dark);
+}
+.split-review figcaption {
+  font-size: 12px;
+  line-height: 1.7;
+  color: rgba(208, 204, 198, 0.75);
+}
+.split-review figcaption a {
+  color: var(--gll);
+  text-decoration: underline;
+}

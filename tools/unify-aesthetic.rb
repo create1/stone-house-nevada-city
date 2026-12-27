@@ -74,7 +74,6 @@ FOOTER = <<~'HTML'
       <div class="footer-links">
         <a href="https://premiervenuepricing.com/pricing-pamphlet-stone-house" target="_blank" rel="noopener" class="footer-link">Check Your Date</a>
         <a href="floor-plans.html" class="footer-link">Floor Plans</a>
-        <a href="menus.html" class="footer-link">Menus</a>
         <a href="vendors.html" class="footer-link">Vendors</a>
       </div>
     </div>
@@ -95,7 +94,7 @@ FOOTER = <<~'HTML'
 HTML
 
 PAGES = %w[
-  menus.html brunch.html elopement.html getting-ready.html press.html vendors.html
+  brunch.html elopement.html getting-ready.html press.html vendors.html
   accommodations.html chef-story.html local-guide.html gold-country-venues.html
   layouts.html timeline.html weather-guide.html nevada-city-wedding-venue.html
   rehearsal-dinner.html blog.html floor-plans.html privacy.html

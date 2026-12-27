@@ -17,6 +17,11 @@
   "crons": [{ "path": "/api/wedding/holds", "schedule": "*/10 * * * *" }],
   "redirects": [
     {
+      "source": "/menus",
+      "destination": "/catering",
+      "permanent": true
+    },
+    {
       "source": "/call/",
       "destination": "/call",
       "permanent": false
@@ -334,12 +339,12 @@
     },
     {
       "source": "/seasonal-menu",
-      "destination": "/menus",
+      "destination": "/catering",
       "permanent": true
     },
     {
       "source": "/seasonal-menu/",
-      "destination": "/menus",
+      "destination": "/catering",
       "permanent": true
     },
     {
@@ -584,7 +589,7 @@
     },
     {
       "source": "/menus.html",
-      "destination": "/menus",
+      "destination": "/catering",
       "permanent": true
     },
     {
@@ -724,7 +729,7 @@
     },
     {
       "source": "/menus/",
-      "destination": "/menus",
+      "destination": "/catering",
       "permanent": true
     },
     {
@@ -976,10 +981,6 @@
     {
       "source": "/contact",
       "destination": "/contact.html"
-    },
-    {
-      "source": "/menus",
-      "destination": "/menus.html"
     },
     {
       "source": "/privacy",
