@@ -1,11 +1,11 @@
 /* Article, blog, and planning pages — dark charcoal, matching the library */
 body.page-article {
-  background: #1a1714;
+  background: #0a0a0a;
   color: var(--on-dark);
 }
 
 body.page-article #nav {
-  background: rgba(28, 25, 22, 0.96);
+  background: rgba(11, 11, 11, 0.96);
   border-bottom: 1px solid rgba(154, 125, 66, 0.18);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -38,7 +38,7 @@ body.page-article #nav .mob-btn span {
   background: var(--on-dark);
 }
 body.page-article #nav.scrolled {
-  background: rgba(28, 25, 22, 0.96);
+  background: rgba(11, 11, 11, 0.96);
   border-bottom: 1px solid rgba(154, 125, 66, 0.18);
 }
 body.page-article #nav.scrolled .nav-logo,
@@ -69,7 +69,7 @@ body.page-article #nav.scrolled .mob-btn span {
 }
 
 body.page-article #mob-nav {
-  background: #1c1916;
+  background: #0b0b0b;
 }
 body.page-article .mob-link {
   color: var(--on-dark);
@@ -81,11 +81,11 @@ body.page-article .mob-link:hover {
 
 body.page-article .btn-gold {
   background: var(--gll);
-  color: #1a1714;
+  color: #0a0a0a;
 }
 body.page-article .btn-gold:hover {
   background: #d4c49a;
-  color: #1a1714;
+  color: #0a0a0a;
 }
 body.page-article .btn-ghost {
   color: var(--on-dark);
@@ -100,7 +100,7 @@ body.page-article .btn-ghost:hover {
 body.page-article .page-hero {
   background:
     radial-gradient(ellipse 70% 80% at 100% 0%, rgba(154, 125, 66, 0.1), transparent 55%),
-    #1a1714;
+    #0a0a0a;
   border-bottom-color: rgba(154, 125, 66, 0.16);
 }
 body.page-article .page-hero .breadcrumb,
@@ -211,7 +211,7 @@ body.page-article .contact-card,
 body.page-article .philosophy-block,
 body.page-article .oil-col,
 body.page-article .quote-block {
-  background: #1c1916;
+  background: #0b0b0b;
   border: 1px solid rgba(154, 125, 66, 0.18);
   padding: 1.25rem 1.35rem;
 }
@@ -293,7 +293,7 @@ body.page-article .space-stat strong {
   color: var(--on-dark);
 }
 body.page-article .bp-text {
-  background: #161412;
+  background: #090909;
   border-left-color: var(--gll);
 }
 
@@ -306,7 +306,7 @@ body.page-article .weather-wrap {
 body.page-article .weather-wrap table {
   width: 100%;
   border-collapse: collapse;
-  background: #1c1916;
+  background: #0b0b0b;
   font-size: 0.88rem;
 }
 body.page-article .weather-wrap th,
@@ -397,11 +397,11 @@ body.page-article .inc-list li {
   color: rgba(208, 204, 198, 0.72);
 }
 body.page-article .feature-grid {
-  background: #1a1714;
+  background: #0a0a0a;
   border-color: rgba(154, 125, 66, 0.18);
 }
 body.page-article .feature {
-  background: #1c1916;
+  background: #0b0b0b;
 }
 body.page-article .feature h3 {
   color: var(--on-dark);
@@ -437,7 +437,7 @@ body.page-article .divider {
 
 /* Blog index and posts */
 body.page-article .blog-card {
-  background: #1c1916;
+  background: #0b0b0b;
   border-color: rgba(154, 125, 66, 0.18);
 }
 body.page-article .blog-card-body h2 {
@@ -467,14 +467,14 @@ body.page-article .space-img {
 
 /* Footer */
 body.page-article .footer-quote {
-  background: #161412;
+  background: #090909;
   border-top-color: rgba(154, 125, 66, 0.14);
 }
 body.page-article .footer-quote .footer-quote-text {
   color: rgba(208, 204, 198, 0.35);
 }
 body.page-article footer {
-  background: #1c1916;
+  background: #0b0b0b;
   border-top-color: rgba(154, 125, 66, 0.14);
   color: var(--on-dark);
 }

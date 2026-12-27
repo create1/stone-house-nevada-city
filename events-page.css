@@ -2,12 +2,12 @@
    EVENTS PAGE — dark charcoal (match home / catering / pricing)
 ═══════════════════════════════════════ */
 body.page-events {
-  background: #1a1714;
+  background: #0a0a0a;
   color: var(--on-dark);
 }
 
 body.page-events #nav {
-  background: rgba(28, 25, 22, 0.96);
+  background: rgba(11, 11, 11, 0.96);
   border-bottom: 1px solid rgba(154, 125, 66, 0.18);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -40,7 +40,7 @@ body.page-events #nav .mob-btn span {
   background: var(--on-dark);
 }
 body.page-events #nav.scrolled {
-  background: rgba(28, 25, 22, 0.96);
+  background: rgba(11, 11, 11, 0.96);
   border-bottom: 1px solid rgba(154, 125, 66, 0.18);
 }
 body.page-events #nav.scrolled .nav-logo,
@@ -73,11 +73,11 @@ body.page-events #nav.scrolled .mob-btn span {
 
 body.page-events .btn-gold {
   background: var(--gll);
-  color: #1a1714;
+  color: #0a0a0a;
 }
 body.page-events .btn-gold:hover {
   background: #d4c49a;
-  color: #1a1714;
+  color: #0a0a0a;
 }
 body.page-events .btn-ghost {
   color: var(--on-dark);
@@ -89,7 +89,7 @@ body.page-events .btn-ghost:hover {
 }
 
 body.page-events #mob-nav {
-  background: #1c1916;
+  background: #0b0b0b;
 }
 body.page-events .mob-link {
   color: var(--on-dark);
@@ -101,7 +101,7 @@ body.page-events .mob-link:hover {
 
 /* Page intro */
 body.page-events .split-page-head {
-  background: #1a1714;
+  background: #0a0a0a;
   padding: clamp(48px, 7vw, 80px) 5.5% 36px;
 }
 body.page-events .split-page-head .sl {
@@ -119,20 +119,20 @@ body.page-events .split-page-head .di {
 
 /* CTA strip */
 body.page-events .page-cta-strip {
-  background: #1a1714;
+  background: #0a0a0a;
   border-top-color: rgba(154, 125, 66, 0.14);
 }
 
 /* Footer */
 body.page-events .footer-quote {
-  background: #161412;
+  background: #090909;
   border-top-color: rgba(154, 125, 66, 0.14);
 }
 body.page-events .footer-quote .footer-quote-text {
   color: rgba(208, 204, 198, 0.35);
 }
 body.page-events footer {
-  background: #1c1916;
+  background: #0b0b0b;
   border-top-color: rgba(154, 125, 66, 0.14);
   color: var(--on-dark);
 }

@@ -2,13 +2,13 @@
    CHECK YOUR DATE — dark charcoal + SH tile pattern
 ═══════════════════════════════════════ */
 body.page-check-date {
-  background: #1a1714;
+  background: #0a0a0a;
   color: var(--on-dark);
   padding-top: 0;
 }
 
 body.page-check-date #nav {
-  background: rgba(28, 25, 22, 0.96);
+  background: rgba(11, 11, 11, 0.96);
   border-bottom: 1px solid rgba(154, 125, 66, 0.18);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -40,7 +40,7 @@ body.page-check-date #nav .mob-btn span {
   background: var(--on-dark);
 }
 body.page-check-date #nav.scrolled {
-  background: rgba(28, 25, 22, 0.96);
+  background: rgba(11, 11, 11, 0.96);
   border-bottom: 1px solid rgba(154, 125, 66, 0.18);
 }
 body.page-check-date #nav.scrolled .nav-logo,
@@ -71,7 +71,7 @@ body.page-check-date #nav.scrolled .mob-btn span {
 }
 
 body.page-check-date #mob-nav {
-  background: #1c1916;
+  background: #0b0b0b;
 }
 body.page-check-date .mob-link {
   color: var(--on-dark);
@@ -82,14 +82,14 @@ body.page-check-date .mob-link:hover {
 }
 
 body.page-check-date .footer-quote {
-  background: #161412;
+  background: #090909;
   border-top-color: rgba(154, 125, 66, 0.14);
 }
 body.page-check-date .footer-quote .footer-quote-text {
   color: rgba(208, 204, 198, 0.35);
 }
 body.page-check-date footer {
-  background: #1c1916;
+  background: #0b0b0b;
   border-top-color: rgba(154, 125, 66, 0.14);
   color: var(--on-dark);
 }
@@ -129,7 +129,7 @@ body.page-check-date footer .footer-bottom {
   min-height: calc(100svh - var(--nav-h));
   background:
     radial-gradient(ellipse 70% 50% at 50% 0%, rgba(154, 125, 66, 0.1), transparent 60%),
-    #1a1714;
+    #0a0a0a;
 }
 .cd-page.sh-pattern::before {
   opacity: 0.1;
@@ -278,7 +278,7 @@ body.page-check-date footer .footer-bottom {
   appearance: none;
   border: none;
   background: var(--gll);
-  color: #1a1714;
+  color: #0a0a0a;
   font-family: var(--sans);
   font-size: 11px;
   letter-spacing: 0.16em;

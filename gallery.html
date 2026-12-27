@@ -72,8 +72,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   ]
 }
 </script>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="full-header.css">
 </head>
-<body class="page-inner page-gallery">
+<body class="page-inner page-gallery page-fh">
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5J6XJRS"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -126,18 +128,20 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </div>
 
 <main>
-  <header class="ga-lead">
-    <div class="ga-lead-inner">
-      <p class="sl">Gallery</p>
-      <h1>Every love story <br><em>written in stone</em></h1>
-      <p>Real weddings, seven historic spaces, seed-oil-free dining, and private celebrations — photographs from Stone House Nevada City, all in one place.</p>
-      <div class="ga-lead-ctas">
-        <a class="btn-ghost" href="/spaces">Explore Spaces</a>
-      </div>
+  <header class="fh">
+    <div class="fh-media"><picture><source type="image/webp" srcset="assets/images/wedding-pamphlet/faq-string-light-ceremony-1280w.webp 1280w, assets/images/wedding-pamphlet/faq-string-light-ceremony-1600w.webp 1600w" sizes="100vw"><img src="assets/images/wedding-pamphlet/faq-string-light-ceremony-1600w.jpg" alt="Ceremony chairs facing a curtain of string lights in The Showroom" style="--pos:center;object-position:center" fetchpriority="high"></picture></div>
+    <div class="fh-shade" aria-hidden="true"></div>
+    <div class="fh-copy">
+      <p class="fh-kicker">Gallery</p>
+      <h1 class="fh-title">Every love story <em>written in stone</em></h1>
+      <div class="fh-rule" aria-hidden="true"></div>
+      <p class="fh-sub">Real weddings, private celebrations and seven historic spaces</p>
+      <div class="fh-btns"><a href="/book-now">Book Now</a><a href="/spaces">Explore Spaces</a></div>
     </div>
+    <a class="fh-scroll" href="#photos" aria-label="Scroll to content"></a>
   </header>
 
-  <section class="ga-mosaic" aria-label="Stone House photo gallery">
+  <section id="photos" class="ga-mosaic" aria-label="Stone House photo gallery">
     <div class="ga-mosaic-grid" id="ga-mosaic-grid"></div>
   </section>
 

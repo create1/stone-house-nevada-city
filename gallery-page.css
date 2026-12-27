@@ -2,13 +2,13 @@
    GALLERY PAGE — dark charcoal, lead + flush mosaic
 ═══════════════════════════════════════ */
 body.page-gallery {
-  background: #1a1714;
+  background: #0a0a0a;
   color: var(--on-dark);
   padding-top: var(--nav-h);
 }
 
 body.page-gallery #nav {
-  background: rgba(28, 25, 22, 0.96);
+  background: rgba(11, 11, 11, 0.96);
   border-bottom: 1px solid rgba(154, 125, 66, 0.18);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -41,7 +41,7 @@ body.page-gallery #nav .mob-btn span {
   background: var(--on-dark);
 }
 body.page-gallery #nav.scrolled {
-  background: rgba(28, 25, 22, 0.96);
+  background: rgba(11, 11, 11, 0.96);
   border-bottom: 1px solid rgba(154, 125, 66, 0.18);
 }
 body.page-gallery #nav.scrolled .nav-logo,
@@ -74,11 +74,11 @@ body.page-gallery #nav.scrolled .mob-btn span {
 
 body.page-gallery .btn-gold {
   background: var(--gll);
-  color: #1a1714;
+  color: #0a0a0a;
 }
 body.page-gallery .btn-gold:hover {
   background: #d4c49a;
-  color: #1a1714;
+  color: #0a0a0a;
 }
 body.page-gallery .btn-ghost {
   color: var(--on-dark);
@@ -90,7 +90,7 @@ body.page-gallery .btn-ghost:hover {
 }
 
 body.page-gallery #mob-nav {
-  background: #1c1916;
+  background: #0b0b0b;
 }
 body.page-gallery .mob-link {
   color: var(--on-dark);
@@ -101,14 +101,14 @@ body.page-gallery .mob-link:hover {
 }
 
 body.page-gallery .footer-quote {
-  background: #161412;
+  background: #090909;
   border-top-color: rgba(154, 125, 66, 0.14);
 }
 body.page-gallery .footer-quote .footer-quote-text {
   color: rgba(208, 204, 198, 0.35);
 }
 body.page-gallery footer {
-  background: #1c1916;
+  background: #0b0b0b;
   border-top-color: rgba(154, 125, 66, 0.14);
 }
 body.page-gallery footer .footer-logo-img {
@@ -142,7 +142,7 @@ body.page-gallery footer .footer-bottom {
 /* Lead — no hero photo */
 .ga-lead {
   padding: clamp(48px, 8vw, 88px) 5.5% clamp(40px, 6vw, 56px);
-  background: #1a1714;
+  background: #0a0a0a;
   border-bottom: none;
 }
 .ga-lead-inner {
@@ -185,7 +185,7 @@ body.page-gallery footer .footer-bottom {
 .ga-mosaic {
   margin: 0;
   padding: 0;
-  background: #11100e;
+  background: #070707;
 }
 .ga-mosaic-grid {
   display: grid;
@@ -203,7 +203,7 @@ body.page-gallery footer .footer-bottom {
   padding: 0;
   border: 0;
   border-radius: 0;
-  background: #11100e;
+  background: #070707;
   aspect-ratio: 1;
   overflow: hidden;
   cursor: pointer;
@@ -246,7 +246,7 @@ body.page-gallery footer .footer-bottom {
 .ga-end {
   padding: clamp(64px, 10vw, 110px) 5.5%;
   text-align: center;
-  background: #1a1714;
+  background: #0a0a0a;
 }
 .ga-end-inner {
   max-width: 36rem;

@@ -68,10 +68,11 @@ window.addEventListener('scroll', () => {
   const nav = document.getElementById('nav');
   const forceNav =
     document.body.classList.contains('page-inner') &&
+    !document.body.classList.contains('page-fh') &&
     !document.body.classList.contains('page-catering') &&
     !document.body.classList.contains('page-pricing') &&
     !document.body.classList.contains('page-gallery');
-  const photo = document.querySelector('.hero-photo, .cat-hero, .visual, .ga-hero');
+  const photo = document.querySelector('.fh, .hero-photo, .cat-hero, .visual, .ga-hero');
   const pastPhoto = photo
     ? window.scrollY > Math.max(40, photo.offsetHeight - 48)
     : window.scrollY > 60;
@@ -88,6 +89,7 @@ window.addEventListener('scroll', () => {
 // Inner pages start with solid nav (dark full-bleed pages stay transparent over hero)
 if (
   document.body.classList.contains('page-inner') &&
+    !document.body.classList.contains('page-fh') &&
   !document.body.classList.contains('page-catering') &&
   !document.body.classList.contains('page-pricing') &&
   !document.body.classList.contains('page-gallery')
@@ -673,7 +675,7 @@ document.querySelectorAll('a[href^="#"]').forEach((a) => {
 
 /* Hero carousel — matches production stonehouse.io (3s crossfade) */
 (function () {
-  const HERO_ROTATE_MS = 3000;
+  const HERO_ROTATE_MS = 6000;
   const hero = document.querySelector('[data-hero-slider]');
   if (!hero) return;
   const frames = hero.querySelectorAll('.hero-frame');

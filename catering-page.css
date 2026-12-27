@@ -2,7 +2,7 @@
    CATERING PAGE — dark charcoal (match spaces / events splits)
 ═══════════════════════════════════════ */
 body.page-catering {
-  background: #1a1714;
+  background: #0a0a0a;
   color: var(--on-dark);
   padding-top: 0;
 }
@@ -35,7 +35,7 @@ body.page-catering #nav .mob-btn span {
   background: var(--on-dark);
 }
 body.page-catering #nav.scrolled {
-  background: rgba(28, 25, 22, 0.94);
+  background: rgba(11, 11, 11, 0.94);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid rgba(154, 125, 66, 0.18);
@@ -65,11 +65,11 @@ body.page-catering #nav.scrolled .mob-btn span {
 /* Buttons on dark catering surfaces */
 body.page-catering .btn-gold {
   background: var(--gll);
-  color: #1a1714;
+  color: #0a0a0a;
 }
 body.page-catering .btn-gold:hover {
   background: #d4c49a;
-  color: #1a1714;
+  color: #0a0a0a;
 }
 body.page-catering .btn-ghost {
   color: var(--on-dark);
@@ -80,7 +80,7 @@ body.page-catering .btn-ghost:hover {
   color: var(--gll);
 }
 body.page-catering #mob-nav {
-  background: #1c1916;
+  background: #0b0b0b;
 }
 body.page-catering .mob-link {
   color: var(--on-dark);
@@ -91,14 +91,14 @@ body.page-catering .mob-link:hover {
 }
 /* Light footer quote sits oddly after dark page — darken when following catering */
 body.page-catering .footer-quote {
-  background: #161412;
+  background: #090909;
   border-top-color: rgba(154, 125, 66, 0.14);
 }
 body.page-catering .footer-quote .footer-quote-text {
   color: rgba(208, 204, 198, 0.35);
 }
 body.page-catering footer {
-  background: #1c1916;
+  background: #0b0b0b;
   border-top-color: rgba(154, 125, 66, 0.14);
   color: var(--on-dark);
 }
@@ -136,7 +136,7 @@ body.page-catering footer .footer-bottom {
   min-height: clamp(360px, 62vh, 780px);
   height: clamp(360px, 62vh, 780px);
   overflow: hidden;
-  background: #1a1714;
+  background: #0a0a0a;
 }
 .cat-hero-media {
   position: absolute;
@@ -165,7 +165,7 @@ body.page-catering footer .footer-bottom {
   padding: clamp(28px, 4vw, 48px) 5.5%;
   background:
     radial-gradient(ellipse 80% 60% at 0% 100%, rgba(154, 125, 66, 0.1), transparent 55%),
-    #1c1916;
+    #0b0b0b;
   border-bottom: 1px solid rgba(154, 125, 66, 0.14);
   color: var(--on-dark);
 }
@@ -259,16 +259,16 @@ body.page-catering footer .footer-bottom {
   padding: clamp(48px, 7vw, 88px) 5.5%;
 }
 .cat-section--dark {
-  background: #1c1916;
+  background: #0b0b0b;
   color: var(--on-dark);
 }
 .cat-section--stone,
 .cat-section--cream {
-  background: #161412;
+  background: #090909;
   color: var(--on-dark);
 }
 .cat-section--stone {
-  background: #1c1916;
+  background: #0b0b0b;
 }
 .cat-section-head {
   max-width: 560px;
@@ -337,7 +337,7 @@ body.page-catering footer .footer-bottom {
   position: relative;
   overflow: hidden;
   cursor: pointer;
-  background: #11100e;
+  background: #070707;
   display: flex;
   flex-direction: column;
 }
@@ -364,7 +364,7 @@ body.page-catering footer .footer-bottom {
 .cat-mosaic figcaption {
   position: static;
   padding: 12px 14px 14px;
-  background: #1c1916;
+  background: #0b0b0b;
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -393,7 +393,7 @@ body.page-catering footer .footer-bottom {
   position: relative;
   overflow: hidden;
   cursor: pointer;
-  background: #11100e;
+  background: #070707;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -417,7 +417,7 @@ body.page-catering footer .footer-bottom {
   position: static;
   inset: auto;
   padding: 12px 14px 14px;
-  background: #1c1916;
+  background: #0b0b0b;
   color: var(--on-dark);
   font-weight: 300;
   letter-spacing: 0.02em;
@@ -473,7 +473,7 @@ body.page-catering footer .footer-bottom {
   position: relative;
   overflow: hidden;
   cursor: pointer;
-  background: #11100e;
+  background: #070707;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -496,7 +496,7 @@ body.page-catering footer .footer-bottom {
 .cat-drink figcaption {
   position: static;
   padding: 12px 14px 14px;
-  background: #161412;
+  background: #090909;
   color: var(--on-dark);
   font-size: 13px;
   font-weight: 300;
@@ -552,7 +552,7 @@ body.page-catering footer .footer-bottom {
   grid-template-columns: 1fr 1fr;
   gap: 0;
   min-height: min(72vh, 640px);
-  background: #11100e;
+  background: #070707;
   width: 100%;
   max-width: 100%;
 }
@@ -562,7 +562,7 @@ body.page-catering footer .footer-bottom {
   min-height: 320px;
   cursor: pointer;
   min-width: 0;
-  background: #11100e;
+  background: #070707;
 }
 .cat-split-media img {
   width: 100%;
@@ -583,7 +583,7 @@ body.page-catering footer .footer-bottom {
   color: var(--on-dark);
   background:
     radial-gradient(ellipse 70% 50% at 100% 0%, rgba(154, 125, 66, 0.12), transparent 60%),
-    #1c1916;
+    #0b0b0b;
   min-width: 0;
 }
 .cat-split-copy .sl {
@@ -630,7 +630,7 @@ body.page-catering footer .footer-bottom {
   overflow: hidden;
   cursor: pointer;
   min-width: 0;
-  background: #11100e;
+  background: #070707;
 }
 .cat-split-thumbs img {
   width: 100%;
@@ -656,7 +656,7 @@ body.page-catering footer .footer-bottom {
   text-align: center;
   background:
     radial-gradient(ellipse 50% 40% at 50% 100%, rgba(154, 125, 66, 0.14), transparent 70%),
-    #1c1916;
+    #0b0b0b;
   position: relative;
   overflow: hidden;
   color: var(--on-dark);

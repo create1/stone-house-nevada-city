@@ -1,5 +1,5 @@
 body.page-book-date {
-  background: #1a1714;
+  background: #0a0a0a;
   color: var(--on-dark);
   padding-top: 0;
 }
@@ -8,7 +8,7 @@ body.page-book-date #float-cta {
 }
 
 body.page-book-date #nav {
-  background: rgba(28, 25, 22, 0.96);
+  background: rgba(11, 11, 11, 0.96);
   border-bottom: 1px solid rgba(154, 125, 66, 0.18);
 }
 body.page-book-date #nav .nav-logo,
@@ -22,7 +22,7 @@ body.page-book-date #nav .nav-logo-img {
 }
 body.page-book-date footer,
 body.page-book-date .footer-quote {
-  background: #161412;
+  background: #090909;
   color: var(--on-dark);
 }
 
@@ -31,7 +31,7 @@ body.page-book-date .footer-quote {
   min-height: 100svh;
   background:
     radial-gradient(ellipse 70% 50% at 50% 0%, rgba(154, 125, 66, 0.1), transparent 60%),
-    #1a1714;
+    #0a0a0a;
 }
 .bd-inner {
   max-width: 980px;
@@ -101,7 +101,7 @@ body.page-book-date .footer-quote {
 }
 .bd-submit {
   background: var(--gll);
-  color: #1a1714;
+  color: #0a0a0a;
   border: none;
   margin-top: 8px;
 }
@@ -151,7 +151,7 @@ body.page-book-date .footer-quote {
   background: rgba(201, 168, 106, 0.12);
 }
 .bd-day.is-booked {
-  background: #2a2420;
+  background: #101010;
   color: rgba(208, 204, 198, 0.55);
 }
 .bd-day.is-hold {
@@ -192,7 +192,7 @@ body.page-book-date .footer-quote {
   height: 12px;
   border: 1px solid rgba(201, 168, 106, 0.5);
 }
-.bd-swatch.is-booked { background: #2a2420; }
+.bd-swatch.is-booked { background: #101010; }
 .bd-swatch.is-hold { background: rgba(184, 145, 30, 0.55); }
 .bd-swatch.is-weekend,
 .bd-swatch.is-past { opacity: 0.5; }

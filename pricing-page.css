@@ -2,13 +2,13 @@
    PRICING PAGE — dark charcoal (match home / catering)
 ═══════════════════════════════════════ */
 body.page-pricing {
-  background: #1a1714;
+  background: #0a0a0a;
   color: var(--on-dark);
   padding-top: var(--nav-h);
 }
 
 body.page-pricing #nav {
-  background: rgba(28, 25, 22, 0.96);
+  background: rgba(11, 11, 11, 0.96);
   border-bottom: 1px solid rgba(154, 125, 66, 0.18);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -35,7 +35,7 @@ body.page-pricing #nav .mob-btn span {
   background: var(--on-dark);
 }
 body.page-pricing #nav.scrolled {
-  background: rgba(28, 25, 22, 0.94);
+  background: rgba(11, 11, 11, 0.94);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid rgba(154, 125, 66, 0.18);
@@ -70,11 +70,11 @@ body.page-pricing #nav.scrolled .mob-btn span {
 
 body.page-pricing .btn-gold {
   background: var(--gll);
-  color: #1a1714;
+  color: #0a0a0a;
 }
 body.page-pricing .btn-gold:hover {
   background: #d4c49a;
-  color: #1a1714;
+  color: #0a0a0a;
 }
 body.page-pricing .btn-ghost {
   color: var(--on-dark);
@@ -86,7 +86,7 @@ body.page-pricing .btn-ghost:hover {
 }
 
 body.page-pricing #mob-nav {
-  background: #1c1916;
+  background: #0b0b0b;
 }
 body.page-pricing .mob-link {
   color: var(--on-dark);
@@ -97,14 +97,14 @@ body.page-pricing .mob-link:hover {
 }
 
 body.page-pricing .footer-quote {
-  background: #161412;
+  background: #090909;
   border-top-color: rgba(154, 125, 66, 0.14);
 }
 body.page-pricing .footer-quote .footer-quote-text {
   color: rgba(208, 204, 198, 0.35);
 }
 body.page-pricing footer {
-  background: #1c1916;
+  background: #0b0b0b;
   border-top-color: rgba(154, 125, 66, 0.14);
   color: var(--on-dark);
 }
@@ -148,7 +148,7 @@ body.page-pricing footer .footer-bottom {
   padding: clamp(2.5rem, 6vw, 4rem) 5.5% clamp(4rem, 9vw, 6.5rem);
   max-width: 1040px;
   margin: 0 auto;
-  background: #1a1714;
+  background: #0a0a0a;
 }
 
 .rates-intro {
@@ -176,7 +176,7 @@ body.page-pricing footer .footer-bottom {
   margin-bottom: 0.75rem;
 }
 
-.rates-intro h1 {
+.rates-intro .rates-title {
   font-family: var(--serif);
   font-weight: 300;
   font-size: clamp(2.2rem, 5vw, 3.35rem);

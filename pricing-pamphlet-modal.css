@@ -16,7 +16,7 @@
   display: grid;
   place-items: center;
   padding: 24px 16px;
-  background: rgba(12, 10, 8, 0.72);
+  background: rgba(4, 4, 4, 0.72);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s ease;
