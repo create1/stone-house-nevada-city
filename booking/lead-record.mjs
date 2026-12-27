@@ -36,3 +36,13 @@ export async function recordLead({ eventId = null, name, email, date, guests = n
     console.error("Lead was not saved to Command Center:", error.message);
   }
 }
+
+/** Checkout moves the project and its lead to Contract Sent. A failure is logged and never stops the booking. */
+export async function markCheckedOut(eventId, db) {
+  if (!eventId) return;
+  try {
+    await (db || getPool()).query(`select booking_checkout_stage($1::bigint)`, [eventId]);
+  } catch (error) {
+    console.error("Checkout stage was not saved to Command Center:", error.message);
+  }
+}

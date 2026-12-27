@@ -6,7 +6,7 @@
 import { Resend } from 'resend';
 import { availabilityApiAllowed } from '../../booking/availability.mjs';
 import { escapeHtml, senderAddress } from '../../booking/contract-mail.mjs';
-import { pricedPerGuest } from '../../booking/contract-db.mjs';
+import { pricedPerGuest, saveBookNowProposal } from '../../booking/contract-db.mjs';
 import { siteUrl } from '../../booking/hold-line.mjs';
 import { bookNowNote, recordLead } from '../../booking/lead-record.mjs';
 import { buildEstimate, CHANGE_RULES, formatUSD, HOURLY_NOT_INCLUDED, isSaturday, PRICING_PAGE, smallPackageProblem } from '../../package-builder/src/js/pricing-page-data.js';
@@ -119,7 +119,15 @@ export async function handleWeddingRequest(req, res, kind) {
 
     const title = kind === 'checkout' ? 'checkout requested' : 'proposal saved (date not reserved)';
     const proposal = kind === 'checkout' ? '' : siteUrl(host, proposalHash({ cart, contact }));
-    await recordLead(bookNowNote(title, { cart, contact, link: proposal }));
+    let eventId = null;
+    if (kind !== 'checkout') {
+      try {
+        ({ eventId } = await saveBookNowProposal({ cart, contact }));
+      } catch (error) {
+        console.error('Saved proposal was not added to a project:', error.message);
+      }
+    }
+    await recordLead({ eventId, ...bookNowNote(title, { cart, contact, link: proposal }) });
 
     if (!process.env.RESEND_API_KEY) {
       console.error('RESEND_API_KEY is not set');
