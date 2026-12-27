@@ -736,17 +736,6 @@ body.page-catering #nav.scrolled::before {
   background: var(--s);
   border-bottom: 1px solid rgba(154, 125, 66, 0.1);
 }
-.hero-brand {
-  font-family: var(--serif);
-  font-weight: 300;
-  font-size: clamp(42px, 6.5vw, 72px);
-  line-height: 0.95;
-  letter-spacing: 0.02em;
-  color: var(--on-dark);
-  margin-bottom: 14px;
-  animation: fadeUp 0.85s var(--ease) 0.12s both;
-  text-shadow: 0 2px 28px rgba(0, 0, 0, 0.35);
-}
 .hero-copy .hero-eyebrow,
 .hero-lead .hero-eyebrow {
   color: var(--gll);
@@ -2778,9 +2767,6 @@ body.page-inner main {
   .hero-copy {
     bottom: clamp(28px, 6vh, 48px);
   }
-  .hero-brand {
-    font-size: clamp(36px, 10vw, 52px);
-  }
   .why-grid {
     grid-template-columns: 1fr;
   }
@@ -3416,9 +3402,6 @@ body.page-home .mob-link:hover {
 }
 
 /* Hero type over photos */
-body.page-home .hero-brand {
-  color: var(--on-dark);
-}
 body.page-home .hero-copy .hero-eyebrow {
   color: var(--gll);
 }
