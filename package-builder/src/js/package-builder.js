@@ -165,7 +165,7 @@ function renderPackages() {
       pkg.name,
       pkg.hourly ? `From ${whole(smallPackagePrice(pkg))}` : whole(smallPackagePrice(pkg)),
       state.package === pkg.id,
-      `<span class="card-text">${pkg.summary}</span>`,
+      `${pkg.note ? `<span class="card-note">${pkg.note}</span>` : ""}<span class="card-text">${pkg.summary}</span>`,
     )),
   ];
   gridNode.innerHTML = cards.join("");
