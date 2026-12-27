@@ -189,3 +189,7 @@ body.page-events footer .footer-bottom {
   line-height: 1.7;
   color: rgba(208, 204, 198, 0.75);
 }
+.split-review figcaption a {
+  color: var(--gll);
+  text-decoration: underline;
+}
