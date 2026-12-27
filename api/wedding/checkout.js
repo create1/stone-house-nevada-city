@@ -9,7 +9,7 @@ import { openBookNowContract, publicContract } from "../../booking/contract-db.m
 import { contractHandler } from "../../booking/contract-http.mjs";
 import { sendContractLink, sendContractOpened, sendHoldNotice, sendHoldPlaced } from "../../booking/contract-mail.mjs";
 import { contractUrl, sendHoldConfirmation, sendOwnHoldLink, sendRules } from "../../booking/hold-line.mjs";
-import { bookNowNote, recordLead } from "../../booking/lead-record.mjs";
+import { bookNowNote, markCheckedOut, recordLead } from "../../booking/lead-record.mjs";
 
 const ASK = "Email bookings@stonehouse.io for your private link.";
 
@@ -17,6 +17,7 @@ export default contractHandler(bookingApiAllowed, "Could not open the contract. 
   const opened = await openBookNowContract({ cart, contact, contractToken, holdToken });
   await recordLead({ eventId: opened.contract?.eventId, ...bookNowNote(intent === "hold" ? "held a date" : "went to checkout", { cart, contact }) });
   const holdOnly = intent === "hold";
+  if (!holdOnly) await markCheckedOut(opened.contract?.eventId);
   if (opened.emailLinkTo && holdOnly) {
     return { existing: true, message: "We already have a hold or booking for this date and email. Email bookings@stonehouse.io with any questions." };
   }

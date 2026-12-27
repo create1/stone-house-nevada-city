@@ -122,8 +122,9 @@ export async function loadBookNowContract(token) {
 }
 
 /** What the browser may see. */
-export function publicContract({ email, name, eventId, eventStatus, ...contract }) {
-  return contract;
+export function publicContract({ email, name, eventId, eventStatus, phone, ...contract }) {
+  // A contract can sit on a lead matched by email alone, so its phone number stays private until the deposit is paid.
+  return contract.depositPaid ? { ...contract, phone } : contract;
 }
 
 /**
@@ -225,6 +226,269 @@ async function replaceProposalLines(client, proposalId, lines) {
   }
 }
 
+const HOLD_NOTE = "Book Now hold. The date is not reserved until the deposit is received.";
+const HOLD_DESCRIPTION = "Book Now contract hold.";
+const SAVED_NOTE = "Book Now saved. The date is not held.";
+const SAVED_DESCRIPTION = "Book Now saved proposal.";
+
+/** The project made when this client saved a proposal and has not checked out yet. */
+async function savedProject(client, email, date) {
+  const found = await client.query(
+    `select e.id::text as event_id, e.inquiry_id, e.lead_id::text as lead_id, p.id as proposal_id
+       from lead_profiles lp
+       join events e on e.lead_id = lp.id and e.archived_at is null and e.status = 'hold' and not e.contract_signed
+       join proposals p on p.event_id = e.id and p.status = 'draft'
+      where lp.archived_at is null and lower(lp.email) = lower($1) and e.staff_note like 'Book Now saved.%'
+        and not exists (select 1 from contracts c where c.event_id = e.id)
+      order by (p.event_date = $2::date) desc nulls last, e.id desc
+      limit 1`,
+    [email, date],
+  );
+  return found.rows[0] || null;
+}
+
+/** A returning client keeps their lead, even for a new date. */
+async function leadByEmail(client, email) {
+  const found = await client.query(
+    `select id::text as id, primary_contact_id
+       from lead_profiles
+      where archived_at is null and lower(email) = lower($1) and stage not in ('Lost', 'Canceled')
+      order by id desc
+      limit 1`,
+    [email],
+  );
+  return found.rows[0] || null;
+}
+
+async function unassignedRoom(client) {
+  const room = await client.query(`select id from rooms where name = 'Unassigned' and layout = 'open' order by id limit 1`);
+  if (!room.rows[0]) throw fail("The Unassigned room is missing.", 500);
+  return room.rows[0].id;
+}
+
+/** Two events cannot share the room for the same hours, so one behind another hold has no end time yet. */
+async function roomTaken(client, roomId, startsAt, endsAt, exceptEventId = null) {
+  const found = await client.query(
+    `select 1 from events
+      where room_id = $1 and status <> 'cancelled' and starts_at is not null and ends_at is not null
+        and ($4::bigint is null or id <> $4::bigint)
+        and tstzrange(starts_at, ends_at, '[)') && tstzrange($2, $3, '[)')
+      limit 1`,
+    [roomId, startsAt, endsAt, exceptEventId],
+  );
+  return Boolean(found.rows[0]);
+}
+
+/**
+ * Adds the lead (unless there is one), the project, and its draft proposal in Files.
+ * A saved proposal passes no start time, so it holds nothing on the calendar.
+ */
+async function createProject(client, { name, email, phone, date, guests, lead, startsAt = null, endsAt = null, starts, ends }) {
+  const saving = !startsAt;
+  const names = splitName(name);
+  let personId = (await client.query(
+    `select person_id as id from person_emails where lower(email) = lower($1) order by id limit 1`,
+    [email],
+  )).rows[0]?.id;
+  if (!personId) {
+    const person = await client.query(
+      `insert into people (display_name, first_name, last_name, booking_role)
+       values ($1, $2, $3, 'client') returning id`,
+      [name, names.first, names.last],
+    );
+    personId = person.rows[0].id;
+    await client.query(`insert into person_emails (person_id, email) values ($1, $2)`, [personId, email]);
+  }
+  if (phone) {
+    const known = await client.query(`select 1 from person_phones where person_id = $1 and phone = $2 limit 1`, [personId, phone]);
+    if (!known.rows[0]) await client.query(`insert into person_phones (person_id, phone) values ($1, $2)`, [personId, phone]);
+  }
+  let own = lead;
+  if (!own) {
+    // Command Center allows one active client profile per email, so a returning client keeps theirs.
+    let contactRow = await client.query(
+      `select id from client_profiles where archived_at is null and lower(email) = lower($1) limit 1`,
+      [email],
+    );
+    if (!contactRow.rows[0]) {
+      contactRow = await client.query(
+        `insert into client_profiles (display_name, first_name, last_name, email, phone, role, kind)
+         values ($1, $2, $3, $4, $5, 'client', 'client') returning id`,
+        [name, names.first, names.last, email, phone],
+      );
+    }
+    const added = await client.query(
+      `insert into lead_profiles (
+         name, email, phone, event_date, event_type, guest_count, stage, lead_source,
+         lane, contract_signed, notes, primary_contact_id
+       ) values ($1, $2, $3, $4::date, 'Wedding', $5, 'New Inquiry', 'Website Book Now',
+         'wedding', false, $6, $7)
+       returning id::text as id, primary_contact_id`,
+      [name, email, phone, date, guests,
+        saving ? "Book Now proposal saved. The date is not held." : "Book Now contract started. Date is on hold until the contract is signed.",
+        contactRow.rows[0].id],
+    );
+    own = added.rows[0];
+  }
+  const inquiry = await client.query(
+    `insert into inquiries (
+       primary_person_id, event_date, event_type, guest_count, source, stage, lane, contract_signed
+     ) values ($1, $2::date, 'Wedding', $3, 'Website Book Now', 'New Inquiry', 'wedding', false)
+     returning id`,
+    [personId, date, guests],
+  );
+  const inquiryId = inquiry.rows[0].id;
+  const roomId = await unassignedRoom(client);
+  const taken = !saving && await roomTaken(client, roomId, startsAt, endsAt);
+  const event = await client.query(
+    `insert into events (
+       inquiry_id, room_id, layout, starts_at, ends_at, headcount, status,
+       name, venue, contact_name, lead_id, client_id, contract_signed, stage,
+       staff_note, description, all_day, booking_confidence, availability
+     ) values (
+       $1, $2, 'open', $3, $4, $5, 'hold',
+       $6, 'Stone House', $7, $8, $9, false, 'New Inquiry',
+       $10, $11, true, 'SOFT', 'busy'
+     ) returning id`,
+    [inquiryId, roomId, startsAt, taken ? null : endsAt, guests || 0, `${name} Book Now`.slice(0, 100), name, own.id, own.primary_contact_id,
+      saving ? SAVED_NOTE : HOLD_NOTE, saving ? SAVED_DESCRIPTION : HOLD_DESCRIPTION],
+  );
+  const eventId = event.rows[0].id;
+  const proposal = await client.query(
+    `insert into proposals (
+       inquiry_id, event_id, status, client_name, event_date, venue, starts_at, ends_at, event_type,
+       service_fee_rate, sales_tax_rate, hotel_tax_rate, charges_custom, filed_at
+     ) values ($1, $2, 'draft', $3, $4::date, 'Stone House', $5, $6, 'Wedding', $7, $8, 0, true, now())
+     returning id`,
+    [inquiryId, eventId, name, date, starts, ends, CONTRACT_SERVICE_FEE_RATE, CONTRACT_SALES_TAX_RATE],
+  );
+  return { eventId, inquiryId, proposalId: proposal.rows[0].id };
+}
+
+async function updateProposal(client, proposalId, { name, date, startsAt, endsAt, lines }) {
+  await client.query(
+    `update proposals
+        set client_name = $2, event_date = $3::date, venue = 'Stone House',
+            starts_at = $4, ends_at = $5, event_type = 'Wedding',
+            service_fee_rate = $6, sales_tax_rate = $7, hotel_tax_rate = 0, charges_custom = true,
+            filed_at = coalesce(filed_at, now())
+      where id = $1`,
+    [proposalId, name, date, startsAt, endsAt, CONTRACT_SERVICE_FEE_RATE, CONTRACT_SALES_TAX_RATE],
+  );
+  await replaceProposalLines(client, proposalId, lines);
+}
+
+/** Checkout turns the saved project into the date hold, so the client has one project. */
+async function holdSavedProject(client, saved, { name, guests, startsAt, endsAt }) {
+  const roomId = await unassignedRoom(client);
+  const taken = await roomTaken(client, roomId, startsAt, endsAt, saved.event_id);
+  await client.query(
+    `update events
+        set starts_at = $2, ends_at = $3, headcount = $4, contact_name = $5, name = $6,
+            staff_note = $7, description = $8
+      where id = $1 and status = 'hold'`,
+    [saved.event_id, startsAt, taken ? null : endsAt, guests || 0, name, `${name} Book Now`.slice(0, 100), HOLD_NOTE, HOLD_DESCRIPTION],
+  );
+}
+
+/** Takes a replaced saved project off the lists. */
+async function retireSavedProject(client, eventId) {
+  const note = "Replaced by the project made at Book Now checkout.";
+  await client.query("savepoint retire");
+  try {
+    await client.query(
+      `update events set archived_at = now(), staff_note = staff_note || E'\\n' || $2 where id = $1 and status = 'hold'`,
+      [eventId, note],
+    );
+  } catch {
+    // Archiving a lead's last project can try to close the lead, which this database role may not do.
+    await client.query("rollback to savepoint retire");
+    await client.query(
+      `update events set status = 'cancelled', staff_note = staff_note || E'\\n' || $2 where id = $1 and status = 'hold'`,
+      [eventId, note],
+    );
+  }
+}
+
+/** A lead with a booked project keeps that date. */
+async function syncLeadDate(client, eventId) {
+  const booked = await client.query(
+    `select 1 from events own
+       join events other on other.lead_id = own.lead_id and other.id <> own.id
+      where own.id = $1 and other.status = 'confirmed' and other.archived_at is null
+      limit 1`,
+    [eventId],
+  );
+  if (!booked.rows[0]) await client.query(`select booking_sync_lead_date($1)`, [eventId]);
+}
+
+async function eventTimes(client, date, hours) {
+  // A midnight end is saved as 11:59 PM so the event does not spill onto the next day's calendar.
+  const toMidnight = hours.end === 24;
+  const { rows } = await client.query(
+    `select ($1::date + make_interval(hours => $2)) at time zone 'America/Los_Angeles' as starts_at,
+            ($1::date + make_interval(mins => $3)) at time zone 'America/Los_Angeles' as ends_at`,
+    [date, hours.start, hours.end * 60 - (toMidnight ? 1 : 0)],
+  );
+  return { startsAt: rows[0].starts_at, endsAt: rows[0].ends_at, toMidnight };
+}
+
+/**
+ * A saved proposal becomes a project with a draft proposal in Files. Saving again updates that project.
+ * It holds no date. A project already on that date is left as it is.
+ */
+export async function saveBookNowProposal({ cart, contact }) {
+  const quote = buildEstimate(cart);
+  const date = String(cart?.venue?.date || "").slice(0, 10);
+  const name = String(contact?.name || "").trim().slice(0, 120);
+  const email = String(contact?.email || "").trim().slice(0, 180);
+  const phone = String(contact?.phone || "").trim().slice(0, 40);
+  if (!quote || !isISODate(date) || date < pacificToday() || name.length < 2 || !email) return { eventId: null };
+  const guests = quote.package || quote.hourly || pricedPerGuest(quote) ? quote.guestCount : null;
+  const lines = contractLines(quote);
+  const client = await getPool().connect();
+  try {
+    await client.query("begin");
+    await client.query("select pg_advisory_xact_lock($1)", [LOCK_KEY]);
+    const onDate = await client.query(
+      `select e.id::text as id
+         from lead_profiles lp
+         join events e on e.lead_id = lp.id and e.archived_at is null and e.status <> 'cancelled'
+         left join proposals p on p.event_id = e.id
+        where lp.archived_at is null and lower(lp.email) = lower($1) and e.staff_note not like 'Book Now saved.%'
+          and coalesce((e.starts_at at time zone 'America/Los_Angeles')::date, p.event_date, lp.event_date) = $2::date
+        order by e.id desc
+        limit 1`,
+      [email, date],
+    );
+    let eventId = onDate.rows[0]?.id || null;
+    if (!eventId) {
+      const { startsAt, endsAt } = await eventTimes(client, date, quote.hours);
+      const saved = await savedProject(client, email, date);
+      if (saved) {
+        eventId = saved.event_id;
+        await client.query(
+          `update events set headcount = $2, contact_name = $3, name = $4 where id = $1 and status = 'hold'`,
+          [eventId, guests || 0, name, `${name} Book Now`.slice(0, 100)],
+        );
+        await updateProposal(client, saved.proposal_id, { name, date, startsAt, endsAt, lines });
+      } else {
+        const lead = (await nearbyLead(client, email, date)) || (await leadByEmail(client, email));
+        const project = await createProject(client, { name, email, phone, date, guests, lead, starts: startsAt, ends: endsAt });
+        eventId = project.eventId;
+        await replaceProposalLines(client, project.proposalId, lines);
+      }
+    }
+    await client.query("commit");
+    return { eventId: String(eventId) };
+  } catch (error) {
+    await client.query("rollback").catch(() => undefined);
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 /**
  * Starts a contract, or updates the client's own unsigned one. Knowing someone's email and date is not
  * enough to open their contract or take their place in line: without a private token, `emailLinkTo` or
@@ -283,10 +547,18 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
     if (ownToken && existing?.portal_token !== ownToken) await releaseUnsignedHold(client, ownToken);
 
     let lead = null;
+    let saved = null;
     if (!existing) {
-      lead = ownHold?.lead_id
-        ? (await client.query(`select id::text as id, primary_contact_id from lead_profiles where id = $1`, [ownHold.lead_id])).rows[0]
-        : await nearbyLead(client, email, date);
+      if (ownHold?.lead_id) {
+        lead = (await client.query(`select id::text as id, primary_contact_id from lead_profiles where id = $1`, [ownHold.lead_id])).rows[0];
+      } else {
+        lead = await nearbyLead(client, email, date);
+        saved = await savedProject(client, email, date);
+        if (!lead && saved) {
+          lead = (await client.query(`select id::text as id, primary_contact_id from lead_profiles where id = $1`, [saved.lead_id])).rows[0];
+        }
+        lead ||= await leadByEmail(client, email);
+      }
       const theirs = lead && !ownHold && (await loadLine(client, date)).parties.find((party) => party.leadId === lead.id);
       if (theirs) {
         await client.query("commit");
@@ -294,15 +566,7 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
       }
     }
 
-    // A midnight end is saved as 11:59 PM so the event does not spill onto the next day's calendar.
-    const toMidnight = quote.hours.end === 24;
-    const starts = await client.query(
-      `select ($1::date + make_interval(hours => $2)) at time zone 'America/Los_Angeles' as starts_at,
-              ($1::date + make_interval(mins => $3)) at time zone 'America/Los_Angeles' as ends_at`,
-      [date, quote.hours.start, quote.hours.end * 60 - (toMidnight ? 1 : 0)],
-    );
-    const startsAt = starts.rows[0].starts_at;
-    const endsAt = starts.rows[0].ends_at;
+    const { startsAt, endsAt, toMidnight } = await eventTimes(client, date, quote.hours);
     const built = buildVenueContract({
       eventName: name,
       clientName: name,
@@ -337,15 +601,7 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
           where id = $1 and status = 'hold'`,
         [eventId, guests || 0, startsAt, endsAt],
       );
-      await client.query(
-        `update proposals
-            set client_name = $2, event_date = $3::date, venue = 'Stone House',
-                starts_at = $4, ends_at = $5, event_type = 'Wedding',
-                service_fee_rate = $6, sales_tax_rate = $7, hotel_tax_rate = 0, charges_custom = true
-          where id = $1`,
-        [proposalId, name, date, startsAt, endsAt, CONTRACT_SERVICE_FEE_RATE, CONTRACT_SALES_TAX_RATE],
-      );
-      await replaceProposalLines(client, proposalId, lines);
+      await updateProposal(client, proposalId, { name, date, startsAt, endsAt, lines });
       contractToken = existing.portal_token || randomBytes(18).toString("hex");
       await client.query(
         `update contracts
@@ -373,84 +629,21 @@ export async function openBookNowContract({ cart, contact, contractToken: ownTok
         }
       }
     } else {
-      const names = splitName(name);
-      const person = await client.query(
-        `insert into people (display_name, first_name, last_name, booking_role)
-         values ($1, $2, $3, 'client') returning id`,
-        [name, names.first, names.last],
-      );
-      await client.query(`insert into person_emails (person_id, email) values ($1, $2)`, [person.rows[0].id, email]);
-      await client.query(`insert into person_phones (person_id, phone) values ($1, $2)`, [person.rows[0].id, phone]);
-      if (!lead) {
-        // Command Center allows one active client profile per email, so a returning client keeps theirs.
-        let contactRow = await client.query(
-          `select id from client_profiles where archived_at is null and lower(email) = lower($1) limit 1`,
-          [email],
-        );
-        if (!contactRow.rows[0]) {
-          contactRow = await client.query(
-            `insert into client_profiles (display_name, first_name, last_name, email, phone, role, kind)
-             values ($1, $2, $3, $4, $5, 'client', 'client') returning id`,
-            [name, names.first, names.last, email, phone],
-          );
-        }
-        const added = await client.query(
-          `insert into lead_profiles (
-             name, email, phone, event_date, event_type, guest_count, stage, lead_source,
-             lane, contract_signed, notes, primary_contact_id
-           ) values ($1, $2, $3, $4::date, 'Wedding', $5, 'New Inquiry', 'Website Book Now',
-             'wedding', false, 'Book Now contract started. Date is on hold until the contract is signed.', $6)
-           returning id::text as id, primary_contact_id`,
-          [name, email, phone, date, guests, contactRow.rows[0].id],
-        );
-        lead = added.rows[0];
+      // Holds wait in the order their projects were made, so a saved project cannot pass someone already holding the date.
+      const inPlace = saved && saved.lead_id === lead?.id && !line.parties.length;
+      if (inPlace) {
+        ({ event_id: eventId, inquiry_id: inquiryId, proposal_id: proposalId } = saved);
+        await holdSavedProject(client, saved, { name, guests, startsAt, endsAt });
+        await updateProposal(client, proposalId, { name, date, startsAt, endsAt, lines });
+      } else {
+        ({ eventId, inquiryId, proposalId } = await createProject(client, {
+          name, email, phone, date, guests, lead, startsAt, endsAt, starts: startsAt, ends: endsAt,
+        }));
+        await replaceProposalLines(client, proposalId, lines);
+        if (saved) await retireSavedProject(client, saved.event_id);
       }
-      const inquiry = await client.query(
-        `insert into inquiries (
-           primary_person_id, event_date, event_type, guest_count, source, stage, lane, contract_signed
-         ) values ($1, $2::date, 'Wedding', $3, 'Website Book Now', 'New Inquiry', 'wedding', false)
-         returning id`,
-        [person.rows[0].id, date, guests],
-      );
-      inquiryId = inquiry.rows[0].id;
-      const room = await client.query(
-        `select id from rooms where name = 'Unassigned' and layout = 'open' order by id limit 1`,
-      );
-      if (!room.rows[0]) throw fail("The Unassigned room is missing.", 500);
-      // Two events cannot share the room for the same hours, so one behind another hold has no end time yet.
-      const roomTaken = await client.query(
-        `select 1 from events
-          where room_id = $1 and status <> 'cancelled' and starts_at is not null and ends_at is not null
-            and tstzrange(starts_at, ends_at, '[)') && tstzrange($2, $3, '[)')
-          limit 1`,
-        [room.rows[0].id, startsAt, endsAt],
-      );
-      const event = await client.query(
-        `insert into events (
-           inquiry_id, room_id, layout, starts_at, ends_at, headcount, status,
-           name, venue, contact_name, lead_id, client_id, contract_signed, stage,
-           staff_note, description, all_day, booking_confidence, availability
-         ) values (
-           $1, $2, 'open', $3, $4, $5, 'hold',
-           $6, 'Stone House', $7, $8, $9, false, 'New Inquiry',
-           'Book Now hold. The date is not reserved until the deposit is received.',
-           'Book Now contract hold.', true, 'SOFT', 'busy'
-         ) returning id`,
-        [inquiryId, room.rows[0].id, startsAt, roomTaken.rows[0] ? null : endsAt, guests || 0, `${name} Book Now`.slice(0, 100), name, lead.id, lead.primary_contact_id],
-      );
-      eventId = event.rows[0].id;
       started = true;
-      await client.query(`select booking_sync_lead_date($1)`, [eventId]);
-      const proposal = await client.query(
-        `insert into proposals (
-           inquiry_id, event_id, status, client_name, event_date, venue, starts_at, ends_at, event_type,
-           service_fee_rate, sales_tax_rate, hotel_tax_rate, charges_custom
-         ) values ($1, $2, 'draft', $3, $4::date, 'Stone House', $5, $6, 'Wedding', $7, $8, 0, true)
-         returning id`,
-        [inquiryId, eventId, name, date, startsAt, endsAt, CONTRACT_SERVICE_FEE_RATE, CONTRACT_SALES_TAX_RATE],
-      );
-      proposalId = proposal.rows[0].id;
-      await replaceProposalLines(client, proposalId, lines);
+      await syncLeadDate(client, eventId);
       contractToken = randomBytes(18).toString("hex");
       await client.query(
         `insert into contracts (
