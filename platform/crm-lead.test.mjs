@@ -64,3 +64,35 @@ test("an ad click stays on the lead so the tour can be tied to that ad", () => {
   assert.doesNotMatch(body.notes, /secret-token/);
   assert.doesNotMatch(body.notes, /[?&]p=/);
 });
+
+test("an Instagram link-in-bio click is Instagram, not Facebook Ads", () => {
+  const body = buildCrmIntake({
+    form_type: "pamphlet_wedding",
+    name: "Ada Lovelace",
+    email: "ada@example.com",
+    source: "Wedding Pamphlet",
+    page_url: "https://www.stonehouse.io/wedding-pricing?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=abc123",
+    fbc: "fb.1.1766000000000.abc123",
+  });
+  assert.equal(body.source, "Instagram");
+  assert.match(body.notes, /utm_source=ig/);
+});
+
+test("a ManyChat Instagram DM link is Instagram", () => {
+  const body = buildCrmIntake({
+    form_type: "pamphlet_wedding",
+    email: "ada@example.com",
+    page_url: "https://www.stonehouse.io/wedding-pricing?utm_source=instagram&utm_medium=messenger&utm_campaign=manychat_wedding",
+  });
+  assert.equal(body.source, "Instagram");
+});
+
+test("a paid ad tagged fb_ad is Facebook Ads on any landing page", () => {
+  const body = buildCrmIntake({
+    form_type: "pamphlet_wedding",
+    email: "ada@example.com",
+    source: "Wedding Pamphlet",
+    page_url: "https://www.stonehouse.io/wedding-pricing?utm_source=fb_ad&fbclid=abc123",
+  });
+  assert.equal(body.source, "Facebook Ads");
+});

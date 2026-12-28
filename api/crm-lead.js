@@ -59,10 +59,22 @@ export function fromFacebookLead({ pageUrl, fbc, source }) {
   } catch {
     /* page_url is not always absolute */
   }
-  if (/facebook|^fb$|^meta$|instagram|^ig$/.test(utm)) return true;
+  if (/facebook|^fb(_ad)?$|^meta$|instagram|^ig$/.test(utm)) return true;
   if (!utm && (fbc || fbclid)) return true;
   if (/facebook-(wedding|events)/i.test(page)) return true;
   return /\b(facebook|instagram)\b|\bFB\b/.test(String(source || ""));
+}
+
+/** Instagram link-in-bio and DM clicks. Instagram adds fbclid too, so this must be checked before Facebook. */
+export function fromInstagram({ pageUrl, source }) {
+  let utm = "";
+  try {
+    utm = String(new URL(String(pageUrl || "")).searchParams.get("utm_source") || "").toLowerCase();
+  } catch {
+    /* page_url is not always absolute */
+  }
+  if (utm) return /^(ig|instagram)$/.test(utm);
+  return /\binstagram\b/i.test(String(source || ""));
 }
 
 export function crmFormKey({ formType, eventType, facebook }) {
@@ -101,7 +113,7 @@ export function buildCrmIntake(body) {
     .join("\n")
     .slice(0, 4000);
 
-  const leadSource = facebook ? "Facebook Ads" : "Website";
+  const leadSource = fromInstagram({ pageUrl, source: sourceLabel }) ? "Instagram" : facebook ? "Facebook Ads" : "Website";
   const payload = {
     name: name || email || "Unknown",
     email,
