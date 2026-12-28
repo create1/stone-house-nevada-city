@@ -1,4 +1,5 @@
--- Moves a Book Now checkout to Contract Sent on the project and its lead. Stages only move forward.
+-- Moves a Book Now hold or checkout to Proposal Sent on the project and its lead. The contract is not signed yet.
+-- Stages only move forward.
 -- The website role cannot update leads, so this goes through a function that checks the event itself.
 create or replace function public.booking_checkout_stage(p_event_id bigint)
 returns boolean language plpgsql security definer set search_path = ''
@@ -12,12 +13,12 @@ begin
      and e.staff_note like 'Book Now hold.%';
   if not found then return false; end if;
 
-  update public.events set stage = 'Contract Sent'
+  update public.events set stage = 'Proposal Sent'
    where id = own.id
-     and stage in ('New Inquiry', 'Qualified', 'Tour Scheduled', 'Tour Complete', 'Proposal Sent', 'Negotiation');
-  update public.lead_profiles set stage = 'Contract Sent'
+     and stage in ('New Inquiry', 'Qualified', 'Tour Scheduled', 'Tour Complete');
+  update public.lead_profiles set stage = 'Proposal Sent'
    where id = own.lead_id
-     and stage in ('New Inquiry', 'Qualified', 'Tour Scheduled', 'Tour Complete', 'Proposal Sent', 'Negotiation');
+     and stage in ('New Inquiry', 'Qualified', 'Tour Scheduled', 'Tour Complete');
   return true;
 end;
 $$;

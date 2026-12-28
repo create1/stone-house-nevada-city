@@ -17,7 +17,7 @@ export default contractHandler(bookingApiAllowed, "Could not open the contract. 
   const opened = await openBookNowContract({ cart, contact, contractToken, holdToken });
   await recordLead({ eventId: opened.contract?.eventId, ...bookNowNote(intent === "hold" ? "held a date" : "went to checkout", { cart, contact }) });
   const holdOnly = intent === "hold";
-  if (!holdOnly) await markCheckedOut(opened.contract?.eventId);
+  await markCheckedOut(opened.contract?.eventId);
   if (opened.emailLinkTo && holdOnly) {
     return { existing: true, message: "We already have a hold or booking for this date and email. Email bookings@stonehouse.io with any questions." };
   }

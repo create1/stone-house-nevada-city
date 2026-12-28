@@ -37,7 +37,7 @@ export async function recordLead({ eventId = null, name, email, date, guests = n
   }
 }
 
-/** Checkout moves the project and its lead to Contract Sent. A failure is logged and never stops the booking. */
+/** A hold or checkout moves the project and its lead to Proposal Sent. A failure is logged and never stops the booking. */
 export async function markCheckedOut(eventId, db) {
   if (!eventId) return;
   try {
