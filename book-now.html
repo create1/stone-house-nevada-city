@@ -308,7 +308,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <label>Name<input name="name" required minlength="2" autocomplete="name"></label>
             <label>Email<input name="email" type="email" required autocomplete="email"></label>
             <label>Phone<input name="phone" type="tel" required autocomplete="tel" maxlength="40" inputmode="tel"></label>
-            <p class="fine"><strong>Book Now</strong> opens your contract to sign, then the deposit. <strong>Hold Your Date</strong> has nothing to sign or pay; we email you how holds work.</p>
+            <p class="fine"><strong>Book Now</strong> opens your contract to sign, then the deposit. <strong>Hold Your Date</strong> has nothing to sign or pay; you then schedule a call with our team to finalize it.</p>
             <p class="fine">Final times and menu items can be adjusted.</p>
             <div class="action-pair">
               <button type="submit" class="btn" id="submit-checkout">Book Now</button>
@@ -316,6 +316,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
               <button type="button" class="btn btn-secondary" data-save>Save Proposal for Later</button>
             </div>
             <p class="status" id="checkout-status" role="status"></p>
+            <div class="hold-next" id="hold-next" hidden>
+              <p><strong>To finalize the hold on your date, schedule a call with our team.</strong></p>
+              <a class="btn" href="/call">Schedule a Call</a>
+            </div>
           </form>
         </div>
         <div class="box">
