@@ -261,6 +261,7 @@ export const SMALL_PACKAGES = [
     fullWeddingAfterMax: true,
     windowDays: null,
     price: 3000,
+    note: "Limited time offer",
     summary: "Up to 30 guests · 3 to 6 hours · $1,000 an hour · 7 hours or more is the Full Day",
   },
   {
