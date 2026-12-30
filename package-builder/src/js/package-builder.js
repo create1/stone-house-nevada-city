@@ -481,6 +481,10 @@ function renderCatering() {
   const { grazing } = catering;
   const hasGrazing = state.menu === "cocktail" && state.grazing;
   draw("catering-reception", `<h2>Passed appetizers</h2>
+    <div class="reception-photos">
+      <figure><img src="/assets/catering/stone-house-parmesan-potato-galette-appetizer.jpg" alt="A Parmesan potato galette appetizer at Stone House" loading="lazy"><figcaption>Appetizers</figcaption></figure>
+      <figure><img src="/assets/catering/stone-house-grazing-spread-catering.jpg" alt="A grazing spread of bread, olives, almonds and salad on a wood table at Stone House" loading="lazy"><figcaption>Grazing</figcaption></figure>
+    </div>
     <p class="fine">${cocktail.description}</p>
     <div class="choice-row">${cocktail.options.map((option) => choice(`cocktail:${option.id}`, `${option.name} · ${option.priceLabel}`, state.menu === "cocktail" && state.cocktailOption === option.id)).join("")}</div>
     ${optionRow(grazing.name, `${whole(grazing.pricePerPerson)} <small>per guest</small>`, grazing.description, choice("grazing:yes", "Add grazing station", hasGrazing))}`);
