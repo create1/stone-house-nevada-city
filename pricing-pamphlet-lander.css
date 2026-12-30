@@ -99,8 +99,8 @@ body.page-pamphlet-lander * {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(105deg, rgba(20, 16, 12, 0.88) 0%, rgba(20, 16, 12, 0.55) 48%, rgba(20, 16, 12, 0.35) 100%),
-    linear-gradient(to top, rgba(20, 16, 12, 0.75), transparent 45%);
+    linear-gradient(105deg, rgba(6, 6, 6, 0.88) 0%, rgba(6, 6, 6, 0.55) 48%, rgba(6, 6, 6, 0.35) 100%),
+    linear-gradient(to top, rgba(6, 6, 6, 0.75), transparent 45%);
 }
 .pp-hero-inner {
   position: relative;
@@ -183,7 +183,7 @@ body.page-pamphlet-lander * {
   aspect-ratio: 9 / 18.5;
   border-radius: 36px;
   padding: 12px;
-  background: linear-gradient(160deg, #2a2622, #111);
+  background: linear-gradient(160deg, #111111, #111);
   box-shadow:
     0 30px 60px rgba(0, 0, 0, 0.45),
     inset 0 0 0 1px rgba(255, 255, 255, 0.08);
@@ -198,7 +198,7 @@ body.page-pamphlet-lander * {
   width: 72px;
   height: 8px;
   border-radius: 99px;
-  background: #1a1714;
+  background: #0a0a0a;
   z-index: 2;
 }
 .pp-device-screen {
@@ -206,7 +206,7 @@ body.page-pamphlet-lander * {
   height: 100%;
   border-radius: 28px;
   overflow: hidden;
-  background: #1a1714;
+  background: #0a0a0a;
   position: relative;
 }
 .pp-device-screen img {
@@ -221,7 +221,7 @@ body.page-pamphlet-lander * {
   right: 12px;
   bottom: 16px;
   padding: 12px 10px;
-  background: rgba(20, 16, 12, 0.82);
+  background: rgba(6, 6, 6, 0.82);
   color: #fff;
   text-align: center;
   font-size: 11px;
@@ -326,7 +326,7 @@ body.page-pamphlet-lander * {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   min-height: 520px;
-  background: #1c1916;
+  background: #0b0b0b;
   color: #fff;
 }
 .pp-welcome-media {
@@ -413,7 +413,7 @@ body.page-pamphlet-lander * {
 .pp-cta-band-shade {
   position: absolute;
   inset: 0;
-  background: rgba(20, 16, 12, 0.78);
+  background: rgba(6, 6, 6, 0.78);
 }
 .pp-cta-band-inner {
   position: relative;
@@ -436,7 +436,7 @@ body.page-pamphlet-lander * {
 
 /* Footer */
 .pp-footer {
-  background: #161412;
+  background: #090909;
   color: rgba(255, 255, 255, 0.7);
   padding: 40px 5.5%;
   text-align: center;

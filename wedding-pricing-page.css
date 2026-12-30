@@ -1,12 +1,12 @@
 /* Wedding pricing pamphlet — match site chrome (dark pricing family) */
 body.page-wedding-pricing {
-  background: #1a1714;
+  background: #0a0a0a;
   color: var(--on-dark, #f5f0e8);
   padding-top: var(--nav-h, 72px);
 }
 
 body.page-wedding-pricing #nav {
-  background: rgba(28, 25, 22, 0.96);
+  background: rgba(11, 11, 11, 0.96);
   border-bottom: 1px solid rgba(154, 125, 66, 0.18);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -33,12 +33,12 @@ body.page-wedding-pricing #nav .mob-btn span {
   background: var(--on-dark, #f5f0e8);
 }
 body.page-wedding-pricing #nav.scrolled {
-  background: rgba(28, 25, 22, 0.94);
+  background: rgba(11, 11, 11, 0.94);
   border-bottom: 1px solid rgba(154, 125, 66, 0.18);
 }
 
 body.page-wedding-pricing #mob-nav {
-  background: #1c1916;
+  background: #0b0b0b;
 }
 body.page-wedding-pricing .mob-link {
   color: var(--on-dark, #f5f0e8);
@@ -49,14 +49,14 @@ body.page-wedding-pricing .mob-link:hover {
 }
 
 body.page-wedding-pricing .footer-quote {
-  background: #161412;
+  background: #090909;
   border-top-color: rgba(154, 125, 66, 0.14);
 }
 body.page-wedding-pricing .footer-quote .footer-quote-text {
   color: rgba(208, 204, 198, 0.35);
 }
 body.page-wedding-pricing footer {
-  background: #1c1916;
+  background: #0b0b0b;
   border-top-color: rgba(154, 125, 66, 0.14);
   color: var(--on-dark, #f5f0e8);
 }
@@ -166,7 +166,7 @@ body.page-wedding-pricing footer .footer-bottom {
   width: 100%;
   max-width: 520px;
   box-sizing: border-box;
-  color: #1a1714;
+  color: #0a0a0a;
   background: #faf7f2;
   border-radius: 6px;
   padding: clamp(16px, 2.4vw, 22px) clamp(14px, 2.2vw, 20px);
@@ -231,7 +231,7 @@ body.page-wedding-pricing footer .footer-bottom {
   overflow: hidden;
   border-radius: 6px;
   border: 1px solid rgba(201, 168, 106, 0.3);
-  background: #1a1714;
+  background: #0a0a0a;
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(154, 125, 66, 0.12);
   color: #faf7f2;
 }
@@ -253,7 +253,7 @@ body.page-wedding-pricing footer .footer-bottom {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(12, 10, 8, 0.62) 0%, rgba(12, 10, 8, 0) 26%, rgba(12, 10, 8, 0) 44%, rgba(12, 10, 8, 0.92) 100%);
+  background: linear-gradient(180deg, rgba(4, 4, 4, 0.62) 0%, rgba(4, 4, 4, 0) 26%, rgba(4, 4, 4, 0) 44%, rgba(4, 4, 4, 0.92) 100%);
 }
 
 .wp-cover-inner {
@@ -584,7 +584,7 @@ body.page-fbw .lf-card {
   padding: 15px 22px;
   border-radius: 4px;
   background: var(--gll, #c9a86a);
-  color: #1a1714;
+  color: #0a0a0a;
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.14em;

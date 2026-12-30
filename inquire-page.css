@@ -2,7 +2,7 @@
    INQUIRE — cinematic lead lander
 ═══════════════════════════════════════ */
 body.page-inquire {
-  background: #120f0d;
+  background: #060606;
   color: #f5f0e8;
   padding-top: 0;
 }
@@ -12,7 +12,7 @@ body.page-inquire #nav {
   border-bottom: 1px solid transparent;
 }
 body.page-inquire #nav.scrolled {
-  background: rgba(18, 15, 13, 0.94);
+  background: rgba(6, 6, 6, 0.94);
   border-bottom: 1px solid rgba(154, 125, 66, 0.2);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -51,11 +51,11 @@ body.page-inquire #nav .nav-cta {
 }
 body.page-inquire #nav .nav-cta:hover {
   background: #c9a86a;
-  color: #1a1714;
+  color: #0a0a0a;
 }
 
 body.page-inquire #mob-nav {
-  background: #161310;
+  background: #080808;
 }
 body.page-inquire .mob-link {
   color: #f5f0e8;
@@ -63,14 +63,14 @@ body.page-inquire .mob-link {
 }
 
 body.page-inquire .footer-quote {
-  background: #161412;
+  background: #090909;
   border-top-color: rgba(154, 125, 66, 0.14);
 }
 body.page-inquire .footer-quote .footer-quote-text {
   color: rgba(208, 204, 198, 0.35);
 }
 body.page-inquire footer {
-  background: #1c1916;
+  background: #0b0b0b;
   border-top-color: rgba(154, 125, 66, 0.14);
   color: var(--on-dark, #f5f0e8);
 }
@@ -115,8 +115,8 @@ body.page-inquire footer .footer-bottom {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(105deg, rgba(12, 10, 8, 0.88) 0%, rgba(12, 10, 8, 0.55) 42%, rgba(12, 10, 8, 0.35) 100%),
-    linear-gradient(180deg, rgba(12, 10, 8, 0.45) 0%, rgba(12, 10, 8, 0.15) 35%, rgba(12, 10, 8, 0.75) 100%),
+    linear-gradient(105deg, rgba(4, 4, 4, 0.88) 0%, rgba(4, 4, 4, 0.55) 42%, rgba(4, 4, 4, 0.35) 100%),
+    linear-gradient(180deg, rgba(4, 4, 4, 0.45) 0%, rgba(4, 4, 4, 0.15) 35%, rgba(4, 4, 4, 0.75) 100%),
     url("assets/gallery/stone-house-nevada-city-courtyard-garden-wedding-ceremony-string-lights.jpg") center / cover no-repeat;
   transform: scale(1.02);
   animation: iqKen 28s ease-in-out infinite alternate;
@@ -147,8 +147,8 @@ body.page-inquire footer .footer-bottom {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 80% 60% at 50% 40%, transparent 40%, rgba(12, 10, 8, 0.45) 100%),
-    linear-gradient(90deg, rgba(12, 10, 8, 0.2) 0%, transparent 30%, transparent 70%, rgba(12, 10, 8, 0.15) 100%);
+    radial-gradient(ellipse 80% 60% at 50% 40%, transparent 40%, rgba(4, 4, 4, 0.45) 100%),
+    linear-gradient(90deg, rgba(4, 4, 4, 0.2) 0%, transparent 30%, transparent 70%, rgba(4, 4, 4, 0.15) 100%);
 }
 
 .iq-brand {
@@ -188,7 +188,7 @@ body.page-inquire footer .footer-bottom {
 .iq-strip {
   display: grid;
   grid-template-columns: 1fr;
-  background: #0e0c0a;
+  background: #050505;
   border-top: 1px solid rgba(154, 125, 66, 0.18);
 }
 
@@ -228,7 +228,7 @@ body.page-inquire footer .footer-bottom {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 45%, rgba(12, 10, 8, 0.55) 100%);
+  background: linear-gradient(180deg, transparent 45%, rgba(4, 4, 4, 0.55) 100%);
   pointer-events: none;
 }
 
@@ -331,7 +331,7 @@ body.page-inquire footer .footer-bottom {
   position: relative;
   background:
     linear-gradient(165deg, rgba(250, 247, 242, 0.98) 0%, rgba(244, 238, 228, 0.96) 55%, rgba(236, 228, 214, 0.95) 100%);
-  color: #1a1714;
+  color: #0a0a0a;
   border-radius: 16px;
   padding: clamp(22px, 3vw, 36px);
   box-shadow:
@@ -378,7 +378,7 @@ body.page-inquire footer .footer-bottom {
   font-weight: 400;
   font-size: clamp(1.45rem, 2.4vw, 1.85rem);
   margin: 0 0 8px;
-  color: #1a1714;
+  color: #0a0a0a;
 }
 
 .iq-panel-lede {

@@ -4,9 +4,9 @@
    the spaces, full-screen chapter openers, and half-screen spreads beside the prices. */
 
 .page-wedding-pamphlet {
-  --pm-bg: #1a1714;
-  --pm-bg-deep: #12100e;
-  --pm-bg-alt: #201c18;
+  --pm-bg: #0a0a0a;
+  --pm-bg-deep: #070707;
+  --pm-bg-alt: #0c0c0c;
   --pm-line: rgba(201, 168, 106, 0.22);
   --pm-head: #faf7f2;
   --pm-text: rgba(245, 240, 232, 0.86);
@@ -26,12 +26,12 @@
 
 :root:has(body.page-wedding-pamphlet) {
   color-scheme: dark;
-  scrollbar-color: rgba(201, 168, 106, 0.5) #12100e;
+  scrollbar-color: rgba(201, 168, 106, 0.5) #070707;
 }
 
 .page-wedding-pamphlet ::selection {
   background: rgba(201, 168, 106, 0.9);
-  color: #1a1714;
+  color: #0a0a0a;
 }
 
 body.page-wedding-pamphlet {
@@ -50,7 +50,7 @@ body.page-wedding-pamphlet #nav::before {
   height: calc(var(--nav-h, 72px) + 80px);
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(14, 12, 10, 0.8) 0%, rgba(14, 12, 10, 0.45) 45%, rgba(14, 12, 10, 0) 100%);
+  background: linear-gradient(180deg, rgba(5, 5, 5, 0.8) 0%, rgba(5, 5, 5, 0.45) 45%, rgba(5, 5, 5, 0) 100%);
   opacity: 0;
   transition: opacity 0.35s ease;
 }
@@ -189,7 +189,7 @@ body.page-wedding-pamphlet.pm-over-hero #nav::before {
 
 .pm .btn-gold {
   background: var(--pm-gold);
-  color: #1a1714;
+  color: #0a0a0a;
 }
 
 .pm .btn-gold:hover {
@@ -199,7 +199,7 @@ body.page-wedding-pamphlet.pm-over-hero #nav::before {
 .pm .btn-ghost {
   color: var(--pm-head);
   border-color: rgba(201, 168, 106, 0.6);
-  background: rgba(14, 12, 10, 0.24);
+  background: rgba(5, 5, 5, 0.24);
 }
 
 .pm .btn-ghost:hover {
@@ -375,7 +375,7 @@ body.page-wedding-pamphlet.pm-over-hero #nav::before {
   position: sticky;
   top: var(--nav-h, 72px);
   z-index: 60;
-  background: rgba(18, 16, 14, 0.97);
+  background: rgba(7, 7, 7, 0.97);
   border-bottom: 1px solid var(--pm-line);
 }
 
@@ -425,12 +425,12 @@ body.page-wedding-pamphlet.pm-over-hero #nav::before {
 .pm-toc a[aria-current="true"],
 .pm-toc a[aria-current="true"]:hover {
   background: var(--pm-gold);
-  color: #1a1714;
+  color: #0a0a0a;
 }
 
 .pm-toc a.pm-toc-quote {
   background: var(--pm-gold);
-  color: #1a1714;
+  color: #0a0a0a;
 }
 
 /* ── Sections ── */
@@ -614,7 +614,7 @@ body.page-wedding-pamphlet.pm-over-hero #nav::before {
   margin-top: 40px;
   padding: clamp(24px, 4vw, 36px);
   background: #f5f0e8;
-  color: #1a1714;
+  color: #0a0a0a;
   border-top: 3px solid var(--pm-gold);
   box-shadow: 0 28px 64px rgba(0, 0, 0, 0.38);
 }
@@ -645,11 +645,11 @@ body.page-wedding-pamphlet.pm-over-hero #nav::before {
   justify-content: space-between;
   gap: 16px;
   padding: 13px 0;
-  border-bottom: 1px solid rgba(26, 23, 20, 0.12);
+  border-bottom: 1px solid rgba(10, 10, 10, 0.12);
 }
 
 .pm-rates > div:first-child {
-  border-top: 1px solid rgba(26, 23, 20, 0.12);
+  border-top: 1px solid rgba(10, 10, 10, 0.12);
 }
 
 .pm-rates dt {
@@ -693,7 +693,7 @@ body.page-wedding-pamphlet.pm-over-hero #nav::before {
 }
 
 .pm-price-card .btn-ghost {
-  color: #1a1714;
+  color: #0a0a0a;
   background: transparent;
   border-color: rgba(125, 100, 51, 0.55);
 }
@@ -1058,7 +1058,7 @@ body.page-wedding-pamphlet.pm-over-hero #nav::before {
 /* ── Floating tour button (replaces the site's "See Pricing" pill on this page) ── */
 body.page-wedding-pamphlet #float-cta {
   background: var(--pm-gold);
-  color: #1a1714;
+  color: #0a0a0a;
   opacity: 0;
   visibility: hidden;
   transform: translateY(10px);
@@ -1079,7 +1079,7 @@ body.page-wedding-pamphlet #float-cta:hover {
 body.page-wedding-pamphlet #btt {
   width: 44px;
   height: 44px;
-  background: rgba(18, 16, 14, 0.9);
+  background: rgba(7, 7, 7, 0.9);
   border-color: rgba(201, 168, 106, 0.45);
   color: var(--pm-gold);
   visibility: hidden;
@@ -1096,7 +1096,7 @@ body.page-wedding-pamphlet:not(.pm-float-on) #btt {
 }
 
 body.page-wedding-pamphlet #btt:hover {
-  background: #1a1714;
+  background: #0a0a0a;
   border-color: var(--pm-gold);
 }
 
@@ -1425,18 +1425,18 @@ body.page-wedding-pamphlet #btt:focus-visible {
     --pm-bg: #fff;
     --pm-bg-deep: #fff;
     --pm-bg-alt: #fff;
-    --pm-head: #1a1714;
-    --pm-text: #2b2621;
+    --pm-head: #0a0a0a;
+    --pm-text: #101010;
     --pm-soft: #5c564f;
     --pm-gold: #7d6433;
-    --pm-line: rgba(26, 23, 20, 0.18);
+    --pm-line: rgba(10, 10, 10, 0.18);
   }
   .pm-hero,
   .pm-chapter,
   .pm-room {
     min-height: 0;
     height: auto;
-    color: #1a1714;
+    color: #0a0a0a;
   }
   .pm-hero-inner,
   .pm-chapter-text {
@@ -1449,7 +1449,7 @@ body.page-wedding-pamphlet #btt:focus-visible {
   .pm-glance-rates dt,
   .pm-glance-rates dd.pm-glance-note,
   .pm-chapter-text p {
-    color: #2b2621;
+    color: #101010;
   }
   .pm-room-text {
     margin: 0;
@@ -1470,6 +1470,6 @@ body.page-wedding-pamphlet #btt:focus-visible {
   }
   .pm-price-card {
     box-shadow: none;
-    border: 1px solid rgba(26, 23, 20, 0.18);
+    border: 1px solid rgba(10, 10, 10, 0.18);
   }
 }

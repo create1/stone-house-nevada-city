@@ -1,5 +1,5 @@
 :root {
-  --c: #1a1714;
+  --c: #0a0a0a;
   --on-dark: #d0ccc6;
   --muted: rgba(208, 204, 198, 0.72);
   --gold: #c9a86a;
@@ -10,7 +10,7 @@
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  background: #1a1714;
+  background: #0a0a0a;
   color: var(--on-dark);
   font-family: var(--sans);
   font-size: 17px;
@@ -100,7 +100,7 @@ h2 { font-size: 32px; margin: 28px 0 12px; }
 .cal-admin label, .cal-ticket label { display: grid; gap: 6px; margin: 0 0 14px; }
 input, textarea, select {
   width: 100%;
-  background: #241f1b;
+  background: #0e0e0e;
   color: var(--on-dark);
   border: 1px solid var(--line);
   padding: 10px 12px;

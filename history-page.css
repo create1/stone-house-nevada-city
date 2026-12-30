@@ -2,12 +2,12 @@
    HISTORY ARTICLE — dark charcoal + SH tile pattern
 ═══════════════════════════════════════ */
 body.page-history {
-  background: #1a1714;
+  background: #0a0a0a;
   color: var(--on-dark);
 }
 
 body.page-history #nav {
-  background: rgba(28, 25, 22, 0.96);
+  background: rgba(11, 11, 11, 0.96);
   border-bottom: 1px solid rgba(154, 125, 66, 0.18);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -40,7 +40,7 @@ body.page-history #nav .mob-btn span {
   background: var(--on-dark);
 }
 body.page-history #nav.scrolled {
-  background: rgba(28, 25, 22, 0.96);
+  background: rgba(11, 11, 11, 0.96);
   border-bottom: 1px solid rgba(154, 125, 66, 0.18);
 }
 body.page-history #nav.scrolled .nav-logo,
@@ -72,7 +72,7 @@ body.page-history #nav.scrolled .mob-btn span {
 }
 
 body.page-history #mob-nav {
-  background: #1c1916;
+  background: #0b0b0b;
 }
 body.page-history .mob-link {
   color: var(--on-dark);
@@ -88,7 +88,7 @@ body.page-history .history-main {
   isolation: isolate;
   background:
     radial-gradient(ellipse 70% 45% at 50% 0%, rgba(154, 125, 66, 0.09), transparent 55%),
-    #1a1714;
+    #0a0a0a;
   padding: clamp(28px, 5vw, 48px) 0 clamp(48px, 8vw, 80px);
   min-height: 60vh;
 }
@@ -193,14 +193,14 @@ body.page-history .blog-nav a:hover {
 
 /* Footer */
 body.page-history .footer-quote {
-  background: #161412;
+  background: #090909;
   border-top-color: rgba(154, 125, 66, 0.14);
 }
 body.page-history .footer-quote .footer-quote-text {
   color: rgba(208, 204, 198, 0.35);
 }
 body.page-history footer {
-  background: #1c1916;
+  background: #0b0b0b;
   border-top-color: rgba(154, 125, 66, 0.14);
   color: var(--on-dark);
 }

@@ -120,7 +120,7 @@ body.page-gv .section h2 em {
   color: var(--g);
 }
 body.page-gv .gv-band {
-  background: #1c1916;
+  background: #0b0b0b;
   color: var(--on-dark);
   padding: clamp(3rem, 7vw, 5.5rem) 5.5%;
   position: relative;
@@ -197,7 +197,7 @@ body.page-gv .gv-tip strong {
 body.page-gv .gv-exterior {
   margin: 0 0 1.75rem;
   overflow: hidden;
-  background: #1a1714;
+  background: #0a0a0a;
 }
 body.page-gv .gv-exterior img {
   width: 100%;
@@ -417,7 +417,7 @@ body.page-gv .gv-related {
 .article-cta {
   margin: 2.5rem 5.5% 0;
   padding: clamp(40px, 6vw, 64px) clamp(24px, 4vw, 40px);
-  background: #1c1916;
+  background: #0b0b0b;
   color: var(--on-dark);
   text-align: center;
 }
@@ -437,7 +437,7 @@ body.page-gv .gv-related {
 }
 .article-cta .btn-gold {
   background: var(--gll);
-  color: #1a1714;
+  color: #0a0a0a;
 }
 
 /* Footer lite for pages that don't use full multipage footer */
@@ -457,7 +457,7 @@ body.page-article footer.simple-foot {
 }
 .footer-copy-lite {
   font-size: 0.75rem;
-  color: rgba(26, 23, 20, 0.4);
+  color: rgba(10, 10, 10, 0.4);
 }
 .footer-links-lite {
   display: flex;
@@ -713,7 +713,7 @@ nav.article-nav .nav-mobile a {
 .fp-figure {
   position: relative;
   display: block;
-  background: #1a1714;
+  background: #0a0a0a;
   overflow: hidden;
   aspect-ratio: 4 / 3;
 }
@@ -737,7 +737,7 @@ nav.article-nav .nav-mobile a {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   padding: 8px 12px;
-  background: rgba(26, 23, 20, 0.82);
+  background: rgba(10, 10, 10, 0.82);
   color: var(--on-dark, #c5c1bb);
   pointer-events: none;
 }
