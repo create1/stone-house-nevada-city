@@ -732,8 +732,7 @@ document.getElementById("checkout-form").addEventListener("submit", async (event
     form.elements.phone.focus();
     return;
   }
-  document.getElementById("hold-next").hidden = true;
-  setStatus(status, holdOnly ? "Holding your date…" : "Opening the contract…");
+  setStatus(status, holdOnly ? "Saving your request…" : "Opening the contract…");
   try {
     const data = await postBooking("/api/wedding/checkout", {
       contractToken: savedContractToken(),
@@ -748,13 +747,10 @@ document.getElementById("checkout-form").addEventListener("submit", async (event
       showSigning(data);
       return;
     }
-    // Keeps Book Now on this visit opening the contract this hold made.
-    saveToken(data.contractToken);
-    const signed = data.contractStatus === "signed";
-    setStatus(status, signed
-      ? "You have already signed a contract for this date."
-      : `Your date is on hold. There is nothing to pay yet.${data.emailed ? ` We emailed ${contact.email} the details.` : " Email bookings@stonehouse.io for your hold details."}`);
-    document.getElementById("hold-next").hidden = signed;
+    setStatus(status, data.emailed
+      ? `Your date is not held yet. We emailed ${contact.email} the call link.`
+      : "Your date is not held yet. Schedule a call, and we will hold it after we talk.");
+    document.getElementById("hold-dialog").showModal();
   } catch (error) {
     setStatus(status, error.message, true);
   }
@@ -795,6 +791,7 @@ function submitFromEstimate(submitId) {
 document.querySelectorAll("button[data-book]").forEach((button) => button.addEventListener("click", () => submitFromEstimate("submit-checkout")));
 document.querySelectorAll("button[data-hold]").forEach((button) => button.addEventListener("click", () => submitFromEstimate("submit-hold")));
 document.getElementById("save-close").addEventListener("click", () => saveDialog.close());
+document.getElementById("hold-close").addEventListener("click", () => document.getElementById("hold-dialog").close());
 
 saveForm.addEventListener("submit", async (event) => {
   event.preventDefault();

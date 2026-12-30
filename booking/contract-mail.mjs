@@ -77,6 +77,26 @@ function toClient(email, subject, html) {
   return send({ to: [email], reply_to: bookingsInbox()[0], subject, html });
 }
 
+/** Hold Your Date asks for a call. The date is not held yet. */
+export function sendHoldRequested({ email, name, date }) {
+  return toClient(email, `Schedule a call to hold ${longDate(date)} at Stone House`, `${greeting(name)}
+    <p>We have your request for <strong>${longDate(date)}</strong>. The date is not held yet.</p>
+    <p>Schedule a call with our team. We hold the date after we talk.</p>
+    ${button(CALL_URL, "Schedule a call")}
+    <p>Ready to book now? You can sign the contract and pay the deposit on Book Now.</p>${signoff}`);
+}
+
+/** Tells bookings a guest asked to hold a date and still needs a call. */
+export function sendHoldRequestNotice({ contact, date }) {
+  return send({
+    to: bookingsInbox(),
+    reply_to: contact.email,
+    subject: `Hold request, call first: ${contact.name} — ${date}`,
+    html: `<p>${escapeHtml(contact.name)} asked to hold ${longDate(date)}. The date is not held. Schedule the call, then place the hold.</p>
+      <p>${escapeHtml(contact.email)}${contact.phone ? `<br>${escapeHtml(contact.phone)}` : ""}</p>`,
+  });
+}
+
 /** Sent for Hold Your Date. No contract goes out until the client chooses to book. */
 export function sendHoldPlaced({ email, name, date, url, ahead = false }) {
   return toClient(email, `Your hold on ${longDate(date)} at Stone House`, `${greeting(name)}

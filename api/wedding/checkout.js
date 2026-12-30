@@ -1,19 +1,31 @@
 /**
- * Book Now puts the date on hold and opens the contract. Hold Your Date places the hold without sending a contract.
+ * Book Now puts the date on hold and opens the contract. Hold Your Date saves the request and asks for a call. The date is not held until after that call.
  * The date is reserved once the contract is signed and the deposit is paid.
  * Card payment happens on the Command Center payment portal, in Stripe test mode.
  */
 
 import { bookingApiAllowed } from "../../booking/availability.mjs";
-import { openBookNowContract, publicContract } from "../../booking/contract-db.mjs";
+import { openBookNowContract, publicContract, requestHoldDate } from "../../booking/contract-db.mjs";
 import { contractHandler } from "../../booking/contract-http.mjs";
-import { sendContractLink, sendContractOpened, sendHoldNotice, sendHoldPlaced } from "../../booking/contract-mail.mjs";
+import { sendContractLink, sendContractOpened, sendHoldNotice, sendHoldPlaced, sendHoldRequested, sendHoldRequestNotice } from "../../booking/contract-mail.mjs";
 import { contractUrl, sendHoldConfirmation, sendOwnHoldLink, sendRules } from "../../booking/hold-line.mjs";
 import { bookNowNote, markCheckedOut, recordLead } from "../../booking/lead-record.mjs";
 
 const ASK = "Email bookings@stonehouse.io for your private link.";
 
 export default contractHandler(bookingApiAllowed, "Could not open the contract. Please contact bookings@stonehouse.io", async ({ cart, contact, contractToken, holdToken, intent }, host) => {
+  if (intent === "hold") {
+    const requested = await requestHoldDate({ cart, contact });
+    await recordLead({
+      eventId: requested.eventId,
+      ...bookNowNote("asked to hold a date, call first", { cart, contact }),
+    });
+    const [emailed] = await Promise.all([
+      sendHoldRequested({ email: requested.email, name: requested.name, date: requested.date }),
+      sendHoldRequestNotice({ contact: requested, date: requested.date }),
+    ]);
+    return { holdRequested: true, emailed };
+  }
   const opened = await openBookNowContract({ cart, contact, contractToken, holdToken });
   await recordLead({ eventId: opened.contract?.eventId, ...bookNowNote(intent === "hold" ? "held a date" : "went to checkout", { cart, contact }) });
   const holdOnly = intent === "hold";

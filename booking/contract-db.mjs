@@ -490,6 +490,29 @@ export async function saveBookNowProposal({ cart, contact }) {
 }
 
 /**
+ * Hold Your Date saves the proposal and holds nothing. The date is held only after the call.
+ * A booked date is refused. A date someone else has asked about can still be requested.
+ */
+export async function requestHoldDate({ cart, contact }) {
+  const quote = buildEstimate(cart);
+  if (!quote) throw fail("Choose a date first.");
+  const date = String(cart?.venue?.date || "").slice(0, 10);
+  const name = String(contact?.name || "").trim();
+  const email = String(contact?.email || "").trim();
+  const phone = String(contact?.phone || "").trim();
+  if (!isISODate(date)) throw fail("Choose a date first.");
+  if (date < pacificToday()) throw fail("That date has already passed.");
+  if (name.length < 2) throw fail("Enter your name.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw fail("Enter a valid email.");
+  if (phone.replace(/\D/g, "").length < 10) throw fail("Enter a phone number.");
+  const line = await loadLine(getPool(), date);
+  if (line.bookedBy || await publicShowOn(date)) throw fail("That date is already booked.", 409);
+  const saved = await saveBookNowProposal({ cart, contact });
+  if (!saved.eventId) throw fail("Could not save your date.");
+  return { eventId: saved.eventId, date, name, email, phone };
+}
+
+/**
  * Starts a contract, or updates the client's own unsigned one. Knowing someone's email and date is not
  * enough to open their contract or take their place in line: without a private token, `emailLinkTo` or
  * `emailHoldTo` is returned for the caller to email. A name, an email, and a phone number are what a client has to give.
