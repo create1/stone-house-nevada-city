@@ -526,7 +526,7 @@ function renderReview() {
   if (!quote) return;
   document.getElementById("checkout-lead").textContent = onHold()
     ? "Another party has a hold on this date. After you sign your contract, they have 24 hours to sign theirs. You pay nothing until your date is confirmed."
-    : "Next, you sign your contract and pay the deposit. You can save your proposal instead.";
+    : "Next, you sign your contract and pay the deposit. You can request a hold or save your proposal instead.";
   document.getElementById("review-list").innerHTML = `
     <div class="quote-line"><span>${eventLabel(quote)}<small>${quote.hours.label}</small>${isSaturday(state.selected.date) ? `<small>Saturday minimum: ${PRICING_PAGE.venue.saturdayMinimumGuests} guests</small>` : ""}</span></div>
     ${lineRows(quote)}
@@ -732,33 +732,37 @@ document.getElementById("checkout-form").addEventListener("submit", async (event
     form.elements.phone.focus();
     return;
   }
-  document.getElementById("hold-next").hidden = true;
-  setStatus(status, holdOnly ? "Holding your date…" : "Opening the contract…");
+  setStatus(status, holdOnly ? "Sending your draft…" : "Opening the contract…");
   try {
+    if (holdOnly) {
+      const data = await postBooking("/api/wedding/quote", { cart: cartPayload(), contact, intent: "hold" });
+      setStatus(status, data.message || "");
+      showHoldCall(data.message);
+      return;
+    }
     const data = await postBooking("/api/wedding/checkout", {
       contractToken: savedContractToken(),
       holdToken: state.holdToken,
       cart: cartPayload(),
       contact,
-      intent: holdOnly ? "hold" : "book",
+      intent: "book",
     });
     setStatus(status, data.message || "");
     if (data.existing) return;
-    if (!holdOnly) {
-      showSigning(data);
-      return;
-    }
-    // Keeps Book Now on this visit opening the contract this hold made.
-    saveToken(data.contractToken);
-    const signed = data.contractStatus === "signed";
-    setStatus(status, signed
-      ? "You have already signed a contract for this date."
-      : `Your date is on hold. There is nothing to pay yet.${data.emailed ? ` We emailed ${contact.email} the details.` : " Email bookings@stonehouse.io for your hold details."}`);
-    document.getElementById("hold-next").hidden = signed;
+    showSigning(data);
   } catch (error) {
     setStatus(status, error.message, true);
   }
 });
+
+const holdDialog = document.getElementById("hold-dialog");
+
+function showHoldCall(message) {
+  document.getElementById("hold-dialog-status").textContent = message || "";
+  holdDialog.showModal();
+}
+
+document.getElementById("hold-dialog-close").addEventListener("click", () => holdDialog.close());
 
 const saveDialog = document.getElementById("save-dialog");
 const saveForm = document.getElementById("save-form");
