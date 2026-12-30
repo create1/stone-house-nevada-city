@@ -9,6 +9,7 @@ import { availabilityApiAllowed } from '../../booking/availability.mjs';
 import { escapeHtml, senderAddress } from '../../booking/contract-mail.mjs';
 import { pricedPerGuest, saveBookNowProposal } from '../../booking/contract-db.mjs';
 import { siteUrl } from '../../booking/hold-line.mjs';
+import { CALL_URL } from '../booking-links.js';
 import { bookNowNote, recordLead } from '../../booking/lead-record.mjs';
 import { buildEstimate, CHANGE_RULES, formatUSD, HOURLY_NOT_INCLUDED, isSaturday, PRICING_PAGE, smallPackageProblem } from '../../package-builder/src/js/pricing-page-data.js';
 import { pacificToday } from '../../booking/availability.mjs';
@@ -35,8 +36,6 @@ function row(label, value, sub) {
     <td style="padding:7px 0;text-align:right;font-weight:600;color:#222;vertical-align:top;white-space:nowrap;">${value || ''}</td>
   </tr>`;
 }
-
-const SCHEDULE_CALL_URL = 'https://www.stonehouse.io/call';
 
 export function buildRequestEmail({ cart, contact, quoteNumber, kind, link }) {
   const quote = buildEstimate(cart);
@@ -88,10 +87,14 @@ export function buildRequestEmail({ cart, contact, quoteNumber, kind, link }) {
   </div>
   <div style="background:#fff;border:1px solid #ddd;border-top:none;padding:28px;border-radius:0 0 8px 8px;">
     ${greeting}<p>${intro}</p>
-    ${link ? `<p><a href="${escapeHtml(link)}" style="display:inline-block;background:#8a6a2c;color:#fff;padding:12px 20px;text-decoration:none">Open your proposal</a></p>
+    ${link && !hold ? `<p><strong>To hold and finalize your date, schedule a call with our team.</strong></p>
+    <p><a href="${CALL_URL}" style="display:inline-block;background:#8a6a2c;color:#fff;padding:12px 20px;text-decoration:none">Schedule a call</a></p>
+    <p><a href="${escapeHtml(link)}" style="color:#8a6a2c">Open your proposal</a></p>
     <p>This link is private to you, so please don’t forward it.</p>` : ''}
-    ${hold && link ? `<p><strong>Want us to hold this date?</strong> Schedule a call. The date is not held until we confirm it on the call.</p>
-    <p><a href="${SCHEDULE_CALL_URL}" style="display:inline-block;background:#1a1714;color:#fff;padding:12px 20px;text-decoration:none">Schedule my call</a></p>` : ''}
+    ${hold && link ? `<p><a href="${escapeHtml(link)}" style="display:inline-block;background:#8a6a2c;color:#fff;padding:12px 20px;text-decoration:none">Open your proposal</a></p>
+    <p>This link is private to you, so please don’t forward it.</p>
+    <p><strong>You have to confirm the hold with a call.</strong> Schedule a call with our team. The date is not held until we confirm it.</p>
+    <p><a href="${CALL_URL}" style="display:inline-block;background:#1a1714;color:#fff;padding:12px 20px;text-decoration:none">Schedule a Call</a></p>` : ''}
     <table width="100%" cellpadding="0" cellspacing="0">${rows}</table>
     <h2 style="font-size:1.05rem;margin:28px 0 8px;">What you can change after you book</h2>
     <ul style="padding-left:18px;line-height:1.55;">${CHANGE_RULES.map(([title, rule]) => `<li style="margin-bottom:6px;"><strong>${title}:</strong> ${rule}</li>`).join('')}</ul>

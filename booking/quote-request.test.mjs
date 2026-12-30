@@ -21,7 +21,8 @@ test("a hold request email asks the client to schedule a call and does not say t
   });
   assert.match(html, /Hi Ada Lane,/);
   assert.match(html, /This date is not held yet/);
-  assert.match(html, /Schedule my call/);
+  assert.match(html, /You have to confirm the hold with a call/);
+  assert.match(html, /Schedule a Call/);
   assert.match(html, /https:\/\/www\.stonehouse\.io\/call/);
   assert.match(html, /530-555-0142/);
   assert.doesNotMatch(html, /You have a hold/);
@@ -36,5 +37,6 @@ test("a saved proposal email still says the date is not reserved", () => {
     link: "https://www.stonehouse.io/book-now#proposal=x",
   });
   assert.match(html, /Saving a proposal does not reserve the date/);
-  assert.doesNotMatch(html, /Schedule my call/);
+  assert.match(html, /To hold and finalize your date, schedule a call with our team/);
+  assert.match(html, /Schedule a call/);
 });

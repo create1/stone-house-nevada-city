@@ -71,5 +71,7 @@ test("the Hold Your Date email sends no contract to sign", async () => {
   assert.equal(sent.length, 1);
   assert.match(sent[0].html, /nothing to sign or pay/);
   assert.match(sent[0].html, />Book your date</);
+  assert.match(sent[0].html, /To finalize the hold on your date, schedule a call with our team\./);
+  assert.match(sent[0].html, /href="https:\/\/www\.stonehouse\.io\/call"[^>]*>Schedule a call</);
   assert.doesNotMatch(sent[0].html, /Sign your contract<\/a>/);
 });
