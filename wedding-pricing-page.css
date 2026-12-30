@@ -428,6 +428,13 @@ body.page-ad .ad-foot p {
   font-size: 13px;
   letter-spacing: 0.03em;
 }
+body.page-ad .ad-foot a,
+body.page-ad .ad-foot a:visited {
+  color: var(--gll, #c9a86a);
+}
+body.page-ad .ad-foot a:hover {
+  color: #e0c98a;
+}
 
 body.page-fbw .wp-page {
   width: min(1320px, 100%);
