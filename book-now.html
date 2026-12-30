@@ -298,7 +298,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <section class="panel" data-step="5">
         <header class="step-head">
           <h1>Review and <em>checkout</em></h1>
-          <p id="checkout-lead">Book now to sign your contract and pay the deposit, hold your date with nothing to sign or pay, or save your proposal for later.</p>
+          <p id="checkout-lead">Book now to sign your contract and pay the deposit, ask to hold your date and schedule a call, or save your proposal for later.</p>
         </header>
         <div class="box">
           <h2>Your event</h2>
@@ -308,7 +308,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <label>Name<input name="name" required minlength="2" autocomplete="name"></label>
             <label>Email<input name="email" type="email" required autocomplete="email"></label>
             <label>Phone<input name="phone" type="tel" required autocomplete="tel" maxlength="40" inputmode="tel"></label>
-            <p class="fine"><strong>Book Now</strong> opens your contract to sign, then the deposit. <strong>Hold Your Date</strong> has nothing to sign or pay; you then schedule a call with our team to finalize it.</p>
+            <p class="fine"><strong>Book Now</strong> opens your contract to sign, then the deposit. <strong>Hold Your Date</strong> does not hold the date yet. The last step is a call with our team.</p>
             <p class="fine">Final times and menu items can be adjusted.</p>
             <div class="action-pair">
               <button type="submit" class="btn" id="submit-checkout">Book Now</button>
@@ -316,10 +316,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
               <button type="button" class="btn btn-secondary" data-save>Save Proposal for Later</button>
             </div>
             <p class="status" id="checkout-status" role="status"></p>
-            <div class="hold-next" id="hold-next" hidden>
-              <p><strong>To finalize the hold on your date, schedule a call with our team.</strong></p>
-              <a class="btn" href="/call">Schedule a Call</a>
-            </div>
           </form>
         </div>
         <div class="box">
@@ -448,6 +444,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <button type="button" class="btn btn-secondary" id="save-close">Cancel</button>
       </div>
     </form>
+  </dialog>
+  <dialog class="save-dialog" id="hold-dialog" aria-labelledby="hold-title">
+    <h2 id="hold-title">Schedule a call to <em>hold your date</em></h2>
+    <p class="fine">Your date is not held yet. The last step is a call with our team. We hold the date after we talk.</p>
+    <div class="action-pair">
+      <a class="btn" href="/call">Schedule a call</a>
+      <button type="button" class="btn btn-secondary" id="hold-close">Close</button>
+    </div>
   </dialog>
 </main>
 
