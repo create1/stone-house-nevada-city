@@ -1,6 +1,7 @@
 /** Emails for the Book Now contract. Each one resolves to false when email is not configured or fails. */
 
 import { Resend } from "resend";
+import { CALL_URL } from "../api/booking-links.js";
 import { formatUSD } from "../package-builder/src/js/pricing-page-data.js";
 
 export function escapeHtml(value) {
@@ -87,8 +88,9 @@ export function sendHoldPlaced({ email, name, date, url, ahead = false }) {
       <li>If you don’t book in time, your hold ends and the date goes to them.</li>
     </ul>
     ${ahead ? "<p><strong>Another party has an earlier hold on this date.</strong> Their hold comes first.</p>" : ""}
-    <p>When you’re ready, use this link to book.</p>
-    ${button(url, "Book your date")}${privateLink}${signoff}`);
+    <p><strong>To finalize the hold on your date, schedule a call with our team.</strong></p>
+    ${button(CALL_URL, "Schedule a call")}
+    <p>Ready to sign now? <a href="${escapeHtml(url)}">Book your date</a>.</p>${privateLink}${signoff}`);
 }
 
 export function sendHoldNotice({ contact, date, ahead }) {

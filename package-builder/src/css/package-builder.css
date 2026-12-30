@@ -133,6 +133,8 @@ body.page-book-now footer .footer-bottom { border-top-color: rgba(154, 125, 66, 
 .status { font-size: 0.9rem; color: var(--soft); }
 .status:not(:empty) { margin-top: 12px; }
 .status.is-error { color: #e8a598; }
+.hold-next { margin-top: 16px; }
+.hold-next p { margin: 0 0 12px; }
 
 /* Selected date and guest count */
 .price-reveal { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 18px; }

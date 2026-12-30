@@ -732,6 +732,7 @@ document.getElementById("checkout-form").addEventListener("submit", async (event
     form.elements.phone.focus();
     return;
   }
+  document.getElementById("hold-next").hidden = true;
   setStatus(status, holdOnly ? "Holding your date…" : "Opening the contract…");
   try {
     const data = await postBooking("/api/wedding/checkout", {
@@ -749,9 +750,11 @@ document.getElementById("checkout-form").addEventListener("submit", async (event
     }
     // Keeps Book Now on this visit opening the contract this hold made.
     saveToken(data.contractToken);
-    setStatus(status, data.contractStatus === "signed"
+    const signed = data.contractStatus === "signed";
+    setStatus(status, signed
       ? "You have already signed a contract for this date."
-      : `Your date is on hold. There is nothing to sign or pay yet.${data.emailed ? ` We emailed ${contact.email} how holds work.` : " Email bookings@stonehouse.io for your hold details."}`);
+      : `Your date is on hold. There is nothing to pay yet.${data.emailed ? ` We emailed ${contact.email} the details.` : " Email bookings@stonehouse.io for your hold details."}`);
+    document.getElementById("hold-next").hidden = signed;
   } catch (error) {
     setStatus(status, error.message, true);
   }

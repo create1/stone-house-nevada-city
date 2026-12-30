@@ -8,6 +8,7 @@ import { availabilityApiAllowed } from '../../booking/availability.mjs';
 import { escapeHtml, senderAddress } from '../../booking/contract-mail.mjs';
 import { pricedPerGuest, saveBookNowProposal } from '../../booking/contract-db.mjs';
 import { siteUrl } from '../../booking/hold-line.mjs';
+import { CALL_URL } from '../booking-links.js';
 import { bookNowNote, recordLead } from '../../booking/lead-record.mjs';
 import { buildEstimate, CHANGE_RULES, formatUSD, HOURLY_NOT_INCLUDED, isSaturday, PRICING_PAGE, smallPackageProblem } from '../../package-builder/src/js/pricing-page-data.js';
 import { pacificToday } from '../../booking/availability.mjs';
@@ -78,7 +79,9 @@ export function buildRequestEmail({ cart, contact, quoteNumber, kind, link }) {
   </div>
   <div style="background:#fff;border:1px solid #ddd;border-top:none;padding:28px;border-radius:0 0 8px 8px;">
     <p>${intro}</p>
-    ${link ? `<p><a href="${escapeHtml(link)}" style="display:inline-block;background:#8a6a2c;color:#fff;padding:12px 20px;text-decoration:none">Open your proposal</a></p>
+    ${link ? `<p><strong>To hold and finalize your date, schedule a call with our team.</strong></p>
+    <p><a href="${CALL_URL}" style="display:inline-block;background:#8a6a2c;color:#fff;padding:12px 20px;text-decoration:none">Schedule a call</a></p>
+    <p><a href="${escapeHtml(link)}" style="color:#8a6a2c">Open your proposal</a></p>
     <p>This link is private to you, so please don’t forward it.</p>` : ''}
     <table width="100%" cellpadding="0" cellspacing="0">${rows}</table>
     <h2 style="font-size:1.05rem;margin:28px 0 8px;">What you can change after you book</h2>
