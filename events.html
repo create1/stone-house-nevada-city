@@ -17,7 +17,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="events-page.css">
+<link rel="stylesheet" href="events-page.css?v=2">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" href="assets/favicon-32x32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -154,11 +154,31 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <a class="btn-gold" href="/wedding-pricing">Wedding Pricing Pamphlet →</a>
         <a class="btn-ghost" href="/catering">See Catering</a>
       </div>
-      <figure class="split-review">
-        <div class="split-review-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div>
-        <blockquote>&ldquo;If I could relive one day a thousand times, it would be our wedding day.&rdquo;</blockquote>
-        <figcaption>Nick L., groom · 5 stars on Zola · <a href="/testimonials">Read more reviews</a></figcaption>
-      </figure>
+      <div class="split-review" role="region" aria-roledescription="carousel" aria-label="Wedding reviews">
+        <div class="review-track" tabindex="0">
+          <figure class="review-slide">
+            <div class="split-review-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div>
+            <blockquote>&ldquo;If I could relive one day a thousand times, it would be our wedding day.&rdquo;</blockquote>
+            <figcaption>Nick L., groom · 5 stars on Zola</figcaption>
+          </figure>
+          <figure class="review-slide">
+            <div class="split-review-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div>
+            <blockquote>&ldquo;The food was over the top - better than imagined for cooking for such a large size party.&rdquo;</blockquote>
+            <figcaption>Sophie, bride · 5 stars on Zola</figcaption>
+          </figure>
+          <figure class="review-slide">
+            <div class="split-review-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div>
+            <blockquote>&ldquo;It&rsquo;s intimate, unique, and full of character.&rdquo;</blockquote>
+            <figcaption>Carter C., wedding planner · 5 stars on Zola</figcaption>
+          </figure>
+        </div>
+        <div class="review-dots">
+          <button type="button" aria-label="Show review 1 of 3" aria-current="true"></button>
+          <button type="button" aria-label="Show review 2 of 3"></button>
+          <button type="button" aria-label="Show review 3 of 3"></button>
+        </div>
+        <a class="review-more" href="/testimonials">Read more reviews</a>
+      </div>
     </div>
     <div class="split-media" onclick="openLightboxKey('photo-sarah-jordan','Weddings at Stone House Nevada City')" style="cursor:pointer">
       <img data-sh-key="photo-sarah-jordan" src="https://cdn.prod.website-files.com/65f8783a30b4f349defb4960/697e61f963c8e4a1ebb0ffbe_S%26J-0026.webp" alt="Wedding celebration at Stone House Nevada City" loading="lazy" width="1400" height="1000">
@@ -234,5 +254,30 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </footer>
 
 <script src="app.js"></script>
+<script>
+(function () {
+  var box = document.querySelector('.split-review');
+  var track = box.querySelector('.review-track');
+  var dots = box.querySelectorAll('.review-dots button');
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var chosen = false;
+  function current() { return Math.round(track.scrollLeft / track.clientWidth); }
+  function show(i) { track.scrollTo({ left: i * track.clientWidth, behavior: still ? 'auto' : 'smooth' }); }
+  dots.forEach(function (dot, i) {
+    dot.addEventListener('click', function () { chosen = true; show(i); });
+  });
+  // Once a visitor takes over, the reviews stop moving on their own.
+  ['pointerdown', 'keydown', 'wheel'].forEach(function (name) {
+    track.addEventListener(name, function () { chosen = true; }, { passive: true });
+  });
+  track.addEventListener('scroll', function () {
+    var i = current();
+    dots.forEach(function (dot, n) { if (n === i) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current'); });
+  }, { passive: true });
+  if (!still) setInterval(function () {
+    if (!chosen && !box.matches(':hover, :focus-within')) show((current() + 1) % dots.length);
+  }, 6000);
+})();
+</script>
 </body>
 </html>
